@@ -4,13 +4,19 @@
 import { buildQuestion, type Difficulty, type Generator, type Question } from '../engine/question';
 import { rng } from '../engine/rng';
 import { GENERATORS as BASICS } from './basics';
+import { GENERATORS as MEMORY } from './memory';
 import { GENERATORS as SCHED } from './sched';
 import { GENERATORS as SCHED2 } from './sched2';
+import { GENERATORS as TLB } from './tlb';
+import { GENERATORS as VM } from './vm';
 
 export const GENERATORS: Readonly<Record<string, Generator>> = {
   ...BASICS,
   ...SCHED,
   ...SCHED2,
+  ...MEMORY,
+  ...TLB,
+  ...VM,
 };
 
 export function hasGenerator(kind: string): boolean {

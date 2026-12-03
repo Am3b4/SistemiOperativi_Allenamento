@@ -15,8 +15,8 @@
 
 ## Checkpoint della fase in corso
 
-- [ ] 1. Motori `src/engine/memory.ts` (rilocazione, fit, segmentazione, paging), `tlb.ts` (EMAT, multilivello, TLB su array), `replacement.ts` (FIFO/LRU/OPT/Clock, EAT) — UAC-5
-- [ ] 2. Generatori `mem.*`, `seg.traduzione`, `pag.*`, `tlb.*`, `vm.*` registrati; `CURRENT_PHASE = 2` nei test — UAC-3, UAC-9
+- [x] 1. Motori `src/engine/memory.ts` (rilocazione, fit, segmentazione, paging), `tlb.ts` (EMAT, multilivello, TLB su array), `replacement.ts` (FIFO/LRU/OPT/Clock, EAT) — UAC-5 · OPT/Belady testati su stringhe casuali
+- [x] 2. Generatori `mem.*`, `seg.traduzione`, `pag.*`, `tlb.*`, `vm.*` registrati; `CURRENT_PHASE = 2` nei test — UAC-3, UAC-9 · 361 test verdi; tolti 2 distrattori difettosi (MB = stesso valore, «0.00 per milione»)
 - [ ] 3. Banca teoria 2.4, 2.5, 2.6, 2.7 (≥ 25 ciascuna) + `originality-check` — UAC-8, UAC-9, UAC-10
 - [x] 4. `src/engine/exam.ts`: composizione da seed, stato serializzabile, consegna, punteggio per area — UAC-13, 14 (stato), 16 (calcoli), 17 · voci `{id, seed}`, ordine per lezione, tempo a pagina chiusa scorre
 - [ ] 5. `src/ui/pages/Exam.tsx`: avvio (T, DSA), timer, tabellone, ripresa, revisione, prova condivisa, stampa — UAC-14, 15, 16, 18

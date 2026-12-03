@@ -6,7 +6,7 @@ import { rng } from '../engine/rng';
 import { GENERATORS, fromGenId, generate, genId, parseGenId } from './index';
 
 /** Fase corrente del piano: tutte le tipologie G fino a questa fase devono avere un generatore. */
-const CURRENT_PHASE = 1;
+const CURRENT_PHASE = 2;
 const SEEDS = 200;
 
 describe('registro generatori', () => {
