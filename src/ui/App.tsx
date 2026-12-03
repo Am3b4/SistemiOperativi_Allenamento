@@ -48,12 +48,38 @@ const placeholder =
   (title: string, detail: string): PageComp =>
   () => <Placeholder title={title} detail={detail} />;
 
+/** Pagina caricata on demand (chunk separato: banche e generatori fuori dal bundle iniziale). */
+function lazyPage(load: () => Promise<PageComp>): PageComp {
+  let cached: PageComp | null = null;
+  return function LazyPage(props) {
+    const [Comp, setComp] = useState<PageComp | null>(() => cached);
+    const [failed, setFailed] = useState(false);
+    useEffect(() => {
+      if (cached) return;
+      let alive = true;
+      load()
+        .then((c) => {
+          cached = c;
+          if (alive) setComp(() => c);
+        })
+        .catch(() => alive && setFailed(true));
+      return () => {
+        alive = false;
+      };
+    }, []);
+    if (failed)
+      return (
+        <p class="notice" role="alert">
+          Impossibile caricare la pagina. Controlla la connessione e ricarica.
+        </p>
+      );
+    return Comp ? <Comp {...props} /> : <p class="muted">Caricamento…</p>;
+  };
+}
+
 const PAGES: Record<RouteId, PageComp> = {
   home: Home,
-  allenamento: placeholder(
-    'Allenamento',
-    'Quesiti di teoria ed esercizi generati, filtrati per lezione e tipologia, con correzione immediata (Fase 1).',
-  ),
+  allenamento: lazyPage(() => import('./pages/Training').then((m) => m.Training)),
   simulazione: placeholder(
     'Simulazione d’esame',
     '48 domande a risposta multipla in 30 minuti, +2 / 0 / −1, voto calcolato con la formula del corso (Fase 2).',

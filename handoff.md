@@ -20,8 +20,8 @@
 - [x] 3. `src/engine/scoring.ts` (S, voto con T, DSA)
 - [ ] 4. `src/engine/scheduling.ts` (FCFS/SJF/SRTF/RR/I-O) + `src/engine/sched-advanced.ts` (MLFQ, decay, lottery, stride, CFS)
 - [ ] 5. Generatori `sched.*`, `sched2.*`, `proc.fork`, `arch.cache`, `c.puntatori`
-- [ ] 6. Banca teoria Lez. 1.1–1.4, 2.1–2.3 (≥ 25 ciascuna) in `content/bank/`, lazy
-- [ ] 7. `src/storage/attempts.ts` + pagina `Training.tsx` (filtri, correzione, «Nuovi dati», tastiera, `aria-live`)
+- [x] 6. Banca teoria Lez. 1.1–1.4, 2.1–2.3 (≥ 25 ciascuna) in `content/bank/`, lazy — 29–40 per lezione; `c.output` compilati con gcc
+- [x] 7. `src/storage/attempts.ts` + pagina `Training.tsx` (filtri, correzione, «Nuovi dati», tastiera, `aria-live`)
 - [ ] Checkpoint finale: `#/allenamento/2.2/sched.rr` funzionante con dati sempre nuovi
 
 ## Decisioni prese (non ridiscutere)
@@ -40,6 +40,9 @@
 - **Parte 5** (avanzati): rimandata alla Fase 6, quando l'utente aggiungerà le slide.
 - **Git**: commit locali consentiti senza chiedere a ogni checkpoint (`fase N: <passo>`); creazione repo GitHub e `push` solo con conferma.
 - **Id dei generati**: `gen:<kind>:<seed>:<difficoltà>` (la difficoltà serve a rigenerare; `gen:<kind>:<seed>` = difficoltà 2). Banca: `b:<lezione>:<nnn>`. `fixedOrder` + `answerPos` (default ultima) per «Tutte le precedenti».
+- Spareggi scheduling: a pari istante entrano in coda nuovi arrivi → rientri da I/O → prelazionato RR; SJF/SRTF a parità di resto vince l'arrivo più basso; SRTF prelaziona solo con resto strettamente minore. Cache: modello sequenziale `t_c + (1−h)·t_m` o parallelo `h·t_c + (1−h)·t_m`, sempre dichiarato nello stem.
+- Banca: la risposta non può essere l'opzione strettamente più lunga in oltre il 40% degli item di una lezione (test in `content/bank/bank.test.ts`). File banca: `content/bank/<lezione con '-'>.ts`.
+- Test che usano moduli Node: `*.node.test.ts` (esclusi da `tsc`, nessun `@types/node`).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico

@@ -1,0 +1,37 @@
+// Banche di teoria per lezione, caricate in modo lazy (un chunk per lezione).
+// File: `content/bank/<lezione con '-' al posto di '.'>.ts` (es. 2.2 → `2-2.ts`, 4.5b → `4-5b.ts`).
+
+import type { BankItem } from '../../src/engine/question';
+
+type Loader = () => Promise<{ BANK: BankItem[] }>;
+
+const LOADERS: Record<string, Loader> = {
+  '1.1': () => import('./1-1'),
+  '1.2': () => import('./1-2'),
+  '1.3': () => import('./1-3'),
+  '1.4': () => import('./1-4'),
+  '2.1': () => import('./2-1'),
+  '2.2': () => import('./2-2'),
+  '2.3': () => import('./2-3'),
+};
+
+/** Lezioni che hanno una banca di teoria. */
+export const BANK_LESSONS: readonly string[] = Object.keys(LOADERS);
+
+const cache = new Map<string, Promise<BankItem[]>>();
+
+export function loadBank(lesson: string): Promise<BankItem[]> {
+  const loader = LOADERS[lesson];
+  if (!loader) return Promise.resolve([]);
+  let p = cache.get(lesson);
+  if (!p) {
+    p = loader().then((m) => m.BANK);
+    cache.set(lesson, p);
+  }
+  return p;
+}
+
+export async function loadBanks(lessons: readonly string[] = BANK_LESSONS): Promise<BankItem[]> {
+  const all = await Promise.all(lessons.map(loadBank));
+  return all.flat();
+}
