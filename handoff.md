@@ -19,8 +19,8 @@
 - [x] 2. Generatori `mem.*`, `seg.traduzione`, `pag.*`, `tlb.*`, `vm.*` registrati; `CURRENT_PHASE = 2` nei test — UAC-3, UAC-9 · 361 test verdi; tolti 2 distrattori difettosi (MB = stesso valore, «0.00 per milione»)
 - [x] 3. Banca teoria 2.4, 2.5, 2.6, 2.7 (≥ 25 ciascuna) + `originality-check` — UAC-8, UAC-9, UAC-10 · 30/30/30/31 quesiti; 3 item riscritti dopo il check (2.4:018, 2.6:017–018); numeri verificati in `numeri-2x.test.ts`
 - [x] 4. `src/engine/exam.ts`: composizione da seed, stato serializzabile, consegna, punteggio per area — UAC-13, 14 (stato), 16 (calcoli), 17 · voci `{id, seed}`, ordine per lezione, tempo a pagina chiusa scorre
-- [ ] 5. `src/ui/pages/Exam.tsx`: avvio (T, DSA), timer, tabellone, ripresa, revisione, prova condivisa, stampa — UAC-14, 15, 16, 18
-- [ ] 6. Verifica nel browser: simulazione da 48 domande completabile e ripristinabile; stesso seed → stessa prova
+- [x] 5. `src/ui/pages/Exam.tsx`: avvio (T, DSA), timer, tabellone, ripresa, revisione, prova condivisa, stampa — UAC-14, 15, 16, 18 · logica pura in `src/ui/exam.ts`
+- [x] 6. Verifica nel browser: simulazione da 48 domande completabile e ripristinabile; stesso seed → stessa prova · verificati ripresa, «da rivedere», consegna manuale e automatica, revisione, fascicolo (48 item), seed 12345 identico browser/Node
 
 ## Decisioni prese (non ridiscutere)
 
@@ -45,6 +45,7 @@
 - `src/engine/`, `src/generators/`, `src/figures/`: ESLint vieta import di Preact/UI/storage e i globali DOM (`window`, `document`, `localStorage`, `indexedDB`…).
 - Fase 2: motori di memoria divisi per lezione (`memory.ts` 2.4–2.5, `tlb.ts` 2.6, `replacement.ts` 2.7), generatori in `src/generators/{memory,tlb,vm}.ts`.
 - Simulazione finché mancano aree (Fasi 3–6): le quote delle aree senza contenuti si ridistribuiscono in proporzione sulle aree disponibili (sempre 48 domande).
+- Simulazione: la prova condivisa ha sempre 48 domande (DSA solo come tempo extra); le domande sono ordinate per lezione; il tempo a pagina chiusa scorre ma non si attribuisce alla domanda corrente. Preferenze in `localStorage` `so-exam`; prova corrente in IndexedDB `exams/current`, storico in `exams/h-<startedAt>` (+ tentativi `mode: 'simulazione'`).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico

@@ -80,10 +80,7 @@ function lazyPage(load: () => Promise<PageComp>): PageComp {
 const PAGES: Record<RouteId, PageComp> = {
   home: Home,
   allenamento: lazyPage(() => import('./pages/Training').then((m) => m.Training)),
-  simulazione: placeholder(
-    'Simulazione d’esame',
-    '48 domande a risposta multipla in 30 minuti, +2 / 0 / −1, voto calcolato con la formula del corso (Fase 2).',
-  ),
+  simulazione: lazyPage(() => import('./pages/Exam').then((m) => m.Exam)),
   ripasso: placeholder(
     'Ripasso spaziato',
     'Le domande sbagliate tornano dopo 1, 3, 7 e 14 giorni (Fase 5).',
