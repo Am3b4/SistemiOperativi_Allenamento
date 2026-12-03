@@ -163,7 +163,7 @@ Persistenza (IndexedDB `allenamento-so`, `localStorage` con prefisso `so-`): ten
 | Concorrenza | 3.1–3.5 | 9 | 2–3 |
 | Persistenza | 4.1–4.5 | 9 | 4–5 |
 
-Totale ~50% teoria / ~50% esercizi, come nei fogli del corso. Pesi in `content/exam.ts` (modificabili; Parte 5 aggiunta in Fase 6 riducendo proporzionalmente le altre aree). Nessun duplicato per id; al massimo 2 quesiti della stessa tipologia `G`. Selezione e dati derivati solo dal seed della prova.
+Totale ~50% teoria / ~50% esercizi, come nei fogli del corso. Pesi in `content/exam.ts` (modificabili; Parte 5 aggiunta in Fase 6 riducendo proporzionalmente le altre aree). Nessun duplicato per id; al massimo 2 quesiti della stessa tipologia `G`. Selezione e dati derivati solo dal seed della prova. Finché un'area non ha contenuti (fasi successive) la sua quota si ridistribuisce in proporzione sulle altre, mantenendo 48 domande; le domande sono ordinate per lezione. La prova condivisa (F9) ha sempre 48 domande: con DSA vale solo il tempo extra.
 
 ## 7. Formulario (contenuto minimo)
 

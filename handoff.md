@@ -7,20 +7,15 @@
 | Campo | Valore |
 |---|---|
 | Ultimo aggiornamento | 2026-12-03 |
-| Fase completata | Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling |
-| **Prossima fase** | **Fase 2 — Simulazione d'esame e Memoria** |
-| Stato della fase in corso | **in corso** (Fase 2) |
+| Fase completata | Fase 2 — Simulazione d'esame e Memoria |
+| **Prossima fase** | **Fase 3 — Concorrenza e Persistenza** |
+| Stato della fase in corso | Non iniziata |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [x] 1. Motori `src/engine/memory.ts` (rilocazione, fit, segmentazione, paging), `tlb.ts` (EMAT, multilivello, TLB su array), `replacement.ts` (FIFO/LRU/OPT/Clock, EAT) — UAC-5 · OPT/Belady testati su stringhe casuali
-- [x] 2. Generatori `mem.*`, `seg.traduzione`, `pag.*`, `tlb.*`, `vm.*` registrati; `CURRENT_PHASE = 2` nei test — UAC-3, UAC-9 · 361 test verdi; tolti 2 distrattori difettosi (MB = stesso valore, «0.00 per milione»)
-- [x] 3. Banca teoria 2.4, 2.5, 2.6, 2.7 (≥ 25 ciascuna) + `originality-check` — UAC-8, UAC-9, UAC-10 · 30/30/30/31 quesiti; 3 item riscritti dopo il check (2.4:018, 2.6:017–018); numeri verificati in `numeri-2x.test.ts`
-- [x] 4. `src/engine/exam.ts`: composizione da seed, stato serializzabile, consegna, punteggio per area — UAC-13, 14 (stato), 16 (calcoli), 17 · voci `{id, seed}`, ordine per lezione, tempo a pagina chiusa scorre
-- [x] 5. `src/ui/pages/Exam.tsx`: avvio (T, DSA), timer, tabellone, ripresa, revisione, prova condivisa, stampa — UAC-14, 15, 16, 18 · logica pura in `src/ui/exam.ts`
-- [x] 6. Verifica nel browser: simulazione da 48 domande completabile e ripristinabile; stesso seed → stessa prova · verificati ripresa, «da rivedere», consegna manuale e automatica, revisione, fascicolo (48 item), seed 12345 identico browser/Node
+- [ ] (da compilare all'avvio della fase)
 
 ## Decisioni prese (non ridiscutere)
 
@@ -43,8 +38,8 @@
 - Banca: la risposta non può essere l'opzione strettamente più lunga in oltre il 40% degli item di una lezione (test in `content/bank/bank.test.ts`). File banca: `content/bank/<lezione con '-'>.ts`.
 - Test che usano moduli Node: `*.node.test.ts` (esclusi da `tsc`, nessun `@types/node`).
 - `src/engine/`, `src/generators/`, `src/figures/`: ESLint vieta import di Preact/UI/storage e i globali DOM (`window`, `document`, `localStorage`, `indexedDB`…).
-- Fase 2: motori di memoria divisi per lezione (`memory.ts` 2.4–2.5, `tlb.ts` 2.6, `replacement.ts` 2.7), generatori in `src/generators/{memory,tlb,vm}.ts`.
-- Simulazione finché mancano aree (Fasi 3–6): le quote delle aree senza contenuti si ridistribuiscono in proporzione sulle aree disponibili (sempre 48 domande).
+- Motori di memoria divisi per lezione (`memory.ts` 2.4–2.5, `tlb.ts` 2.6, `replacement.ts` 2.7). Convenzioni (dichiarate negli stem): EMAT = h·(t_TLB+t_M) + (1−h)·(t_TLB+(L+1)·t_M); OPT a parità sfratta la pagina caricata da più tempo; Clock con use bit a 1 al caricamento, lancetta da 0 che avanza dopo ogni rimpiazzo; next-fit riparte dal buco successivo all'ultimo usato; stack: fisico = base + (offset − max segmento).
+- Simulazione finché mancano aree (Fasi 3–6): le quote delle aree senza contenuti si ridistribuiscono in proporzione sulle aree disponibili (sempre 48 domande). Le aree entrano da sole appena hanno banca o generatori.
 - Simulazione: la prova condivisa ha sempre 48 domande (DSA solo come tempo extra); le domande sono ordinate per lezione; il tempo a pagina chiusa scorre ma non si attribuisce alla domanda corrente. Preferenze in `localStorage` `so-exam`; prova corrente in IndexedDB `exams/current`, storico in `exams/h-<startedAt>` (+ tentativi `mode: 'simulazione'`).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
@@ -54,8 +49,9 @@
 - Regole DSA da confermare col docente.
 - Slide Parte 5 mancanti.
 - Generatori `sched2.*`: i distrattori di riempimento (fallback) hanno una nota generica; migliorabile con altri errori tipici.
-- UAC-10 Fase 2: `originality-check` KO su 3 item (dati di un foglio esercizi e di un esempio delle slide), riscritti; stem dei generatori OK.
-- UAC-10 Fase 1: `originality-check` OK dopo 3 correzioni (array in 1.3, frase su exec in 2.1, dati lottery in 2.3); `sched2.ts` non incluso nel controllo (solo dati da seed).
+- UAC-10: Fase 1 OK dopo 3 correzioni; Fase 2 OK dopo 3 riscritture (2.4:018, 2.6:017–018: dati di un foglio esercizi e di un esempio delle slide).
+- Distrattori "stesso valore in altra unità" (es. MB vs MiB) non sono intercettati dall'harness UAC-3: controllare a campione nei nuovi generatori.
+- Simulazione: con un link condiviso aperto durante una prova **non consegnata** viene mostrata la prova in corso (nessun avviso). La finestra di stampa reale non è stata provata (solo il contenuto del fascicolo).
 
 ## Note per la prossima sessione
 
@@ -64,7 +60,9 @@
 - La pagina del corso salvata (`Sistemi Operativi_2026_27_*.html` + `_files/`) è ignorata da git.
 - Nuova lezione con banca: aggiungere il loader in `content/bank/index.ts`; alzare `CURRENT_PHASE` in `content/bank/bank.test.ts` e `src/generators/generators.test.ts` (UAC-9) e registrare la famiglia di generatori in `src/generators/index.ts` (file per famiglia, es. `memory.ts`).
 - Utility per i generatori in `src/generators/util.ts` (`numericOptions`, `pickDistractors`, `fmt`, `mdTable`); harness comune UAC-3 in `generators.test.ts` (200 seed × 3 difficoltà, determinismo, `fromGenId`).
-- Pagina Allenamento: logica pura in `src/ui/training.ts`, vista riusabile `src/ui/components/QuestionView.tsx` (utile per la Simulazione); le pagine pesanti si caricano con `lazyPage` in `App.tsx`.
+- Pagine: logica pura in `src/ui/training.ts` e `src/ui/exam.ts`, vista riusabile `src/ui/components/QuestionView.tsx`; le pagine pesanti si caricano con `lazyPage` in `App.tsx`. Statistiche (Fase 5) possono leggere lo storico prove da IndexedDB `exams/h-*`.
+- Controllo a campione dei generatori: un test temporaneo che stampa `generate(kind, seed, d)` con `console.log` (poi cancellarlo) è il modo più rapido per rileggere stem e opzioni.
+- Test UAC-13 usa una banca fittizia con tutte le aree (`src/engine/exam.test.ts`); `src/ui/exam.test.ts` verifica la prova con i contenuti reali (aree attese: aggiornarle quando arrivano concorrenza/persistenza).
 - Listener globali di tastiera: leggere lo stato da un `useRef` aggiornato a ogni render (gli effetti Preact girano dopo il paint → closure vecchie). Focus: `setTimeout`, non `requestAnimationFrame` (fermo con il pannello browser nascosto).
 - Anteprima: `.claude/launch.json` (`npm run dev` su porta 5173, base `/SistemiOperativi_Allenamento/`). `gcc` (MinGW) disponibile in locale ma senza `fork()`.
 
@@ -75,3 +73,4 @@
 | Template base | — | — | Shell minimale compilabile, A11y AAA/DSA, PWA, CI, script `extract_pdfs.py`, workflow `/fase` e catalogo feature |
 | Fase 0 — Bootstrap | 2026-12-03 | (vedi `git log`) | Estrazione PDF, digest, segnaposti, PRD/UAC/PIANO, tassonomia, router, agenti |
 | Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling | 2026-12-03 | `a6bf17f`…chiusura | 13 generatori, banca 1.1–2.3 (224 quesiti), scoring, Allenamento lazy; 205 test, bundle iniziale 13.3 KB gzip |
+| Fase 2 — Simulazione d'esame e Memoria | 2026-12-03 | `b242e32`…chiusura | 10 generatori memoria, banca 2.4–2.7 (121 quesiti), motore e pagina Simulazione (ripresa, condivisa, stampa); 370 test, bundle iniziale 14.0 KB gzip |

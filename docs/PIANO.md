@@ -27,7 +27,7 @@ Checkpoint: Allenamento funzionante su `#/allenamento/2.2/sched.rr` con dati sem
 **Obiettivo**: la prova completa come all'appello e la copertura della virtualizzazione della memoria.
 
 Passi:
-1. `src/engine/memory.ts`: rilocazione base/bounds, allocazione contigua (first/best/worst/next-fit), segmentazione, paging (VPN/offset/fisico, dimensioni), EMAT/EAT, multi-level, TLB su array; `src/engine/replacement.ts`: FIFO, LRU, OPT, Clock.
+1. `src/engine/memory.ts`: rilocazione base/bounds, allocazione contigua (first/best/worst/next-fit), segmentazione, paging (VPN/offset/fisico, dimensioni), EMAT/EAT, multi-level, TLB su array; `src/engine/replacement.ts`: FIFO, LRU, OPT, Clock. *(Realizzato dividendo per lezione: `memory.ts` 2.4–2.5, `tlb.ts` 2.6, `replacement.ts` 2.7.)*
 2. Generatori: `mem.rilocazione`, `mem.alloc`, `seg.traduzione`, `pag.indirizzo`, `pag.dimensioni`, `tlb.emat`, `tlb.multilivello`, `tlb.array`, `vm.rimpiazzo`, `vm.eat`.
 3. Banca teoria Lez. 2.4, 2.5, 2.6, 2.7.
 4. `src/engine/exam.ts`: composizione da seed (quote, no duplicati, ≤ 2 per tipologia G), stato della sessione serializzabile, consegna, punteggio per area.
