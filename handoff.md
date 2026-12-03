@@ -9,13 +9,20 @@
 | Ultimo aggiornamento | 2026-12-03 |
 | Fase completata | Fase 0 — Bootstrap |
 | **Prossima fase** | **Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling** |
-| Stato della fase in corso | Non iniziata |
+| Stato della fase in corso | In corso (avviata 2026-12-03) |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [ ] (da compilare all'avvio della fase)
+- [x] 1. `content/kinds.ts` (PRD §4) + `content/exam.ts` (PRD §6) + test di coerenza con `topics.ts`
+- [x] 2. `src/engine/question.ts` (tipi, `buildQuestion`, validazione) + registro `src/generators/index.ts`
+- [x] 3. `src/engine/scoring.ts` (S, voto con T, DSA)
+- [ ] 4. `src/engine/scheduling.ts` (FCFS/SJF/SRTF/RR/I-O) + `src/engine/sched-advanced.ts` (MLFQ, decay, lottery, stride, CFS)
+- [ ] 5. Generatori `sched.*`, `sched2.*`, `proc.fork`, `arch.cache`, `c.puntatori`
+- [ ] 6. Banca teoria Lez. 1.1–1.4, 2.1–2.3 (≥ 25 ciascuna) in `content/bank/`, lazy
+- [ ] 7. `src/storage/attempts.ts` + pagina `Training.tsx` (filtri, correzione, «Nuovi dati», tastiera, `aria-live`)
+- [ ] Checkpoint finale: `#/allenamento/2.2/sched.rr` funzionante con dati sempre nuovi
 
 ## Decisioni prese (non ridiscutere)
 
@@ -32,6 +39,7 @@
 - Formule con Unicode e `<sup>/<sub>`: niente KaTeX.
 - **Parte 5** (avanzati): rimandata alla Fase 6, quando l'utente aggiungerà le slide.
 - **Git**: commit locali consentiti senza chiedere a ogni checkpoint (`fase N: <passo>`); creazione repo GitHub e `push` solo con conferma.
+- **Id dei generati**: `gen:<kind>:<seed>:<difficoltà>` (la difficoltà serve a rigenerare; `gen:<kind>:<seed>` = difficoltà 2). Banca: `b:<lezione>:<nnn>`. `fixedOrder` + `answerPos` (default ultima) per «Tutte le precedenti».
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico

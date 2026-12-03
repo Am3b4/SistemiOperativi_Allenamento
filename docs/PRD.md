@@ -26,7 +26,7 @@ Arrotondamento mostrato: voto con 2 decimali e voto intero (arrotondato al più 
 | ID | Requisito | Fase |
 |---|---|---|
 | F1 | **Motore quesiti**: schema unico (§5) per quesiti di banca e generati; opzioni mescolate in modo deterministico da seed; spiegazione e note per opzione | 1 |
-| F2 | **Generatori MCQ** per ogni tipologia `generatore` di §4: risposta calcolata dal motore, 3 distrattori distinti derivati da errori tipici, id `gen:<kind>:<seed>` riproducibile | 1–3 |
+| F2 | **Generatori MCQ** per ogni tipologia `generatore` di §4: risposta calcolata dal motore, 3 distrattori distinti derivati da errori tipici, id `gen:<kind>:<seed>:<difficoltà>` riproducibile | 1–3 |
 | F3 | **Banca di teoria** originale: ≥ 25 quesiti per lezione (Parti 1–4), con lezione, argomento, tipologia, difficoltà 1–3 | 1–3 |
 | F4 | **Allenamento**: filtro Lezione → Tipologia (multi-selezione), difficoltà, solo teoria / solo esercizi; correzione immediata, «Mostra soluzione», «Nuovi dati» per i generati; tasti `1–4`/`A–D`, `Invio` | 1 |
 | F5 | **Punteggio**: S, voto con T configurabile, conteggi C/E/B, percentuale; funzioni pure testate | 1 |
