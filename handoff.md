@@ -9,13 +9,18 @@
 | Ultimo aggiornamento | 2026-12-03 |
 | Fase completata | Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling |
 | **Prossima fase** | **Fase 2 — Simulazione d'esame e Memoria** |
-| Stato della fase in corso | Non iniziata |
+| Stato della fase in corso | **in corso** (Fase 2) |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [ ] (da compilare all'avvio della fase)
+- [ ] 1. Motori `src/engine/memory.ts` (rilocazione, fit, segmentazione, paging), `tlb.ts` (EMAT, multilivello, TLB su array), `replacement.ts` (FIFO/LRU/OPT/Clock, EAT) — UAC-5
+- [ ] 2. Generatori `mem.*`, `seg.traduzione`, `pag.*`, `tlb.*`, `vm.*` registrati; `CURRENT_PHASE = 2` nei test — UAC-3, UAC-9
+- [ ] 3. Banca teoria 2.4, 2.5, 2.6, 2.7 (≥ 25 ciascuna) + `originality-check` — UAC-8, UAC-9, UAC-10
+- [x] 4. `src/engine/exam.ts`: composizione da seed, stato serializzabile, consegna, punteggio per area — UAC-13, 14 (stato), 16 (calcoli), 17 · voci `{id, seed}`, ordine per lezione, tempo a pagina chiusa scorre
+- [ ] 5. `src/ui/pages/Exam.tsx`: avvio (T, DSA), timer, tabellone, ripresa, revisione, prova condivisa, stampa — UAC-14, 15, 16, 18
+- [ ] 6. Verifica nel browser: simulazione da 48 domande completabile e ripristinabile; stesso seed → stessa prova
 
 ## Decisioni prese (non ridiscutere)
 
@@ -38,6 +43,8 @@
 - Banca: la risposta non può essere l'opzione strettamente più lunga in oltre il 40% degli item di una lezione (test in `content/bank/bank.test.ts`). File banca: `content/bank/<lezione con '-'>.ts`.
 - Test che usano moduli Node: `*.node.test.ts` (esclusi da `tsc`, nessun `@types/node`).
 - `src/engine/`, `src/generators/`, `src/figures/`: ESLint vieta import di Preact/UI/storage e i globali DOM (`window`, `document`, `localStorage`, `indexedDB`…).
+- Fase 2: motori di memoria divisi per lezione (`memory.ts` 2.4–2.5, `tlb.ts` 2.6, `replacement.ts` 2.7), generatori in `src/generators/{memory,tlb,vm}.ts`.
+- Simulazione finché mancano aree (Fasi 3–6): le quote delle aree senza contenuti si ridistribuiscono in proporzione sulle aree disponibili (sempre 48 domande).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico
