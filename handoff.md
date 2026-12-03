@@ -7,22 +7,15 @@
 | Campo | Valore |
 |---|---|
 | Ultimo aggiornamento | 2026-12-03 |
-| Fase completata | Fase 0 — Bootstrap |
-| **Prossima fase** | **Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling** |
-| Stato della fase in corso | In corso (avviata 2026-12-03) |
+| Fase completata | Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling |
+| **Prossima fase** | **Fase 2 — Simulazione d'esame e Memoria** |
+| Stato della fase in corso | Non iniziata |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [x] 1. `content/kinds.ts` (PRD §4) + `content/exam.ts` (PRD §6) + test di coerenza con `topics.ts`
-- [x] 2. `src/engine/question.ts` (tipi, `buildQuestion`, validazione) + registro `src/generators/index.ts`
-- [x] 3. `src/engine/scoring.ts` (S, voto con T, DSA)
-- [x] 4. `src/engine/scheduling.ts` (FCFS/SJF/SRTF/RR/I-O) + `src/engine/sched-advanced.ts` (MLFQ, decay, lottery, stride, CFS)
-- [x] 5. Generatori `sched.*`, `sched2.*`, `proc.fork`, `arch.cache`, `c.puntatori`
-- [x] 6. Banca teoria Lez. 1.1–1.4, 2.1–2.3 (≥ 25 ciascuna) in `content/bank/`, lazy — 29–40 per lezione; `c.output` compilati con gcc
-- [x] 7. `src/storage/attempts.ts` + pagina `Training.tsx` (filtri, correzione, «Nuovi dati», tastiera, `aria-live`)
-- [x] Checkpoint finale: `#/allenamento/2.2/sched.rr` funzionante con dati sempre nuovi (verificato nel browser: tastiera, `aria-live`, focus)
+- [ ] (da compilare all'avvio della fase)
 
 ## Decisioni prese (non ridiscutere)
 
@@ -44,6 +37,7 @@
 - MLFQ (generatori): nuovo arrivo davanti al job il cui slice scade nello stesso istante; job prelazionato resta in testa alla coda con slice intero; boost in ordine alfabetico. Decay: `usage ← (usage + tick)/2` ogni secondo, P più basso = più prioritario. CFS: slice = max(latency/n, min_gran) senza pesi (come le slide). Convenzioni sempre dichiarate nello stem.
 - Banca: la risposta non può essere l'opzione strettamente più lunga in oltre il 40% degli item di una lezione (test in `content/bank/bank.test.ts`). File banca: `content/bank/<lezione con '-'>.ts`.
 - Test che usano moduli Node: `*.node.test.ts` (esclusi da `tsc`, nessun `@types/node`).
+- `src/engine/`, `src/generators/`, `src/figures/`: ESLint vieta import di Preact/UI/storage e i globali DOM (`window`, `document`, `localStorage`, `indexedDB`…).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico
@@ -59,7 +53,11 @@
 - Digest dei materiali: `.local/esami-digest.md` (struttura, frequenze, convenzioni, trappole, mappa argomento → slide). Testi estratti in `.local/testi/`.
 - Le slide sono in **inglese** e molto ricche di "Worked Examples / Exam Practice" (vedi digest): usarle per capire le tipologie, mai per copiare dati.
 - La pagina del corso salvata (`Sistemi Operativi_2026_27_*.html` + `_files/`) è ignorata da git.
-- `content/kinds.ts` e `content/exam.ts` non esistono ancora: primo passo della Fase 1.
+- Nuova lezione con banca: aggiungere il loader in `content/bank/index.ts`; alzare `CURRENT_PHASE` in `content/bank/bank.test.ts` e `src/generators/generators.test.ts` (UAC-9) e registrare la famiglia di generatori in `src/generators/index.ts` (file per famiglia, es. `memory.ts`).
+- Utility per i generatori in `src/generators/util.ts` (`numericOptions`, `pickDistractors`, `fmt`, `mdTable`); harness comune UAC-3 in `generators.test.ts` (200 seed × 3 difficoltà, determinismo, `fromGenId`).
+- Pagina Allenamento: logica pura in `src/ui/training.ts`, vista riusabile `src/ui/components/QuestionView.tsx` (utile per la Simulazione); le pagine pesanti si caricano con `lazyPage` in `App.tsx`.
+- Listener globali di tastiera: leggere lo stato da un `useRef` aggiornato a ogni render (gli effetti Preact girano dopo il paint → closure vecchie). Focus: `setTimeout`, non `requestAnimationFrame` (fermo con il pannello browser nascosto).
+- Anteprima: `.claude/launch.json` (`npm run dev` su porta 5173, base `/SistemiOperativi_Allenamento/`). `gcc` (MinGW) disponibile in locale ma senza `fork()`.
 
 ## Registro fasi
 
@@ -67,3 +65,4 @@
 |---|---|---|---|
 | Template base | — | — | Shell minimale compilabile, A11y AAA/DSA, PWA, CI, script `extract_pdfs.py`, workflow `/fase` e catalogo feature |
 | Fase 0 — Bootstrap | 2026-12-03 | (vedi `git log`) | Estrazione PDF, digest, segnaposti, PRD/UAC/PIANO, tassonomia, router, agenti |
+| Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling | 2026-12-03 | `a6bf17f`…chiusura | 13 generatori, banca 1.1–2.3 (224 quesiti), scoring, Allenamento lazy; 205 test, bundle iniziale 13.3 KB gzip |
