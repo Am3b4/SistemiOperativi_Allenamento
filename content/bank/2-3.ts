@@ -220,10 +220,15 @@ export const BANK: BankItem[] = [
   q(
     14,
     1,
-    'Nel lottery scheduling, se A possiede 25 ticket su 100 totali, quale è la probabilità che A vinca una singola estrazione?',
-    '25%',
-    ['4%', '75%', '100%'],
-    'La probabilità è la quota di ticket di A sul totale: 25/100.',
+    'Nel lottery scheduling ci sono due processi: A con 30 ticket e B con 90 ticket. Quale è la probabilità che A vinca una singola estrazione?',
+    '25.0%',
+    ['30.0%', '33.3%', '75.0%'],
+    'La probabilità è la quota di ticket di A sul totale: 30/(30 + 90) = 30/120 = 25.0%.',
+    [
+      'Usa il numero di ticket di A come se fosse una percentuale.',
+      'Divide per i ticket di B (30/90) invece che per il totale.',
+      'È la probabilità di vittoria di B.',
+    ],
   ),
   q(
     15,

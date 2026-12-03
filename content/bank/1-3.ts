@@ -325,15 +325,15 @@ const ROWS: Row[] = [
     2,
     Q +
       prog(
-        '  int a[] = {10, 20, 30, 40, 50};\n  int *p = a + 1;\n  printf("%d %d %d\\n", *p, *(p + 2), p[-1]);\n',
+        '  int v[] = {3, 8, 13, 18, 23, 28};\n  int *p = v + 2;\n  printf("%d %d %d\\n", *p, *(p + 2), p[-1]);\n',
       ),
-    '`20 40 10`',
-    ['`10 30 10`', '`20 30 10`', '`20 40 20`'],
-    'p punta ad a[1]: *p = 20, *(p+2) = a[3] = 40, p[-1] = a[0] = 10.',
+    '`13 23 8`',
+    ['`8 18 3`', '`13 18 8`', '`13 23 13`'],
+    'p punta a v[2]: *p = 13, *(p+2) = v[4] = 23, p[-1] = v[1] = 8.',
     [
-      'Ignora che p parte da a[1].',
-      'Somma 2 a p ma legge a[2], non a[3].',
-      'p[-1] è a[0], non a[1].',
+      'Fa partire p da v[1] invece che da v[2].',
+      'Somma 2 a p ma legge v[3], non v[4].',
+      'p[-1] è v[1], non v[2].',
     ],
   ],
   [

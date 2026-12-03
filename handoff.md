@@ -51,6 +51,8 @@
 - Mancano appelli reali (`Esami/`): formato dedotto da regole ufficiali + fogli di esercizi. Se arrivano, rieseguire l'estrazione e riallineare difficoltà/quote.
 - Regole DSA da confermare col docente.
 - Slide Parte 5 mancanti.
+- Generatori `sched2.*`: i distrattori di riempimento (fallback) hanno una nota generica; migliorabile con altri errori tipici.
+- UAC-10 Fase 1: `originality-check` OK dopo 3 correzioni (array in 1.3, frase su exec in 2.1, dati lottery in 2.3); `sched2.ts` non incluso nel controllo (solo dati da seed).
 
 ## Note per la prossima sessione
 

@@ -215,7 +215,7 @@ export const BANK: BankItem[] = [
     15,
     1,
     'Che cosa fa la famiglia di chiamate `exec` (ad es. `execvp`)?',
-    'Sostituisce l’immagine del processo chiamante con un nuovo programma',
+    'Fa eseguire al processo corrente un programma diverso, rimpiazzandone codice e dati',
     [
       'Crea un nuovo processo figlio che esegue il programma indicato e lascia il padre invariato',
       'Attende la terminazione di un processo figlio',
