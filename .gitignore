@@ -1,0 +1,25 @@
+# Materiale del corso: NON va mai tracciato in git
+/Lezioni/
+/Libro/
+/Pagine/
+/Esami/
+/Esercizi/
+*.pdf
+*.PDF
+
+# Build e dipendenze
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Ambiente locale e testi estratti
+.env
+.env.*
+.claude/settings.local.json
+.DS_Store
+Thumbs.db
+/.local/
+
+# Pagina del corso salvata dal browser (materiale del docente)
+/Sistemi Operativi_*

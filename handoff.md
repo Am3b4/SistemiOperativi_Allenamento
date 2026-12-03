@@ -1,0 +1,55 @@
+# HANDOFF — stato del progetto
+
+> Indice compatto dello stato tra sessioni (tenere sotto ~150 righe). I dettagli restano nel codice e in `docs/`.
+
+## Stato attuale
+
+| Campo | Valore |
+|---|---|
+| Ultimo aggiornamento | 2026-12-03 |
+| Fase completata | Fase 0 — Bootstrap |
+| **Prossima fase** | **Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling** |
+| Stato della fase in corso | Non iniziata |
+| Repository git | locale, branch `main` (nessun remote) |
+| URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
+
+## Checkpoint della fase in corso
+
+- [ ] (da compilare all'avvio della fase)
+
+## Decisioni prese (non ridiscutere)
+
+- Stack fisso: Vite + TypeScript + Preact, router a hash `#/...`, Vitest, ESLint + Prettier (`LF`), PWA offline via `scripts/pwa-sw-plugin.mjs`.
+- Accessibilità base inclusa: tema Chiaro/Scuro/Sistema (WCAG AA), pannello Accessibilità (scala font, Alto contrasto AAA, Lettura facilitata DSA, `prefers-reduced-motion`, `forced-colors`), stampa PDF nero su bianco.
+- Zero telemetria e zero CDN/risorse di rete esterne; salvataggio locale (IndexedDB `allenamento-so`, `localStorage` con prefisso `so-`).
+- **Formato esame** (regole ufficiali, Lez. 1.1): 48 MCQ a 4 opzioni in 30', +2 / 0 / −1, `V = 18 + 6·(S−T)/(96−T)`, max 24, soglia T configurabile (default 42). Non si usa la scala "su 30" di `MATERIA.md`.
+- **Archetipo**: `quiz-raffica` a timer unico (non multi-fase) + generatori parametrici che producono MCQ con distrattori da errori tipici.
+- **Catalogo tipologie per lezione** in `docs/PRD.md` §4 (T = banca teoria, G = generatore); filtro Allenamento Lezione → Tipologia.
+- Composizione Simulazione: PRD §6 (~50% teoria / 50% esercizi, quote per area).
+- Convenzioni del corso nei motori: attesa = completamento − arrivo − burst (− I/O); RR: nuovi arrivi in coda prima del prelazionato; C-SCAN conta il salto; unità binarie; punto decimale nei numeri.
+- Le chiavi dei fogli di esercizi del corso contengono errori: valori sempre calcolati dal motore.
+- DSA: default +30% tempo, configurabile (regole reali da chiedere al docente).
+- Formule con Unicode e `<sup>/<sub>`: niente KaTeX.
+- **Parte 5** (avanzati): rimandata alla Fase 6, quando l'utente aggiungerà le slide.
+- **Git**: commit locali consentiti senza chiedere a ogni checkpoint (`fase N: <passo>`); creazione repo GitHub e `push` solo con conferma.
+- Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
+
+## Problemi aperti / debito tecnico
+
+- Mancano appelli reali (`Esami/`): formato dedotto da regole ufficiali + fogli di esercizi. Se arrivano, rieseguire l'estrazione e riallineare difficoltà/quote.
+- Regole DSA da confermare col docente.
+- Slide Parte 5 mancanti.
+
+## Note per la prossima sessione
+
+- Digest dei materiali: `.local/esami-digest.md` (struttura, frequenze, convenzioni, trappole, mappa argomento → slide). Testi estratti in `.local/testi/`.
+- Le slide sono in **inglese** e molto ricche di "Worked Examples / Exam Practice" (vedi digest): usarle per capire le tipologie, mai per copiare dati.
+- La pagina del corso salvata (`Sistemi Operativi_2026_27_*.html` + `_files/`) è ignorata da git.
+- `content/kinds.ts` e `content/exam.ts` non esistono ancora: primo passo della Fase 1.
+
+## Registro fasi
+
+| Fase | Data | Commit | Note |
+|---|---|---|---|
+| Template base | — | — | Shell minimale compilabile, A11y AAA/DSA, PWA, CI, script `extract_pdfs.py`, workflow `/fase` e catalogo feature |
+| Fase 0 — Bootstrap | 2026-12-03 | (vedi `git log`) | Estrazione PDF, digest, segnaposti, PRD/UAC/PIANO, tassonomia, router, agenti |
