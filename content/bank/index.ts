@@ -13,6 +13,10 @@ const LOADERS: Record<string, Loader> = {
   '2.1': () => import('./2-1'),
   '2.2': () => import('./2-2'),
   '2.3': () => import('./2-3'),
+  '2.4': () => import('./2-4'),
+  '2.5': () => import('./2-5'),
+  '2.6': () => import('./2-6'),
+  '2.7': () => import('./2-7'),
 };
 
 /** Lezioni che hanno una banca di teoria. */

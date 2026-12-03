@@ -17,7 +17,7 @@
 
 - [x] 1. Motori `src/engine/memory.ts` (rilocazione, fit, segmentazione, paging), `tlb.ts` (EMAT, multilivello, TLB su array), `replacement.ts` (FIFO/LRU/OPT/Clock, EAT) — UAC-5 · OPT/Belady testati su stringhe casuali
 - [x] 2. Generatori `mem.*`, `seg.traduzione`, `pag.*`, `tlb.*`, `vm.*` registrati; `CURRENT_PHASE = 2` nei test — UAC-3, UAC-9 · 361 test verdi; tolti 2 distrattori difettosi (MB = stesso valore, «0.00 per milione»)
-- [ ] 3. Banca teoria 2.4, 2.5, 2.6, 2.7 (≥ 25 ciascuna) + `originality-check` — UAC-8, UAC-9, UAC-10
+- [x] 3. Banca teoria 2.4, 2.5, 2.6, 2.7 (≥ 25 ciascuna) + `originality-check` — UAC-8, UAC-9, UAC-10 · 30/30/30/31 quesiti; 3 item riscritti dopo il check (2.4:018, 2.6:017–018); numeri verificati in `numeri-2x.test.ts`
 - [x] 4. `src/engine/exam.ts`: composizione da seed, stato serializzabile, consegna, punteggio per area — UAC-13, 14 (stato), 16 (calcoli), 17 · voci `{id, seed}`, ordine per lezione, tempo a pagina chiusa scorre
 - [ ] 5. `src/ui/pages/Exam.tsx`: avvio (T, DSA), timer, tabellone, ripresa, revisione, prova condivisa, stampa — UAC-14, 15, 16, 18
 - [ ] 6. Verifica nel browser: simulazione da 48 domande completabile e ripristinabile; stesso seed → stessa prova
@@ -53,6 +53,7 @@
 - Regole DSA da confermare col docente.
 - Slide Parte 5 mancanti.
 - Generatori `sched2.*`: i distrattori di riempimento (fallback) hanno una nota generica; migliorabile con altri errori tipici.
+- UAC-10 Fase 2: `originality-check` KO su 3 item (dati di un foglio esercizi e di un esempio delle slide), riscritti; stem dei generatori OK.
 - UAC-10 Fase 1: `originality-check` OK dopo 3 correzioni (array in 1.3, frase su exec in 2.1, dati lottery in 2.3); `sched2.ts` non incluso nel controllo (solo dati da seed).
 
 ## Note per la prossima sessione

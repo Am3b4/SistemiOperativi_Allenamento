@@ -5,7 +5,7 @@ import { buildQuestion, validateItem } from '../../src/engine/question';
 import { BANK_LESSONS, loadBank, loadBanks } from './index';
 
 /** Fase corrente del piano: le lezioni fino a questa fase devono avere ≥ 25 quesiti. */
-const CURRENT_PHASE = 1;
+const CURRENT_PHASE = 2;
 const MIN_PER_LESSON = 25;
 /** Quota massima di item in cui la risposta è strettamente l'opzione più lunga. */
 const MAX_ANSWER_LONGEST = 0.4;
