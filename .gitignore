@@ -23,3 +23,6 @@ Thumbs.db
 
 # Pagina del corso salvata dal browser (materiale del docente)
 /Sistemi Operativi_*
+
+# IDE
+.idea/
