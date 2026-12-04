@@ -4,6 +4,39 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
+/** Sezione di teoria (content/theory) più pertinente per ogni quesito. */
+const REF: Record<number, string> = {
+  1: '3-1#thread-processo',
+  2: '3-1#stato-thread',
+  3: '3-1#stato-thread',
+  4: '3-1#pthread-api',
+  5: '3-1#race-condition',
+  6: '3-1#sezione-critica',
+  7: '3-1#sezione-critica',
+  8: '3-1#indeterminismo',
+  9: '3-1#race-condition',
+  10: '3-1#pthread-api',
+  11: '3-1#pthread-api',
+  12: '3-1#vita-variabili',
+  13: '3-1#vita-variabili',
+  14: '3-1#pthread-api',
+  15: '3-1#stato-thread',
+  16: '3-1#atomicita',
+  17: '3-1#interleaving',
+  18: '3-1#stato-thread',
+  19: '3-1#vantaggi-costi',
+  20: '3-1#sezione-critica',
+  21: '3-1#vantaggi-costi',
+  22: '3-1#interleaving',
+  23: '3-1#interleaving',
+  24: '3-1#stato-thread',
+  25: '3-1#sezione-critica',
+  26: '3-1#indeterminismo',
+  27: '3-1#vita-variabili',
+  28: '3-1#thread-processo',
+  29: '3-1#indeterminismo',
+};
+
 function q(
   n: number,
   difficulty: Difficulty,
@@ -24,6 +57,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REF[n],
     sourceRef: 'Lez. 3.1',
   };
 }

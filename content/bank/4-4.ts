@@ -4,6 +4,41 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
+const REFS: Record<number, string> = {
+  1: '4-4#file-e-directory',
+  2: '4-4#inode-number',
+  3: '4-4#apertura-e-descrittori',
+  4: '4-4#apertura-e-descrittori',
+  5: '4-4#apertura-e-descrittori',
+  6: '4-4#flag-di-open',
+  7: '4-4#flag-di-open',
+  8: '4-4#flag-di-open',
+  9: '4-4#lseek',
+  10: '4-4#lseek',
+  11: '4-4#open-file-table',
+  12: '4-4#open-file-table',
+  13: '4-4#condivisione-offset',
+  14: '4-4#condivisione-offset',
+  15: '4-4#redirezione',
+  16: '4-4#fsync',
+  17: '4-4#fsync',
+  18: '4-4#fsync',
+  19: '4-4#stat',
+  20: '4-4#directory',
+  21: '4-4#directory',
+  22: '4-4#hard-link',
+  23: '4-4#unlink',
+  24: '4-4#unlink',
+  25: '4-4#hard-vs-soft',
+  26: '4-4#link-simbolici',
+  27: '4-4#hard-vs-soft',
+  28: '4-4#hard-vs-soft',
+  29: '4-4#permessi',
+  30: '4-4#permessi',
+  31: '4-4#mount',
+  32: '4-4#mount',
+};
+
 function q(
   n: number,
   difficulty: Difficulty,
@@ -24,6 +59,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REFS[n],
     sourceRef: 'Lez. 4.4',
   };
 }

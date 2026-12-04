@@ -5,6 +5,42 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 type Kind = 'cv.teoria' | 'cv.bug';
 
+/** Sezione di teoria (content/theory) più pertinente per ogni quesito. */
+const REF: Record<number, string> = {
+  1: '3-3#cv-concetto',
+  2: '3-3#api-cv',
+  3: '3-3#api-cv',
+  4: '3-3#api-cv',
+  5: '3-3#wait-e-mutex',
+  6: '3-3#wait-e-mutex',
+  7: '3-3#ciclo-while',
+  8: '3-3#mesa-hoare',
+  9: '3-3#mesa-hoare',
+  10: '3-3#stato-condiviso',
+  11: '3-3#stato-condiviso',
+  12: '3-3#produttore-consumatore',
+  13: '3-3#produttore-consumatore',
+  14: '3-3#produttore-consumatore',
+  15: '3-3#broadcast',
+  16: '3-3#broadcast',
+  17: '3-3#ciclo-while',
+  18: '3-3#wait-e-mutex',
+  19: '3-3#api-cv',
+  20: '3-3#cv-concetto',
+  21: '3-3#ciclo-while',
+  22: '3-3#broadcast',
+  23: '3-3#stato-condiviso',
+  24: '3-3#ciclo-while',
+  25: '3-3#stato-condiviso',
+  26: '3-3#produttore-consumatore',
+  27: '3-3#stato-condiviso',
+  28: '3-3#wait-e-mutex',
+  29: '3-3#produttore-consumatore',
+  30: '3-3#broadcast',
+  31: '3-3#wait-e-mutex',
+  32: '3-3#stato-condiviso',
+};
+
 function q(
   n: number,
   kind: Kind,
@@ -26,6 +62,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REF[n],
     sourceRef: 'Lez. 3.3',
   };
 }

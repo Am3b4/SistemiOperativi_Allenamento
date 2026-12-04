@@ -4,6 +4,37 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
+const REFS: Record<number, string> = {
+  1: '4-5#layout-vsfs',
+  2: '4-5#superblock',
+  3: '4-5#bitmap',
+  4: '4-5#inode',
+  5: '4-5#localizzare-inode',
+  6: '4-5#inode-puntatori',
+  7: '4-5#puntatori-diretti',
+  8: '4-5#puntatori-indiretti',
+  9: '4-5#puntatori-indiretti',
+  10: '4-5#costo-indirezione',
+  11: '4-5#extent',
+  12: '4-5#extent',
+  13: '4-5#directory-fs',
+  14: '4-5#directory-fs',
+  15: '4-5#creazione-file',
+  16: '4-5#bitmap',
+  17: '4-5#eliminazione-file',
+  18: '4-5#risoluzione-percorso',
+  19: '4-5#risoluzione-percorso',
+  20: '4-5#risoluzione-percorso',
+  21: '4-5#creazione-file',
+  22: '4-5#allocazione',
+  23: '4-5#eliminazione-file',
+  24: '4-5#layout-vsfs',
+  25: '4-5#dimensione-blocco',
+  26: '4-5#mount-memoria',
+  27: '4-5#extent',
+  28: '4-5#limite-inode',
+};
+
 function q(
   n: number,
   difficulty: Difficulty,
@@ -24,6 +55,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REFS[n],
     sourceRef: 'Lez. 4.5',
   };
 }

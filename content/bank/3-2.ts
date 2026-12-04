@@ -4,6 +4,40 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
+/** Sezione di teoria (content/theory) più pertinente per ogni quesito. */
+const REF: Record<number, string> = {
+  1: '3-2#criteri-lock',
+  2: '3-2#criteri-lock',
+  3: '3-2#interrupt-disabilitati',
+  4: '3-2#interrupt-disabilitati',
+  5: '3-2#spinlock-tas',
+  6: '3-2#primitive-atomiche',
+  7: '3-2#primitive-atomiche',
+  8: '3-2#lock-ingenuo',
+  9: '3-2#peterson',
+  10: '3-2#peterson',
+  11: '3-2#peterson',
+  12: '3-2#spinlock-tas',
+  13: '3-2#spin-vs-sleep',
+  14: '3-2#ll-sc',
+  15: '3-2#ticket-lock',
+  16: '3-2#ticket-lock',
+  17: '3-2#yield',
+  18: '3-2#yield',
+  19: '3-2#park-unpark',
+  20: '3-2#park-unpark',
+  21: '3-2#park-unpark',
+  22: '3-2#futex',
+  23: '3-2#futex',
+  24: '3-2#two-phase',
+  25: '3-2#spin-vs-sleep',
+  26: '3-2#interrupt-disabilitati',
+  27: '3-2#primitive-atomiche',
+  28: '3-2#ticket-lock',
+  29: '3-2#peterson',
+  30: '3-2#spin-vs-sleep',
+};
+
 function q(
   n: number,
   difficulty: Difficulty,
@@ -24,6 +58,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REF[n],
     sourceRef: 'Lez. 3.2',
   };
 }

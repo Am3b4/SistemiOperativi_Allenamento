@@ -4,6 +4,40 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
+/** Sezione di teoria (content/theory) più pertinente per ogni quesito. */
+const REF: Record<number, string> = {
+  1: '3-4#semaforo-definizione',
+  2: '3-4#semaforo-definizione',
+  3: '3-4#semaforo-definizione',
+  4: '3-4#posix-vs-dijkstra',
+  5: '3-4#semafori-binari',
+  6: '3-4#semaforo-ordinamento',
+  7: '3-4#semafori-contatori',
+  8: '3-4#semafori-contatori',
+  9: '3-4#produttore-consumatore',
+  10: '3-4#ordine-delle-wait',
+  11: '3-4#produttore-consumatore',
+  12: '3-4#produttore-consumatore',
+  13: '3-4#lettori-scrittori',
+  14: '3-4#lettori-scrittori',
+  15: '3-4#filosofi',
+  16: '3-4#filosofi',
+  17: '3-4#implementazione',
+  18: '3-4#implementazione',
+  19: '3-4#implementazione',
+  20: '3-4#semafori-contatori',
+  21: '3-4#semafori-vs-cv',
+  22: '3-4#semafori-vs-cv',
+  23: '3-4#invarianti',
+  24: '3-4#invarianti',
+  25: '3-4#semafori-binari',
+  26: '3-4#semafori-binari',
+  27: '3-4#semafori-binari',
+  28: '3-4#posix-vs-dijkstra',
+  29: '3-4#semaforo-ordinamento',
+  30: '3-4#filosofi',
+};
+
 function q(
   n: number,
   difficulty: Difficulty,
@@ -24,6 +58,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REF[n],
     sourceRef: 'Lez. 3.4',
   };
 }

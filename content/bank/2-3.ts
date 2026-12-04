@@ -24,9 +24,48 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: `2-3#${REF[n]}`,
     sourceRef: 'Lez. 2.3',
   };
 }
+
+const REF: Record<number, string> = {
+  1: 'mlfq',
+  2: 'mlfq-regole',
+  3: 'mlfq-regole',
+  4: 'mlfq-regole',
+  5: 'mlfq-regole',
+  6: 'mlfq-boost-gaming',
+  7: 'mlfq-boost-gaming',
+  8: 'mlfq-boost-gaming',
+  9: 'mlfq-parametri',
+  10: 'mlfq-boost-gaming',
+  11: 'mlfq',
+  12: 'decay',
+  13: 'lottery',
+  14: 'lottery',
+  15: 'lottery',
+  16: 'lottery-ticket',
+  17: 'lottery-ticket',
+  18: 'lottery-ticket',
+  19: 'stride',
+  20: 'stride',
+  21: 'stride',
+  22: 'stride',
+  23: 'cfs',
+  24: 'cfs-vruntime',
+  25: 'cfs-nice-peso',
+  26: 'cfs-vruntime',
+  27: 'cfs-slice',
+  28: 'cfs-slice',
+  29: 'cfs-albero',
+  30: 'cfs-albero',
+  31: 'cfs-sonno',
+  32: 'cfs-nice-peso',
+  33: 'cfs-slice',
+  34: 'mlfq',
+  35: 'mlfq-parametri',
+};
 
 export const BANK: BankItem[] = [
   q(

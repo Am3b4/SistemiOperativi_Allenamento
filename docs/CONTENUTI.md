@@ -32,3 +32,11 @@
 - «Tutte/Nessuna delle precedenti» solo con `fixedOrder` (+ `answerPos`, default ultima posizione).
 - Snippet C con output atteso (`c.output`): programmi completi e deterministici su una riga, verificati compilandoli con `gcc` in `content/bank/c-output.node.test.ts`.
 - Esercizi numerici: solo nei generatori (`gen:<kind>:<seed>:<difficoltà>`), con convenzioni e spareggi sempre dichiarati nello stem.
+
+## 5. Schede di teoria e guide (`content/theory/`, Fase 4)
+
+- **Scheda** = una per lezione: `content/theory/<lezione con '-'>.md` (es. `2-2.md`, `4-5b.md`). Id scheda = nome file senza `.md`. Prima riga `# Lez. X.Y — Titolo`, poi una riga `Rif.: Lez. X.Y`. Sezioni `## Titolo {#ancora}` e `### Titolo {#ancora}`: ancore kebab-case, uniche nel file, **stabili** (statistiche e `theoryRef` le usano). Sintesi originale (definizioni, tabelle di confronto, convenzioni d'esame, errori tipici), mai traduzione delle slide; esempi con ambientazioni e dati propri.
+- **`theoryRef`** dei quesiti: `'<scheda>#<ancora>'` (es. `'2-2#metriche'`) → rotta `#/teoria/2-2/metriche`. Tutta la banca ha `theoryRef`; i generati usano il default per tipologia di `content/theory/index.ts` (`KIND_THEORY`). Il test UAC-11 verifica che scheda e ancora esistano.
+- **Guida «da zero»** = una per famiglia di generatori: `content/theory/guida.<id>.md` → rotta `#/guide/<id>`. Struttura: `# Guida: …`, `## Quando serve {#quando}`, una sezione per tipologia generata con ancora = id tipologia con `-` al posto di `.` (es. `## Round Robin {#sched-rr}`) contenente procedura passo-passo, esempio svolto ed errori tipici. Le convenzioni coincidono con quelle dichiarate negli stem dei generatori.
+- **Numeri degli esempi delle guide**: calcolati dai motori di `src/engine/` in un test `content/theory/guide-<gruppo>.test.ts` che importa la guida con `?raw` e verifica che il testo contenga i valori calcolati (`expect(md).toContain(...)`).
+- Link interni solo a rotte hash: `[…](#/teoria/2-2/metriche)`, `[…](#/guide/scheduling/sched-rr)`.

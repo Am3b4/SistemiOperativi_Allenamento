@@ -465,6 +465,40 @@ const ROWS: Row[] = [
   ],
 ];
 
+const REFS: string[] = [
+  'astrazioni',
+  'astrazioni',
+  'astrazioni',
+  'modalita',
+  'syscall',
+  'timer',
+  'istruzioni-privilegiate',
+  'istruzioni-privilegiate',
+  'syscall-meccanismo',
+  'syscall-meccanismo',
+  'syscall-vs-libreria',
+  'protezione-memoria',
+  'gestore-risorse',
+  'meccanismi-politiche',
+  'timer',
+  'syscall-meccanismo',
+  'modalita',
+  'syscall-vs-libreria',
+  'interrupt',
+  'eccezioni',
+  'interrupt',
+  'trap',
+  'eccezioni',
+  'trap',
+  'gestione-evento',
+  'gestione-evento',
+  'gestione-evento',
+  'timer',
+  'eccezioni',
+  'classificazione-eventi',
+  'classificazione-eventi',
+];
+
 export const BANK: BankItem[] = ROWS.map(
   ([kind, difficulty, stem, answer, distractors, explanation, notes, extra], i) => ({
     id: `b:1.2:${String(i + 1).padStart(3, '0')}`,
@@ -476,6 +510,7 @@ export const BANK: BankItem[] = ROWS.map(
     explanation,
     ...(notes ? { notes } : {}),
     sourceRef: 'Lez. 1.2',
+    theoryRef: `1-2#${REFS[i]}`,
     ...extra,
   }),
 );

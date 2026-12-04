@@ -475,6 +475,39 @@ const ROWS: Row[] = [
   ],
 ];
 
+const REFS = [
+  '4-3#hdd-vs-ssd',
+  '4-3#flash-nand',
+  '4-3#operazioni-flash',
+  '4-3#operazioni-flash',
+  '4-3#ciclo-pe',
+  '4-3#tipi-di-celle',
+  '4-3#ftl',
+  '4-3#ftl',
+  '4-3#ftl-log-structured',
+  '4-3#mapping-table',
+  '4-3#mapping-table',
+  '4-3#garbage-collection',
+  '4-3#garbage-collection',
+  '4-3#write-amplification',
+  '4-3#write-amplification',
+  '4-3#wear-leveling',
+  '4-3#wear-leveling',
+  '4-3#trim',
+  '4-3#trim',
+  '4-3#over-provisioning',
+  '4-3#over-provisioning',
+  '4-3#scheduling-su-ssd',
+  '4-3#scheduler-none',
+  '4-3#mq-deadline',
+  '4-3#bfq',
+  '4-3#kyber',
+  '4-3#scelta-scheduler',
+  '4-3#scelta-scheduler',
+  '4-3#scheduler-multiqueue',
+  '4-3#scheduling-su-ssd',
+];
+
 export const BANK: BankItem[] = ROWS.map(
   ([difficulty, stem, answer, distractors, explanation, notes, extra], i) => ({
     id: `b:4.3:${String(i + 1).padStart(3, '0')}`,
@@ -486,6 +519,7 @@ export const BANK: BankItem[] = ROWS.map(
     explanation,
     notes,
     ...(extra ?? {}),
+    theoryRef: REFS[i],
     sourceRef: 'Lez. 4.3',
   }),
 );

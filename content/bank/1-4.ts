@@ -437,6 +437,39 @@ const ROWS: Row[] = [
   ],
 ];
 
+const REFS: string[] = [
+  'stack',
+  'heap',
+  'heap',
+  'preprocessore',
+  'preprocessore',
+  'compilazione',
+  'bug-memoria',
+  'bug-memoria',
+  'bug-memoria',
+  'stack',
+  'preprocessore',
+  'preprocessore',
+  'compilazione',
+  'linking',
+  'linking',
+  'stack',
+  'heap',
+  'bug-memoria',
+  'bug-memoria',
+  'segmenti',
+  'dove-sta',
+  'dove-sta',
+  'dove-sta',
+  'dove-sta',
+  'dove-sta',
+  'dove-sta',
+  'dove-sta',
+  'segmenti',
+  'segmenti',
+  'dove-sta',
+];
+
 export const BANK: BankItem[] = ROWS.map(
   ([kind, difficulty, stem, answer, distractors, explanation, notes, extra], i) => ({
     id: `b:1.4:${String(i + 1).padStart(3, '0')}`,
@@ -448,6 +481,7 @@ export const BANK: BankItem[] = ROWS.map(
     explanation,
     ...(notes ? { notes } : {}),
     sourceRef: 'Lez. 1.4',
+    theoryRef: `1-4#${REFS[i]}`,
     ...extra,
   }),
 );

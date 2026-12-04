@@ -447,6 +447,36 @@ const ROWS: Row[] = [
   ],
 ];
 
+const REFS = [
+  '4-1#dispositivo-canonico',
+  '4-1#dispositivo-canonico',
+  '4-1#polling',
+  '4-1#interrupt',
+  '4-1#polling-vs-interrupt',
+  '4-1#livelock',
+  '4-1#approccio-ibrido',
+  '4-1#coalescing',
+  '4-1#coalescing',
+  '4-1#pio',
+  '4-1#pio',
+  '4-1#dma',
+  '4-1#dma',
+  '4-1#sequenza-dma',
+  '4-1#memory-mapped',
+  '4-1#istruzioni-io',
+  '4-1#istruzioni-io',
+  '4-1#driver',
+  '4-1#driver',
+  '4-1#driver',
+  '4-1#driver',
+  '4-1#bus',
+  '4-1#bus',
+  '4-1#coalescing',
+  '4-1#polling-vs-interrupt',
+  '4-1#dma',
+  '4-1#tipi-dispositivi',
+];
+
 export const BANK: BankItem[] = ROWS.map(
   ([difficulty, stem, answer, distractors, explanation, notes, extra], i) => ({
     id: `b:4.1:${String(i + 1).padStart(3, '0')}`,
@@ -458,6 +488,7 @@ export const BANK: BankItem[] = ROWS.map(
     explanation,
     notes,
     ...(extra ?? {}),
+    theoryRef: REFS[i],
     sourceRef: 'Lez. 4.1',
   }),
 );

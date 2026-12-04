@@ -430,6 +430,38 @@ const ROWS: Row[] = [
   ],
 ];
 
+const REFS: string[] = [
+  'scope-durata',
+  'tipi-sizeof',
+  'stringhe',
+  'puntatori',
+  'array-puntatori',
+  'scope-durata',
+  'puntatori-null',
+  'stringhe',
+  'scope-durata',
+  'array-puntatori',
+  'aritmetica-puntatori',
+  'array-parametri',
+  'stringhe',
+  'array-parametri',
+  'puntatori-dangling',
+  'puntatori-null',
+  'stringhe',
+  'operatori',
+  'operatori',
+  'tipi-sizeof',
+  'operatori',
+  'operatori',
+  'aritmetica-puntatori',
+  'stringhe',
+  'parametri-valore',
+  'aritmetica-puntatori',
+  'stringhe',
+  'scope-durata',
+  'array-multidimensionali',
+];
+
 export const BANK: BankItem[] = ROWS.map(
   ([kind, difficulty, stem, answer, distractors, explanation, notes, extra], i) => ({
     id: `b:1.3:${String(i + 1).padStart(3, '0')}`,
@@ -441,6 +473,7 @@ export const BANK: BankItem[] = ROWS.map(
     explanation,
     ...(notes ? { notes } : {}),
     sourceRef: 'Lez. 1.3',
+    theoryRef: `1-3#${REFS[i]}`,
     ...extra,
   }),
 );

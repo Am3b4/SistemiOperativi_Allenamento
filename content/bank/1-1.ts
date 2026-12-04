@@ -389,6 +389,38 @@ const ROWS: Row[] = [
   ],
 ];
 
+const REFS: string[] = [
+  'modello-von-neumann',
+  'registri',
+  'registri',
+  'registri',
+  'ciclo-istruzione',
+  'gerarchia-memoria',
+  'gerarchia-memoria',
+  'cache',
+  'pc-e-salti',
+  'localita',
+  'localita',
+  'localita',
+  'pc-e-salti',
+  'bus',
+  'gerarchia-memoria',
+  'cache',
+  'gerarchia-memoria',
+  'collo-bottiglia',
+  'gerarchia-memoria',
+  'load-store',
+  'load-store',
+  'localita',
+  'localita',
+  'tempo-medio-accesso',
+  'localita',
+  'pc-e-salti',
+  'registri',
+  'bus',
+  'gerarchia-memoria',
+];
+
 export const BANK: BankItem[] = ROWS.map(
   ([difficulty, stem, answer, distractors, explanation, notes, extra], i) => ({
     id: `b:1.1:${String(i + 1).padStart(3, '0')}`,
@@ -400,6 +432,7 @@ export const BANK: BankItem[] = ROWS.map(
     explanation,
     ...(notes ? { notes } : {}),
     sourceRef: 'Lez. 1.1',
+    theoryRef: `1-1#${REFS[i]}`,
     ...extra,
   }),
 );

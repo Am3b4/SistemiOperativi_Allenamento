@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { loadBanks } from '../../../content/bank';
 import { EXAM } from '../../../content/exam';
 import { kindById } from '../../../content/kinds';
+import { theoryRefOf } from '../../../content/theory';
 import { AREAS } from '../../../content/topics';
 import {
   answer,
@@ -27,6 +28,7 @@ import { recordAttempt } from '../../storage/attempts';
 import { getStore } from '../../storage/kv';
 import { LETTERS, QuestionView } from '../components/QuestionView';
 import { Md } from '../components/Md';
+import { TheoryDrawer, targetOfRef, type DrawerTarget } from '../components/TheoryDrawer';
 import {
   cleanPrefs,
   DEFAULT_PREFS,
@@ -103,6 +105,8 @@ export function Exam(props: { params: string[] }) {
   const [now, setNow] = useState(() => Date.now());
   const [announce, setAnnounce] = useState('');
   const [confirming, setConfirming] = useState(false);
+  /** Teoria aperta dalla revisione (dopo la consegna). */
+  const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
   const [filter, setFilter] = useState<'tutte' | 'errori' | 'vuote'>('tutte');
   const [printing, setPrinting] = useState<{ paper: Question[]; solutions: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -578,6 +582,16 @@ export function Exam(props: { params: string[] }) {
                     </p>
                     <Md src={q.explanation} />
                     {q.sourceRef && <p class="muted small">Rif.: {q.sourceRef}</p>}
+                    {theoryRefOf(q) && (
+                      <button
+                        type="button"
+                        class="btn"
+                        aria-haspopup="dialog"
+                        onClick={() => setDrawer(targetOfRef(theoryRefOf(q)!))}
+                      >
+                        Teoria
+                      </button>
+                    )}
                   </div>
                 </li>
               );
@@ -585,6 +599,7 @@ export function Exam(props: { params: string[] }) {
           </ol>
         </div>
         {printSheet}
+        <TheoryDrawer open={drawer !== null} target={drawer} onClose={() => setDrawer(null)} />
       </section>
     );
   }

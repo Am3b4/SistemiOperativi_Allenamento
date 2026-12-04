@@ -2,6 +2,40 @@
 
 import type { BankItem, Difficulty } from '../../src/engine/question';
 
+const THEORY_REF: Record<number, string> = {
+  1: '2-7#swap-space',
+  2: '2-7#page-fault',
+  3: '2-7#page-fault',
+  4: '2-7#gestione-page-fault',
+  5: '2-7#gestione-page-fault',
+  6: '2-7#gestione-page-fault',
+  7: '2-7#demand-paging',
+  8: '2-7#eat',
+  9: '2-7#vittima',
+  10: '2-7#vittima',
+  11: '2-7#watermark',
+  12: '2-7#opt',
+  13: '2-7#opt',
+  14: '2-7#fifo',
+  15: '2-7#belady',
+  16: '2-7#belady',
+  17: '2-7#lru',
+  18: '2-7#lru',
+  19: '2-7#clock',
+  20: '2-7#clock',
+  21: '2-7#clock',
+  22: '2-7#clock',
+  23: '2-7#clock',
+  24: '2-7#thrashing',
+  25: '2-7#thrashing',
+  26: '2-7#working-set',
+  27: '2-7#working-set',
+  28: '2-7#thrashing',
+  29: '2-7#belady',
+  30: '2-7#swap-space',
+  31: '2-7#vittima',
+};
+
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
 function q(
@@ -22,6 +56,7 @@ function q(
     answer,
     distractors,
     explanation,
+    theoryRef: THEORY_REF[n],
     ...(notes ? { notes } : {}),
     ...extra,
     sourceRef: 'Lez. 2.7',

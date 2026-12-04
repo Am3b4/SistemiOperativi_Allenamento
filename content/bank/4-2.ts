@@ -459,6 +459,38 @@ const ROWS: Row[] = [
   ],
 ];
 
+const REFS = [
+  '4-2#struttura-fisica',
+  '4-2#struttura-fisica',
+  '4-2#struttura-fisica',
+  '4-2#tempo-di-accesso',
+  '4-2#seek',
+  '4-2#latenza-rotazionale',
+  '4-2#latenza-rotazionale',
+  '4-2#casuale-vs-sequenziale',
+  '4-2#casuale-vs-sequenziale',
+  '4-2#zone',
+  '4-2#zone',
+  '4-2#track-skew',
+  '4-2#cache-disco',
+  '4-2#cache-disco',
+  '4-2#cache-disco',
+  '4-2#fcfs',
+  '4-2#sstf',
+  '4-2#sstf',
+  '4-2#scan',
+  '4-2#c-scan',
+  '4-2#c-scan',
+  '4-2#look-c-look',
+  '4-2#limiti-scheduling',
+  '4-2#sptf',
+  '4-2#sptf',
+  '4-2#merging',
+  '4-2#anticipatory',
+  '4-2#confronto-algoritmi',
+  '4-2#casuale-vs-sequenziale',
+];
+
 export const BANK: BankItem[] = ROWS.map(
   ([difficulty, stem, answer, distractors, explanation, notes, extra], i) => ({
     id: `b:4.2:${String(i + 1).padStart(3, '0')}`,
@@ -470,6 +502,7 @@ export const BANK: BankItem[] = ROWS.map(
     explanation,
     notes,
     ...(extra ?? {}),
+    theoryRef: REFS[i],
     sourceRef: 'Lez. 4.2',
   }),
 );

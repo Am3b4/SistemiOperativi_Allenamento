@@ -4,6 +4,37 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
+const REFS: Record<number, string> = {
+  1: '4-5b#cache-e-buffering',
+  2: '4-5b#write-buffering',
+  3: '4-5b#write-buffering',
+  4: '4-5b#fsync-durabilita',
+  5: '4-5b#fsync-durabilita',
+  6: '4-5b#crash-consistency',
+  7: '4-5b#crash-consistency',
+  8: '4-5b#scenari-di-crash',
+  9: '4-5b#scenari-di-crash',
+  10: '4-5b#scenari-di-crash',
+  11: '4-5b#scenari-di-crash',
+  12: '4-5b#fsck',
+  13: '4-5b#fsck',
+  14: '4-5b#journaling',
+  15: '4-5b#transazione',
+  16: '4-5b#fasi-journaling',
+  17: '4-5b#fasi-journaling',
+  18: '4-5b#checkpoint',
+  19: '4-5b#recovery',
+  20: '4-5b#recovery',
+  21: '4-5b#data-vs-metadata',
+  22: '4-5b#ordered',
+  23: '4-5b#writeback',
+  24: '4-5b#recovery',
+  25: '4-5b#ext4',
+  26: '4-5b#log-structured',
+  27: '4-5b#log-structured',
+  28: '4-5b#fsync-durabilita',
+};
+
 function q(
   n: number,
   difficulty: Difficulty,
@@ -24,6 +55,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REFS[n],
     sourceRef: 'Lez. 4.5 (Parte II)',
   };
 }

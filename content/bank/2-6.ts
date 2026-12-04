@@ -2,6 +2,39 @@
 
 import type { BankItem, Difficulty } from '../../src/engine/question';
 
+const THEORY_REF: Record<number, string> = {
+  1: '2-6#tlb',
+  2: '2-6#tlb',
+  3: '2-6#tlb-localita',
+  4: '2-6#tlb-hit-miss',
+  5: '2-6#tlb-hit-miss',
+  6: '2-6#tlb-software',
+  7: '2-6#tlb-software',
+  8: '2-6#tlb-software',
+  9: '2-6#voce-tlb',
+  10: '2-6#voce-tlb',
+  11: '2-6#context-switch-asid',
+  12: '2-6#context-switch-asid',
+  13: '2-6#context-switch-asid',
+  14: '2-6#context-switch-asid',
+  15: '2-6#tlb-rimpiazzo',
+  16: '2-6#tlb-rimpiazzo',
+  17: '2-6#tlb-coverage',
+  18: '2-6#tlb-coverage',
+  19: '2-6#tlb-coverage',
+  20: '2-6#multilivello',
+  21: '2-6#multilivello',
+  22: '2-6#multilivello',
+  23: '2-6#multilivello',
+  24: '2-6#multilivello-livelli',
+  25: '2-6#multilivello-livelli',
+  26: '2-6#multilivello-livelli',
+  27: '2-6#page-table-invertita',
+  28: '2-6#page-table-invertita',
+  29: '2-6#page-table-invertita',
+  30: '2-6#page-table-invertita',
+};
+
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
 function q(
@@ -22,6 +55,7 @@ function q(
     answer,
     distractors,
     explanation,
+    theoryRef: THEORY_REF[n],
     ...(notes ? { notes } : {}),
     ...extra,
     sourceRef: 'Lez. 2.6',

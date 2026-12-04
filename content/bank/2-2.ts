@@ -24,9 +24,43 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: `2-2#${REF[n]}`,
     sourceRef: 'Lez. 2.2',
   };
 }
+
+const REF: Record<number, string> = {
+  1: 'metriche',
+  2: 'metriche',
+  3: 'metriche',
+  4: 'metriche',
+  5: 'obiettivi-conflitto',
+  6: 'fifo',
+  7: 'fifo',
+  8: 'sjf',
+  9: 'sjf',
+  10: 'srtf',
+  11: 'srtf',
+  12: 'starvation',
+  13: 'starvation',
+  14: 'starvation',
+  15: 'rr',
+  16: 'quanto',
+  17: 'quanto',
+  18: 'rr',
+  19: 'quanto',
+  20: 'io',
+  21: 'io',
+  22: 'scheduler',
+  23: 'assunzioni',
+  24: 'rr',
+  25: 'confronto',
+  26: 'sjf',
+  27: 'rr',
+  28: 'rr',
+  29: 'work-conserving',
+  30: 'confronto',
+};
 
 export const BANK: BankItem[] = [
   q(

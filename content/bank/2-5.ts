@@ -2,6 +2,39 @@
 
 import type { BankItem, Difficulty } from '../../src/engine/question';
 
+const THEORY_REF: Record<number, string> = {
+  1: '2-5#segmentazione',
+  2: '2-5#segmentazione',
+  3: '2-5#segmentazione-limiti',
+  4: '2-5#seg-traduzione',
+  5: '2-5#seg-traduzione',
+  6: '2-5#seg-stack',
+  7: '2-5#seg-condivisione',
+  8: '2-5#paginazione',
+  9: '2-5#paginazione',
+  10: '2-5#paginazione',
+  11: '2-5#indirizzo-paginato',
+  12: '2-5#indirizzo-paginato',
+  13: '2-5#confronto',
+  14: '2-5#frammentazione-interna',
+  15: '2-5#dimensione-pagina',
+  16: '2-5#frammentazione-interna',
+  17: '2-5#pte',
+  18: '2-5#bit-pte',
+  19: '2-5#bit-pte',
+  20: '2-5#bit-pte',
+  21: '2-5#bit-pte',
+  22: '2-5#bit-pte',
+  23: '2-5#bit-pte',
+  24: '2-5#dimensione-page-table',
+  25: '2-5#costo-traduzione',
+  26: '2-5#costo-traduzione',
+  27: '2-5#indirizzo-paginato',
+  28: '2-5#confronto',
+  29: '2-5#confronto',
+  30: '2-5#bit-pte',
+};
+
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
 function q(
@@ -22,6 +55,7 @@ function q(
     answer,
     distractors,
     explanation,
+    theoryRef: THEORY_REF[n],
     ...(notes ? { notes } : {}),
     ...extra,
     sourceRef: 'Lez. 2.5',

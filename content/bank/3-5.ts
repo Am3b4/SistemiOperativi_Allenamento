@@ -4,6 +4,40 @@ import type { BankItem, Difficulty } from '../../src/engine/question';
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
+/** Sezione di teoria (content/theory) più pertinente per ogni quesito. */
+const REF: Record<number, string> = {
+  1: '3-5#deadlock-definizione',
+  2: '3-5#coffman',
+  3: '3-5#coffman',
+  4: '3-5#coffman',
+  5: '3-5#coffman',
+  6: '3-5#grafo-allocazione',
+  7: '3-5#grafo-allocazione',
+  8: '3-5#prevenzione-ordinamento',
+  9: '3-5#prevenzione-ordinamento',
+  10: '3-5#prevenzione-tutto-insieme',
+  11: '3-5#prevenzione-trylock',
+  12: '3-5#livelock',
+  13: '3-5#livelock',
+  14: '3-5#prevenzione-senza-lock',
+  15: '3-5#evitamento',
+  16: '3-5#banchiere',
+  17: '3-5#banchiere',
+  18: '3-5#banchiere',
+  19: '3-5#banchiere',
+  20: '3-5#rilevamento',
+  21: '3-5#struzzo',
+  22: '3-5#struzzo',
+  23: '3-5#prevenzione-ordinamento',
+  24: '3-5#violazione-atomicita',
+  25: '3-5#violazione-atomicita',
+  26: '3-5#violazione-ordine',
+  27: '3-5#violazione-ordine',
+  28: '3-5#bug-concorrenza',
+  29: '3-5#violazione-atomicita',
+  30: '3-5#banchiere',
+};
+
 function q(
   n: number,
   difficulty: Difficulty,
@@ -24,6 +58,7 @@ function q(
     explanation,
     ...(notes ? { notes } : {}),
     ...extra,
+    theoryRef: REF[n],
     sourceRef: 'Lez. 3.5',
   };
 }

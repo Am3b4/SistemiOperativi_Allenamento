@@ -2,6 +2,39 @@
 
 import type { BankItem, Difficulty } from '../../src/engine/question';
 
+const THEORY_REF: Record<number, string> = {
+  1: '2-4#address-space',
+  2: '2-4#address-space',
+  3: '2-4#address-space',
+  4: '2-4#obiettivi-virtualizzazione',
+  5: '2-4#indirizzi-virtuali',
+  6: '2-4#binding',
+  7: '2-4#binding',
+  8: '2-4#binding',
+  9: '2-4#binding',
+  10: '2-4#binding',
+  11: '2-4#rilocazione',
+  12: '2-4#rilocazione',
+  13: '2-4#base-bounds',
+  14: '2-4#base-bounds',
+  15: '2-4#protezione',
+  16: '2-4#protezione',
+  17: '2-4#cambio-contesto',
+  18: '2-4#base-bounds',
+  19: '2-4#base-bounds',
+  20: '2-4#mmu',
+  21: '2-4#frammentazione',
+  22: '2-4#frammentazione',
+  23: '2-4#compattazione',
+  24: '2-4#compattazione',
+  25: '2-4#allocazione-fit',
+  26: '2-4#allocazione-fit',
+  27: '2-4#allocazione-fit',
+  28: '2-4#allocazione-fit',
+  29: '2-4#frammentazione',
+  30: '2-4#protezione',
+};
+
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
 
 function q(
@@ -22,6 +55,7 @@ function q(
     answer,
     distractors,
     explanation,
+    theoryRef: THEORY_REF[n],
     ...(notes ? { notes } : {}),
     ...extra,
     sourceRef: 'Lez. 2.4',

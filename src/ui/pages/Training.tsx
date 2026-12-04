@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BANK_LESSONS, loadBank, loadBanks } from '../../../content/bank';
 import { kindById } from '../../../content/kinds';
+import { guideDocId, guideOfKind, theoryRefOf } from '../../../content/theory';
 import { LESSONS } from '../../../content/topics';
 import {
   buildQuestion,
@@ -15,6 +16,7 @@ import { recordAttempt } from '../../storage/attempts';
 import { parseHash } from '../router';
 import { LETTERS, QuestionView } from '../components/QuestionView';
 import { Md } from '../components/Md';
+import { TheoryDrawer, targetOfRef, type DrawerTarget } from '../components/TheoryDrawer';
 import {
   ALL,
   availableKinds,
@@ -62,6 +64,7 @@ export function Training(props: { params: string[] }) {
   const [status, setStatus] = useState<Status>('answering');
   const [tally, setTally] = useState<Record<Outcome, number>>({ correct: 0, wrong: 0, blank: 0 });
   const [announce, setAnnounce] = useState('');
+  const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
   const recent = useRef<string[]>([]);
   const picker = useRef(rng(newSeed()));
 
@@ -229,6 +232,8 @@ export function Training(props: { params: string[] }) {
 
   const done = status !== 'answering';
   const kind = cur ? kindById(cur.q.kind) : undefined;
+  const theoryRef = cur ? theoryRefOf(cur.q) : undefined;
+  const guide = cur?.q.generated ? guideOfKind(cur.q.kind) : undefined;
   const s = score(tally.correct, tally.wrong);
 
   return (
@@ -316,6 +321,8 @@ export function Training(props: { params: string[] }) {
         </p>
       )}
 
+      <TheoryDrawer open={drawer !== null} target={drawer} onClose={() => setDrawer(null)} />
+
       {cur && (
         <article class="card-q" aria-labelledby="training-q">
           <p class="q-meta small">
@@ -377,6 +384,26 @@ export function Training(props: { params: string[] }) {
             {!done && (
               <button type="button" class="btn" onClick={goNext}>
                 Salta
+              </button>
+            )}
+            {theoryRef && (
+              <button
+                type="button"
+                class="btn"
+                aria-haspopup="dialog"
+                onClick={() => setDrawer(targetOfRef(theoryRef))}
+              >
+                Teoria
+              </button>
+            )}
+            {guide && (
+              <button
+                type="button"
+                class="btn"
+                aria-haspopup="dialog"
+                onClick={() => setDrawer({ doc: guideDocId(guide.guide.id), anchor: guide.anchor })}
+              >
+                Guida
               </button>
             )}
           </div>
