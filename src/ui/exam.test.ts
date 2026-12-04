@@ -1,7 +1,7 @@
 // UAC-13/UAC-17 con i contenuti reali e helper della pagina Simulazione.
 import { describe, expect, it } from 'vitest';
 import { loadBanks } from '../../content/bank';
-import { EXAM } from '../../content/exam';
+import { EXAM, EXAM_QUOTAS } from '../../content/exam';
 import { kindById } from '../../content/kinds';
 import { composeExam } from '../engine/exam';
 import { hasGenerator } from '../generators';
@@ -30,7 +30,30 @@ describe('prova con i contenuti reali', () => {
       expect(qa.every((q) => q !== null)).toBe(true);
       expect(qb.map((q) => [q!.id, q!.options])).toEqual(qa.map((q) => [q!.id, q!.options]));
       const areas = new Set(qa.map((q) => kindById(q!.kind)!.examArea));
-      expect([...areas].sort()).toEqual(['cpu', 'fondamenti', 'memoria']);
+      expect([...areas].sort()).toEqual([
+        'concorrenza',
+        'cpu',
+        'fondamenti',
+        'memoria',
+        'persistenza',
+      ]);
+    }
+  });
+
+  it('con tutte le aree delle Parti 1–4 la prova rispetta le quote di PRD §6 (UAC-13)', async () => {
+    const bank = await loadBanks();
+    const byId = new Map(bank.map((b) => [b.id, b]));
+    for (let seed = 1; seed <= 30; seed++) {
+      const qs = composeExam(seed * 7919, { bank, hasGenerator }).entries.map((e) =>
+        materialize(e, byId)!,
+      );
+      for (const quota of EXAM_QUOTAS) {
+        const inArea = qs.filter((q) => kindById(q.kind)!.examArea === quota.area);
+        const gen = inArea.filter((q) => q.generated).length;
+        expect(inArea, `${quota.area} seed ${seed}`).toHaveLength(quota.questions);
+        expect(gen, `${quota.area} seed ${seed}`).toBeGreaterThanOrEqual(quota.generated[0]);
+        expect(gen, `${quota.area} seed ${seed}`).toBeLessThanOrEqual(quota.generated[1]);
+      }
     }
   });
 });

@@ -4,9 +4,12 @@
 import { buildQuestion, type Difficulty, type Generator, type Question } from '../engine/question';
 import { rng } from '../engine/rng';
 import { GENERATORS as BASICS } from './basics';
+import { GENERATORS as CONCURRENCY } from './concurrency';
+import { GENERATORS as FS } from './fs';
 import { GENERATORS as MEMORY } from './memory';
 import { GENERATORS as SCHED } from './sched';
 import { GENERATORS as SCHED2 } from './sched2';
+import { GENERATORS as STORAGE } from './storage';
 import { GENERATORS as TLB } from './tlb';
 import { GENERATORS as VM } from './vm';
 
@@ -17,6 +20,9 @@ export const GENERATORS: Readonly<Record<string, Generator>> = {
   ...MEMORY,
   ...TLB,
   ...VM,
+  ...CONCURRENCY,
+  ...STORAGE,
+  ...FS,
 };
 
 export function hasGenerator(kind: string): boolean {

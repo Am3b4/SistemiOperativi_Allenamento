@@ -15,11 +15,11 @@
 
 ## Checkpoint della fase in corso
 
-- [ ] 1. `src/engine/concurrency.ts`: interleaving contatore, ticket lock, trace semafori, Banchiere, rilevamento (RAG/matrici)
-- [ ] 2. `src/engine/storage-dev.ts` (I/O, HDD, scheduling disco, SSD) e `src/engine/filesystem.ts` (fd/offset, link count, inode, layout, I/O con/senza journal)
-- [ ] 3. Generatori: `thr.interleaving`, `lock.ticket`, `sem.trace`, `dl.banchiere`, `dl.rilevamento`, `io.costi`, `disk.tempo`, `disk.scheduling`, `ssd.calcoli`, `fs.fd`, `fsi.inode`, `fsi.layout`, `fsi2.io`
+- [x] 1. `src/engine/concurrency.ts`: interleaving contatore, ticket lock, trace semafori, Banchiere, rilevamento (RAG/matrici)
+- [x] 2. `src/engine/storage-dev.ts` (I/O, HDD, scheduling disco, SSD) e `src/engine/filesystem.ts` (fd/offset, link count, inode, layout, I/O con/senza journal)
+- [x] 3. Generatori: `thr.interleaving`, `lock.ticket`, `sem.trace`, `dl.banchiere`, `dl.rilevamento`, `io.costi`, `disk.tempo`, `disk.scheduling`, `ssd.calcoli`, `fs.fd`, `fsi.inode`, `fsi.layout`, `fsi2.io` — famiglie `concurrency.ts`, `storage.ts`, `fs.ts`; controllo a campione fatto
 - [x] 4. Banca teoria Lez. 3.1–3.5, 4.1–4.5, 4.5b (incl. `cv.bug`), ≥ 25 per lezione — 326 quesiti; semafori in semantica POSIX come le slide
-- [ ] 5. Integrazione: `CURRENT_PHASE = 3`, aree della Simulazione aggiornate (UAC-9, UAC-13), controllo a campione
+- [x] 5. Integrazione: `CURRENT_PHASE = 3`, aree della Simulazione aggiornate (UAC-9, UAC-13), controllo a campione — quote per area verificate su 30 seed in `src/ui/exam.test.ts`
 - [ ] 6. UAC-10 `originality-check` sui contenuti nuovi
 
 ## Decisioni prese (non ridiscutere)
@@ -44,6 +44,7 @@
 - Test che usano moduli Node: `*.node.test.ts` (esclusi da `tsc`, nessun `@types/node`).
 - `src/engine/`, `src/generators/`, `src/figures/`: ESLint vieta import di Preact/UI/storage e i globali DOM (`window`, `document`, `localStorage`, `indexedDB`…).
 - Motori di memoria divisi per lezione (`memory.ts` 2.4–2.5, `tlb.ts` 2.6, `replacement.ts` 2.7). Convenzioni (dichiarate negli stem): EMAT = h·(t_TLB+t_M) + (1−h)·(t_TLB+(L+1)·t_M); OPT a parità sfratta la pagina caricata da più tempo; Clock con use bit a 1 al caricamento, lancetta da 0 che avanza dopo ogni rimpiazzo; next-fit riparte dal buco successivo all'ultimo usato; stack: fisico = base + (offset − max segmento).
+- Convenzioni Fase 3 (dichiarate negli stem): semafori in semantica **POSIX** come le slide (valore mai negativo; nei generatori `post` con attesi sveglia il primo in FIFO, che completa la wait), Dijkstra a valori negativi solo come variante dichiarata a d3; ticket lock con FAA, `unlock` = `turn++`; Banchiere/rilevamento: a ogni passo il processo eseguibile di indice più basso, nel rilevamento un processo senza allocazione è già terminato. Disco: KB/MB decimali (dichiarati), SSTF a parità sceglie il cilindro minore, C-LOOK conta il salto alla richiesta più lontana; WAF = pagine del blocco / pagine liberate. FS: fd 0–2 occupati, open/dup danno il più basso libero; inode e blocchi numerati da 0, unità binarie; conteggio I/O con le regole della Lez. 4.5 Parte II (atime non contato, blocco letto una volta per chiamata); data journaling = 2J + 2 scritture.
 - Simulazione finché mancano aree (Fasi 3–6): le quote delle aree senza contenuti si ridistribuiscono in proporzione sulle aree disponibili (sempre 48 domande). Le aree entrano da sole appena hanno banca o generatori.
 - Simulazione: la prova condivisa ha sempre 48 domande (DSA solo come tempo extra); le domande sono ordinate per lezione; il tempo a pagina chiusa scorre ma non si attribuisce alla domanda corrente. Preferenze in `localStorage` `so-exam`; prova corrente in IndexedDB `exams/current`, storico in `exams/h-<startedAt>` (+ tentativi `mode: 'simulazione'`).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
