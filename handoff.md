@@ -7,19 +7,15 @@
 | Campo | Valore |
 |---|---|
 | Ultimo aggiornamento | 2026-12-04 |
-| Fase completata | Fase 3 — Concorrenza e Persistenza |
-| **Prossima fase** | **Fase 4 — Teoria, Guide e Formulario** |
-| Stato della fase in corso | **in corso** (Fase 4) |
+| Fase completata | Fase 4 — Teoria, Guide e Formulario |
+| **Prossima fase** | **Fase 5 — Ripasso, Statistiche, Sprint, Preferiti** |
+| Stato della fase in corso | Da avviare |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [x] 1. Schede `content/theory/<lezione>.md` (22, ancore stabili) + indice; `Theory.tsx` con ricerca full-text normalizzata, lazy — 22 schede, ricerca in `src/engine/textsearch.ts` su schede e guide
-- [x] 2. `TheoryDrawer.tsx` dal pulsante «Teoria» del quesito (`theoryRef`, `Esc` chiude); `theoryRef` su tutta la banca + default per tipologia generata (UAC-11) — anche nella revisione della Simulazione
-- [x] 3. Guide «da zero» `content/theory/guida.<famiglia>.md` per ogni famiglia di generatori, numeri verificati da test; `Guides.tsx` (UAC-20) — 12 guide, 4 test `guide-*.test.ts` (~430 expect)
-- [x] 4. `FormulaDialog.tsx` (PRD §7), disponibile in Allenamento/Teoria/Guide e non in Simulazione (UAC-21) — pulsante nell'header, nascosto su `#/simulazione`
-- [x] 5. Originalità schede e guide (UAC-10) e controlli verdi — 6 passaggi di schede (1-4, 2-3, 2-7, 3-2, 3-3, 3-4) e 3 esempi di guide (I/O-SSD, semaforo, CFS) riscritti
+- [ ] (da compilare all'avvio della fase)
 
 ## Decisioni prese (non ridiscutere)
 
@@ -47,7 +43,8 @@
 - Simulazione finché mancano aree (Fasi 3–6): le quote delle aree senza contenuti si ridistribuiscono in proporzione sulle aree disponibili (sempre 48 domande). Le aree entrano da sole appena hanno banca o generatori.
 - Simulazione: la prova condivisa ha sempre 48 domande (DSA solo come tempo extra); le domande sono ordinate per lezione; il tempo a pagina chiusa scorre ma non si attribuisce alla domanda corrente. Preferenze in `localStorage` `so-exam`; prova corrente in IndexedDB `exams/current`, storico in `exams/h-<startedAt>` (+ tentativi `mode: 'simulazione'`).
 - Teoria (Fase 4): scheda = `content/theory/<lezione con '-'>.md`, guida = `guida.<famiglia>.md` con ancora per tipologia = id con `-`; `theoryRef` = `'scheda#ancora'`, default dei generati in `KIND_THEORY` (`content/theory/index.ts`). Il pannello `TheoryDrawer` apre i link a schede/guide al suo interno (l'allenamento non si perde). Formulario: pulsante nell'header, nascosto su tutta la rotta `#/simulazione` (anche in revisione).
-- Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
+- Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed.
+- Schede di teoria senza calcoli svolti (solo formule simboliche); gli esempi numerici stanno solo nelle guide, verificati da `content/theory/guide-*.test.ts`. La ricerca copre schede e guide, non la banca. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico
 
@@ -55,9 +52,11 @@
 - Regole DSA da confermare col docente.
 - Slide Parte 5 mancanti.
 - Generatori `sched2.*`: i distrattori di riempimento (fallback) hanno una nota generica; migliorabile con altri errori tipici.
-- UAC-10: Fase 1 OK dopo 3 correzioni, Fase 2 dopo 3 riscritture, Fase 3 dopo 9 (scenari canonici delle slide 3.x e FAT fuori programma). Le slide hanno molti esempi canonici (Break #1/#2, covering condition, ponte, lock A/B, worked examples): schede e guide della Fase 4 devono usare ambientazioni e dati propri, non solo nomi diversi.
+- UAC-10: Fase 1 OK dopo 3 correzioni, Fase 2 dopo 3, Fase 3 dopo 9, Fase 4 dopo 9 (6 passaggi di schede, 3 esempi di guide con dati delle slide: I/O-SSD, semaforo, CFS). I passaggi corretti non sono stati ricontrollati da `originality-check`. Le slide hanno molti esempi canonici (Break, covering condition, ponte, lock A/B, worked examples): usare ambientazioni e dati propri.
 - Distrattori "stesso valore in altra unità" (es. MB vs MiB) non sono intercettati dall'harness UAC-3: controllare a campione nei nuovi generatori.
 - Domande della Fase 3 verificate con test e rilettura a campione, non ancora provate a mano nel browser.
+- Teoria provata nel browser (ricerca, ancore, drawer con `Esc`, formulario assente in Simulazione); il pulsante «Teoria» nella revisione della Simulazione non è stato provato su una prova reale.
+- Scheda 2.3: la slice CFS è descritta con e senza pesi perché la banca 2.3 (item 33) usa i pesi; i generatori usano la versione senza pesi.
 - Simulazione: con un link condiviso aperto durante una prova **non consegnata** viene mostrata la prova in corso (nessun avviso). La finestra di stampa reale non è stata provata (solo il contenuto del fascicolo).
 
 ## Note per la prossima sessione
@@ -70,7 +69,9 @@
 - Pagine: logica pura in `src/ui/training.ts` e `src/ui/exam.ts`, vista riusabile `src/ui/components/QuestionView.tsx`; le pagine pesanti si caricano con `lazyPage` in `App.tsx`. Statistiche (Fase 5) possono leggere lo storico prove da IndexedDB `exams/h-*`.
 - Controllo a campione dei generatori: un test temporaneo che stampa `generate(kind, seed, d)` con `console.log` (poi cancellarlo) è il modo più rapido per rileggere stem e opzioni.
 - Test UAC-13 usa una banca fittizia con tutte le aree (`src/engine/exam.test.ts`); `src/ui/exam.test.ts` verifica con i contenuti reali che tutte e 5 le aree rispettino le quote di `EXAM_QUOTAS` (30 seed); aggiornarlo quando entra la Parte 5.
-- Guide «da zero» (Fase 4): i numeri degli esempi vanno presi dai motori esistenti (`scheduling.ts`, `sched-advanced.ts`, `memory.ts`, `tlb.ts`, `replacement.ts`, `concurrency.ts`, `storage-dev.ts`, `filesystem.ts`) tramite un test, non calcolati a mano.
+- Guide: per cambiare i dati di un esempio, generare le righe delle tabelle con un test temporaneo che stampa l'output del motore, poi aggiornare insieme la guida e il suo `guide-*.test.ts` (i test confrontano righe intere delle tabelle).
+- Nuova lezione (Parte 5): aggiungere `content/theory/<id>.md` (titolo `# Lez. X.Y — <titolo di topics.ts>`, riga `Rif.:`, ancora `errori-tipici`), `theoryRef` alla banca e, per ogni nuova tipologia generata, una guida in `GUIDES` e un default in `KIND_THEORY`: `content/theory/theory.test.ts` lo impone.
+- I `.md` sono esclusi da Prettier (`.prettierignore`): il lint non li controlla.
 - Banche 4.1–4.3 usano un formato compatto a righe (`ROWS`) convertito in `BankItem`; le altre l'oggetto esteso.
 - Script Python in heredoc che scrivono stringhe TS: una sequenza backslash-n nel sorgente Python diventa un a capo vero e rompe il letterale; usare `chr(92)+'n'` o modificare con Edit.
 - Listener globali di tastiera: leggere lo stato da un `useRef` aggiornato a ogni render (gli effetti Preact girano dopo il paint → closure vecchie). Focus: `setTimeout`, non `requestAnimationFrame` (fermo con il pannello browser nascosto).
@@ -85,3 +86,4 @@
 | Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling | 2026-12-03 | `a6bf17f`…chiusura | 13 generatori, banca 1.1–2.3 (224 quesiti), scoring, Allenamento lazy; 205 test, bundle iniziale 13.3 KB gzip |
 | Fase 2 — Simulazione d'esame e Memoria | 2026-12-03 | `b242e32`…chiusura | 10 generatori memoria, banca 2.4–2.7 (121 quesiti), motore e pagina Simulazione (ripresa, condivisa, stampa); 370 test, bundle iniziale 14.0 KB gzip |
 | Fase 3 — Concorrenza e Persistenza | 2026-12-04 | `03ce3f3`…chiusura | Motori concorrenza/storage/FS, 13 generatori, banca 3.1–4.5b (326 quesiti, semafori POSIX), Simulazione su 5 aree con quote verificate; 525 test, bundle iniziale 14.0 KB gzip |
+| Fase 4 — Teoria, Guide e Formulario | 2026-12-04 | `7afb409`…chiusura | 22 schede, 12 guide con numeri verificati, ricerca normalizzata, TheoryDrawer, `theoryRef` su tutta la banca, Formulario; 631 test, bundle iniziale 14.5 KB gzip |

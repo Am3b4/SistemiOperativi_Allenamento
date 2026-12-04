@@ -56,7 +56,7 @@ Checkpoint: la Simulazione pesca da tutte le aree con le quote di PRD §6.
 Passi:
 1. Schede `content/theory/<lezione>.md` (una per lezione, sintesi originale con ancore stabili) e indice; pagina `Theory.tsx` con ricerca full-text normalizzata (accenti/maiuscole), caricamento lazy.
 2. `TheoryDrawer.tsx` aperto dal pulsante «Teoria» del quesito tramite `theoryRef`; completare `theoryRef` nella banca.
-3. Guide «da zero» `content/theory/guida.<famiglia>.md` (scheduling base, MLFQ/lottery/stride/CFS, rilocazione/allocazione, paging e dimensioni, TLB/EAT/multilivello, rimpiazzo pagine, fork, semafori/Banchiere, disco, inode/I/O FS) con esempi i cui numeri vengono da test; pagina `Guides.tsx`.
+3. Guide «da zero» `content/theory/guida.<famiglia>.md` (12: fondamenti, fork, scheduling, sched-avanzato, allocazione, paging, tlb, rimpiazzo, concorrenza, deadlock, disco, fs; una sezione per tipologia generata) con esempi i cui numeri vengono da test; pagina `Guides.tsx`.
 4. `FormulaDialog.tsx` (PRD §7), disattivato in Simulazione.
 
 UAC: 11, 19, 20, 21, 10.

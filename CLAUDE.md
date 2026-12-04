@@ -6,6 +6,7 @@ Sito statico / PWA offline (GitHub Pages, repo `SistemiOperativi_Allenamento`) p
 - Specifiche: `docs/PRD.md` (requisiti, schema quesiti, punteggi), `docs/UAC.md` (criteri di accettazione), `docs/PIANO.md` (fasi), `docs/CATALOGO-FEATURE.md` (moduli).
 - Formato contenuti: `docs/CONTENUTI.md` · Design system e A11y: `docs/DESIGN-SYSTEM.md`.
 - Tassonomia: `content/topics.ts` (lezioni/argomenti) e `content/kinds.ts` (tipologie di quesito).
+- Teoria: `content/theory/` (schede per lezione, `guida.<famiglia>.md`, `formulario.md`; registro e `KIND_THEORY` in `index.ts`).
 - Workflow a fasi e subagent: `PROMPT.md` · Stato corrente: `handoff.md`.
 
 ## Regole permanenti (valide anche per i subagent)

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
  * Rotte del sito (Sistemi Operativi). Parametri previsti:
  * - `#/allenamento/<lezione>/<tipologia>` · `#/allenamento/sprint`
  * - `#/simulazione/condivisa/<seed>` (prova condivisa deterministica)
- * - `#/teoria/<scheda>/<ancora>` · `#/guide/<tipologia>`
+ * - `#/teoria/<scheda>/<ancora>` · `#/guide/<guida>/<ancora>` (alias `#/guide/<tipologia>`)
  */
 export const ROUTES = [
   { id: 'home', path: '/', label: 'Home' },
