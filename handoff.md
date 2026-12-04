@@ -9,13 +9,18 @@
 | Ultimo aggiornamento | 2026-12-03 |
 | Fase completata | Fase 2 — Simulazione d'esame e Memoria |
 | **Prossima fase** | **Fase 3 — Concorrenza e Persistenza** |
-| Stato della fase in corso | Non iniziata |
+| Stato della fase in corso | In corso |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [ ] (da compilare all'avvio della fase)
+- [ ] 1. `src/engine/concurrency.ts`: interleaving contatore, ticket lock, trace semafori, Banchiere, rilevamento (RAG/matrici)
+- [ ] 2. `src/engine/storage-dev.ts` (I/O, HDD, scheduling disco, SSD) e `src/engine/filesystem.ts` (fd/offset, link count, inode, layout, I/O con/senza journal)
+- [ ] 3. Generatori: `thr.interleaving`, `lock.ticket`, `sem.trace`, `dl.banchiere`, `dl.rilevamento`, `io.costi`, `disk.tempo`, `disk.scheduling`, `ssd.calcoli`, `fs.fd`, `fsi.inode`, `fsi.layout`, `fsi2.io`
+- [x] 4. Banca teoria Lez. 3.1–3.5, 4.1–4.5, 4.5b (incl. `cv.bug`), ≥ 25 per lezione — 326 quesiti; semafori in semantica POSIX come le slide
+- [ ] 5. Integrazione: `CURRENT_PHASE = 3`, aree della Simulazione aggiornate (UAC-9, UAC-13), controllo a campione
+- [ ] 6. UAC-10 `originality-check` sui contenuti nuovi
 
 ## Decisioni prese (non ridiscutere)
 

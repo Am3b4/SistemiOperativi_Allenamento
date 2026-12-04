@@ -17,6 +17,17 @@ const LOADERS: Record<string, Loader> = {
   '2.5': () => import('./2-5'),
   '2.6': () => import('./2-6'),
   '2.7': () => import('./2-7'),
+  '3.1': () => import('./3-1'),
+  '3.2': () => import('./3-2'),
+  '3.3': () => import('./3-3'),
+  '3.4': () => import('./3-4'),
+  '3.5': () => import('./3-5'),
+  '4.1': () => import('./4-1'),
+  '4.2': () => import('./4-2'),
+  '4.3': () => import('./4-3'),
+  '4.4': () => import('./4-4'),
+  '4.5': () => import('./4-5'),
+  '4.5b': () => import('./4-5b'),
 };
 
 /** Lezioni che hanno una banca di teoria. */
