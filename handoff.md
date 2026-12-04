@@ -20,7 +20,7 @@
 - [x] 3. Generatori: `thr.interleaving`, `lock.ticket`, `sem.trace`, `dl.banchiere`, `dl.rilevamento`, `io.costi`, `disk.tempo`, `disk.scheduling`, `ssd.calcoli`, `fs.fd`, `fsi.inode`, `fsi.layout`, `fsi2.io` — famiglie `concurrency.ts`, `storage.ts`, `fs.ts`; controllo a campione fatto
 - [x] 4. Banca teoria Lez. 3.1–3.5, 4.1–4.5, 4.5b (incl. `cv.bug`), ≥ 25 per lezione — 326 quesiti; semafori in semantica POSIX come le slide
 - [x] 5. Integrazione: `CURRENT_PHASE = 3`, aree della Simulazione aggiornate (UAC-9, UAC-13), controllo a campione — quote per area verificate su 30 seed in `src/ui/exam.test.ts`
-- [ ] 6. UAC-10 `originality-check` sui contenuti nuovi
+- [x] 6. UAC-10 `originality-check` sui contenuti nuovi — OK dopo 9 riscritture (3.3:024/026/030, 3.4:008/010/017, 3.5:023/029; 4.5:022–023 FAT fuori programma sostituiti)
 
 ## Decisioni prese (non ridiscutere)
 
@@ -56,6 +56,7 @@
 - Slide Parte 5 mancanti.
 - Generatori `sched2.*`: i distrattori di riempimento (fallback) hanno una nota generica; migliorabile con altri errori tipici.
 - UAC-10: Fase 1 OK dopo 3 correzioni; Fase 2 OK dopo 3 riscritture (2.4:018, 2.6:017–018: dati di un foglio esercizi e di un esempio delle slide).
+- UAC-10 Fase 3: le slide 3.x hanno molti scenari canonici (Break #1/#2, covering condition, ponte, Zem_wait, lock A/B): i nuovi quesiti di concorrenza devono cambiare ambientazione e codice, non solo i nomi.
 - Distrattori "stesso valore in altra unità" (es. MB vs MiB) non sono intercettati dall'harness UAC-3: controllare a campione nei nuovi generatori.
 - Simulazione: con un link condiviso aperto durante una prova **non consegnata** viene mostrata la prova in corso (nessun avviso). La finestra di stampa reale non è stata provata (solo il contenuto del fascicolo).
 

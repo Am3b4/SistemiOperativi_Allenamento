@@ -147,18 +147,18 @@ export const BANK: BankItem[] = [
   q(
     8,
     2,
-    'Un semaforo parte da 2 e cinque thread eseguono una wait ciascuno, senza nessuna post (semantica POSIX). Qual è la situazione finale?',
-    'Valore 0: due thread hanno passato la wait e tre dormono',
+    'Un semaforo parte da 3. Quattro thread fanno ciascuno una wait; poi un quinto thread fa una post (semantica POSIX). Quanti thread restano addormentati e quanto vale il semaforo alla fine?',
+    'Nessuno dorme: il quarto thread, addormentato dopo le tre wait riuscite, viene svegliato e passa; valore 0',
     [
-      'Valore −3: due thread hanno passato la wait e tre dormono',
-      'Valore 2: nessun thread ha modificato il valore',
-      'Valore 0: tutti e cinque i thread hanno passato la wait',
+      'Un thread dorme ancora e il valore è 0',
+      'Nessuno dorme e il valore finale è 1',
+      'Un thread dorme ancora e il valore finale è −1',
     ],
-    'I primi due thread decrementano da 2 a 0; gli altri tre trovano 0 e dormono senza modificare il valore, che non va mai sotto zero.',
+    'Le prime tre wait portano il valore a 0; la quarta dorme. La post incrementa a 1 e sveglia il dormiente, che ricontrolla, trova 1, decrementa e prosegue: il valore torna a 0.',
     [
-      'Il valore negativo appartiene al modello di Dijkstra, non a POSIX.',
-      'I thread che passano decrementano il valore.',
-      'Con valore 0 gli altri si fermano: non possono passare tutti.',
+      'La post sveglia l’unico dormiente, quindi nessuno resta fermo.',
+      'Il thread svegliato decrementa il valore: non resta a 1.',
+      'In POSIX il valore non diventa negativo.',
     ],
   ),
   q(
@@ -181,28 +181,27 @@ export const BANK: BankItem[] = [
   q(
     10,
     3,
-    `Nel produttore si scrive:
+    `Una sala studio ha K posti, gestiti dal semaforo \`posti\` (iniziale K), e un registro presenze protetto dal semaforo \`reg\` (iniziale 1). Uno studente entra così:
 
 \`\`\`c
-sem_wait(&mutex);
-sem_wait(&empty);
-put(item);
-sem_post(&mutex);
-sem_post(&full);
+sem_wait(&reg);
+sem_wait(&posti);
+segna_ingresso();
+sem_post(&reg);
 \`\`\`
 
 Quale problema ha questo ordine delle wait?`,
-    'Se il buffer è pieno il produttore si blocca tenendo il mutex e i consumatori non possono più liberare posti: deadlock',
+    'A sala piena lo studente dorme tenendo il registro, e chi esce non riesce a registrare l’uscita: deadlock',
     [
-      'Nessuno: l’ordine delle wait è indifferente per la correttezza, purché ogni wait abbia una post corrispondente nel consumatore',
-      'Due produttori potrebbero scrivere nella stessa posizione, perché il mutex è preso troppo presto',
-      'Il consumatore non verrà mai svegliato, perché la post su full è nel punto sbagliato',
+      'Nessuno: l’ordine delle wait è indifferente per la correttezza, purché ogni studente rilasci prima o poi un posto',
+      'Due studenti potrebbero occupare lo stesso posto, perché il registro è preso troppo presto',
+      'I posti non verrebbero mai restituiti, perché manca una post su `reg` all’uscita',
     ],
-    'La wait su empty va fatta prima del mutex: altrimenti, a buffer pieno, il produttore dorme tenendo il mutex, il consumatore non riesce a entrare per liberare un posto e nessuno procede.',
+    'Il semaforo dei posti va atteso prima di prendere il registro: altrimenti, a sala piena, chi dorme tiene il registro e chi vuole uscire (e liberare un posto) lo attende invano.',
     [
       'L’ordine conta: qui produce un deadlock.',
-      'Prendere il mutex presto rende l’accesso più esclusivo, non meno.',
-      'La post su full è corretta; il problema è la wait.',
+      'Prendere il registro presto rende l’accesso più esclusivo, non meno.',
+      'Il problema è l’ordine delle wait, non l’uscita.',
     ],
   ),
   q(
@@ -310,28 +309,18 @@ Quale problema ha questo ordine delle wait?`,
   q(
     17,
     3,
-    `Un semaforo realizzato con lock e variabile di condizione ha questa wait:
-
-\`\`\`c
-pthread_mutex_lock(&z->lock);
-while (z->value <= 0)
-  pthread_cond_wait(&z->cond, &z->lock);
-z->value--;
-pthread_mutex_unlock(&z->lock);
-\`\`\`
-
-Che cosa si può dire del valore?`,
-    'Non scende mai sotto zero, in accordo con la semantica POSIX: si decrementa solo dopo l’attesa',
+    'Un semaforo è costruito con un lock, una variabile di condizione e un intero. Nella sua wait, dove si decrementa l’intero e perché?',
+    'Dopo l’attesa, quando il valore è maggiore di zero e sotto lock: così il valore non scende mai sotto zero',
     [
-      'Può diventare negativo, e il suo modulo è il numero di thread in attesa',
-      'Il semaforo non può essere usato come lock, perché il valore si ferma a zero',
-      'La wait diventa non atomica, perché il test e il decremento sono separati',
+      'Prima dell’attesa, così il valore negativo indica quanti thread dormono',
+      'Fuori dal lock, per non rallentare gli altri thread che fanno post',
+      'Dentro la post, perché è lei a decidere quanti thread possono passare',
     ],
-    'Il decremento avviene solo quando value > 0, quindi S ≥ 0. Test e decremento sono atomici perché eseguiti sotto lock; il numero degli attesi non si legge dal valore.',
+    'La wait dorme sulla CV finché il valore è zero (con un while, perché il risveglio non garantisce la condizione) e solo poi decrementa, sempre sotto lock: test e decremento sono atomici e S ≥ 0.',
     [
-      'Così funzionerebbe il modello di Dijkstra, qui non è così.',
-      'Con valore iniziale 1 funziona come lock senza problemi.',
-      'Il lock tiene insieme test e decremento.',
+      'Questo è il modello storico di Dijkstra, non quello POSIX.',
+      'Senza lock test e decremento potrebbero sovrapporsi tra thread.',
+      'La post incrementa e segnala; il decremento spetta alla wait.',
     ],
   ),
   q(

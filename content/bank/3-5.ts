@@ -402,26 +402,25 @@ export const BANK: BankItem[] = [
   q(
     23,
     1,
-    `Due thread usano questo codice con lock \`a\` e \`b\`:
+    `Ogni conto ha un proprio lock. Due thread eseguono, nello stesso momento:
 
 \`\`\`c
-// thread 1        // thread 2
-lock(&a);          lock(&b);
-lock(&b);          lock(&a);
+trasferisci(&x, &y, 10);   // thread 1
+trasferisci(&y, &x, 5);    // thread 2
 \`\`\`
 
-Quale rischio c’è?`,
-    'Se ciascuno prende il primo lock prima che l’altro prenda il secondo, si ha un deadlock per attesa circolare',
+dove \`trasferisci(da, a, n)\` prende prima il lock di \`da\` e poi quello di \`a\`. Quale rischio c’è?`,
+    'Se ciascun thread prende il lock del proprio conto di partenza prima che l’altro prenda il secondo, si ha deadlock per attesa circolare',
     [
-      'Corsa critica sulle variabili protette da a e b, perché i due thread accedono agli stessi dati senza ordine ben definito',
+      'Corsa critica sui saldi, perché i due thread accedono agli stessi conti senza alcun ordine ben definito',
       'Livelock: i thread ritentano all’infinito',
-      'Nessun rischio, perché i lock sono diversi',
+      'Nessun rischio, perché ogni conto ha un lock distinto',
     ],
-    'Ordini opposti su due lock sono la ricetta classica del deadlock; si risolve con un ordine comune.',
+    'L’ordine di acquisizione dipende dai parametri: con direzioni opposte si ottiene un ciclo. Si risolve ordinando i lock (ad esempio per identificativo del conto) a prescindere da chi è origine e destinazione.',
     [
-      'I lock proteggono i dati; il problema è l’ordine, non l’accesso.',
+      'I lock proteggono i saldi; il problema è l’ordine, non l’accesso.',
       'Non c’è trylock né ritentativi.',
-      'Proprio perché diversi e acquisiti in ordine opposto, si può bloccare.',
+      'Proprio perché distinti e presi in ordine opposto, si può bloccare.',
     ],
   ),
   q(
@@ -511,18 +510,18 @@ Quale rischio c’è?`,
     `Un thread esegue:
 
 \`\`\`c
-if (p->dato != NULL)
-  uso(p->dato->x);
+if (cache->buf != NULL)
+  scrivi(cache->buf, riga);
 \`\`\`
 
-Un altro imposta \`p->dato = NULL\` senza lock. Di che bug si tratta?`,
-    'Violazione di atomicità: il test e l’uso del puntatore dovevano essere indivisibili',
+Un altro thread, senza usare lo stesso lock, esegue \`free(cache->buf); cache->buf = NULL;\`. Di che bug si tratta?`,
+    'Violazione di atomicità: il controllo e la scrittura sul buffer dovevano essere indivisibili',
     [
-      'Violazione di ordine: il test avviene troppo presto',
-      'Deadlock: i due thread attendono il puntatore',
-      'Livelock: il thread ripete il test senza mai arrivare all’uso',
+      'Violazione di ordine: il controllo avviene troppo presto',
+      'Deadlock: i due thread attendono il buffer',
+      'Livelock: il thread ripete il controllo senza mai scrivere',
     ],
-    'Tra il controllo e l’uso l’altro thread può azzerare il puntatore. Si corregge con lo stesso lock attorno a test e uso (e all’azzeramento).',
+    'Tra il controllo e la scrittura l’altro thread può liberare e azzerare il buffer. Si corregge con lo stesso lock attorno a controllo, scrittura e liberazione.',
     [
       'Non c’è alcun ordine richiesto tra gli eventi.',
       'Non c’è attesa tra thread.',
