@@ -9,13 +9,17 @@
 | Ultimo aggiornamento | 2026-12-04 |
 | Fase completata | Fase 3 — Concorrenza e Persistenza |
 | **Prossima fase** | **Fase 4 — Teoria, Guide e Formulario** |
-| Stato della fase in corso | Da avviare |
+| Stato della fase in corso | **in corso** (Fase 4) |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [ ] (da compilare all'avvio della fase)
+- [x] 1. Schede `content/theory/<lezione>.md` (22, ancore stabili) + indice; `Theory.tsx` con ricerca full-text normalizzata, lazy — 22 schede, ricerca in `src/engine/textsearch.ts` su schede e guide
+- [x] 2. `TheoryDrawer.tsx` dal pulsante «Teoria» del quesito (`theoryRef`, `Esc` chiude); `theoryRef` su tutta la banca + default per tipologia generata (UAC-11) — anche nella revisione della Simulazione
+- [x] 3. Guide «da zero» `content/theory/guida.<famiglia>.md` per ogni famiglia di generatori, numeri verificati da test; `Guides.tsx` (UAC-20) — 12 guide, 4 test `guide-*.test.ts` (~430 expect)
+- [x] 4. `FormulaDialog.tsx` (PRD §7), disponibile in Allenamento/Teoria/Guide e non in Simulazione (UAC-21) — pulsante nell'header, nascosto su `#/simulazione`
+- [ ] 5. Originalità schede e guide (UAC-10) e controlli verdi
 
 ## Decisioni prese (non ridiscutere)
 

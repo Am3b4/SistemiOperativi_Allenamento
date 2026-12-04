@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { Placeholder } from './pages/Placeholder';
+import { formulaAllowed } from './formula';
 import { usePwaStatus } from './pwa';
 import { href, ROUTES, useLocation, type RouteId } from './router';
 import { useTheme, type ThemePref } from './theme';
@@ -85,11 +86,8 @@ const PAGES: Record<RouteId, PageComp> = {
     'Ripasso spaziato',
     'Le domande sbagliate tornano dopo 1, 3, 7 e 14 giorni (Fase 5).',
   ),
-  teoria: placeholder('Teoria', 'Schede sintetiche per lezione con ricerca full-text (Fase 4).'),
-  guide: placeholder(
-    'Guide «da zero»',
-    'Procedure passo-passo per ogni tipologia di esercizio d’esame (Fase 4).',
-  ),
+  teoria: lazyPage(() => import('./pages/Theory').then((m) => m.Theory)),
+  guide: lazyPage(() => import('./pages/Guides').then((m) => m.Guides)),
   statistiche: placeholder(
     'Statistiche',
     'Andamento per argomento, prontezza d’esame, heatmap, countdown e backup (Fase 5).',
@@ -113,6 +111,8 @@ type ShortcutsComp = typeof import('./components/ShortcutsDialog').ShortcutsDial
 let cachedShortcuts: ShortcutsComp | null = null;
 type A11yComp = typeof import('./components/A11yDialog').A11yDialog;
 let cachedA11y: A11yComp | null = null;
+type FormulaComp = typeof import('./components/FormulaDialog').FormulaDialog;
+let cachedFormula: FormulaComp | null = null;
 
 export function App() {
   const { route, params } = useLocation();
@@ -122,6 +122,8 @@ export function App() {
   const [ShortcutsComp, setShortcutsComp] = useState<ShortcutsComp | null>(() => cachedShortcuts);
   const [a11yOpen, setA11yOpen] = useState(false);
   const [A11yDialogComp, setA11yDialogComp] = useState<A11yComp | null>(() => cachedA11y);
+  const [formulaOpen, setFormulaOpen] = useState(false);
+  const [FormulaComp, setFormulaComp] = useState<FormulaComp | null>(() => cachedFormula);
   const [navOpen, setNavOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
 
@@ -145,6 +147,25 @@ export function App() {
       alive = false;
     };
   }, [a11yOpen]);
+
+  const canFormula = formulaAllowed(route);
+  useEffect(() => {
+    if (!canFormula) setFormulaOpen(false);
+  }, [canFormula]);
+
+  useEffect(() => {
+    if (!formulaOpen || cachedFormula) return;
+    let alive = true;
+    void import('./components/FormulaDialog')
+      .then((m) => {
+        cachedFormula = m.FormulaDialog;
+        if (alive) setFormulaComp(() => m.FormulaDialog);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [formulaOpen]);
 
   useEffect(() => {
     if (!shortcutsOpen || cachedShortcuts) return;
@@ -225,6 +246,17 @@ export function App() {
           </ul>
         </nav>
         <div class="header-actions">
+          {canFormula && (
+            <button
+              type="button"
+              class="theme-btn"
+              aria-haspopup="dialog"
+              onClick={() => setFormulaOpen(true)}
+              title="Formule e convenzioni (non disponibile in Simulazione)"
+            >
+              Formulario
+            </button>
+          )}
           <button
             type="button"
             class="theme-btn"
@@ -258,6 +290,9 @@ export function App() {
         <ShortcutsComp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       )}
       {A11yDialogComp && <A11yDialogComp open={a11yOpen} onClose={() => setA11yOpen(false)} />}
+      {FormulaComp && canFormula && (
+        <FormulaComp open={formulaOpen} onClose={() => setFormulaOpen(false)} />
+      )}
       {pwa.updateAvailable && (
         <div class="notice pwa-banner" role="status">
           <span>È disponibile una nuova versione dell’app.</span>
