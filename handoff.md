@@ -6,21 +6,16 @@
 
 | Campo | Valore |
 |---|---|
-| Ultimo aggiornamento | 2026-12-03 |
-| Fase completata | Fase 2 — Simulazione d'esame e Memoria |
-| **Prossima fase** | **Fase 3 — Concorrenza e Persistenza** |
-| Stato della fase in corso | In corso |
+| Ultimo aggiornamento | 2026-12-04 |
+| Fase completata | Fase 3 — Concorrenza e Persistenza |
+| **Prossima fase** | **Fase 4 — Teoria, Guide e Formulario** |
+| Stato della fase in corso | Da avviare |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [x] 1. `src/engine/concurrency.ts`: interleaving contatore, ticket lock, trace semafori, Banchiere, rilevamento (RAG/matrici)
-- [x] 2. `src/engine/storage-dev.ts` (I/O, HDD, scheduling disco, SSD) e `src/engine/filesystem.ts` (fd/offset, link count, inode, layout, I/O con/senza journal)
-- [x] 3. Generatori: `thr.interleaving`, `lock.ticket`, `sem.trace`, `dl.banchiere`, `dl.rilevamento`, `io.costi`, `disk.tempo`, `disk.scheduling`, `ssd.calcoli`, `fs.fd`, `fsi.inode`, `fsi.layout`, `fsi2.io` — famiglie `concurrency.ts`, `storage.ts`, `fs.ts`; controllo a campione fatto
-- [x] 4. Banca teoria Lez. 3.1–3.5, 4.1–4.5, 4.5b (incl. `cv.bug`), ≥ 25 per lezione — 326 quesiti; semafori in semantica POSIX come le slide
-- [x] 5. Integrazione: `CURRENT_PHASE = 3`, aree della Simulazione aggiornate (UAC-9, UAC-13), controllo a campione — quote per area verificate su 30 seed in `src/ui/exam.test.ts`
-- [x] 6. UAC-10 `originality-check` sui contenuti nuovi — OK dopo 9 riscritture (3.3:024/026/030, 3.4:008/010/017, 3.5:023/029; 4.5:022–023 FAT fuori programma sostituiti)
+- [ ] (da compilare all'avvio della fase)
 
 ## Decisioni prese (non ridiscutere)
 
@@ -55,9 +50,10 @@
 - Regole DSA da confermare col docente.
 - Slide Parte 5 mancanti.
 - Generatori `sched2.*`: i distrattori di riempimento (fallback) hanno una nota generica; migliorabile con altri errori tipici.
-- UAC-10: Fase 1 OK dopo 3 correzioni; Fase 2 OK dopo 3 riscritture (2.4:018, 2.6:017–018: dati di un foglio esercizi e di un esempio delle slide).
-- UAC-10 Fase 3: le slide 3.x hanno molti scenari canonici (Break #1/#2, covering condition, ponte, Zem_wait, lock A/B): i nuovi quesiti di concorrenza devono cambiare ambientazione e codice, non solo i nomi.
+- UAC-10: Fase 1 OK dopo 3 correzioni, Fase 2 dopo 3 riscritture, Fase 3 dopo 9 (scenari canonici delle slide 3.x e FAT fuori programma). Le slide hanno molti esempi canonici (Break #1/#2, covering condition, ponte, lock A/B, worked examples): schede e guide della Fase 4 devono usare ambientazioni e dati propri, non solo nomi diversi.
 - Distrattori "stesso valore in altra unità" (es. MB vs MiB) non sono intercettati dall'harness UAC-3: controllare a campione nei nuovi generatori.
+- Domande della Fase 3 verificate con test e rilettura a campione, non ancora provate a mano nel browser.
+- `theoryRef` della banca ancora da completare (Fase 4, passo 2).
 - Simulazione: con un link condiviso aperto durante una prova **non consegnata** viene mostrata la prova in corso (nessun avviso). La finestra di stampa reale non è stata provata (solo il contenuto del fascicolo).
 
 ## Note per la prossima sessione
@@ -69,7 +65,10 @@
 - Utility per i generatori in `src/generators/util.ts` (`numericOptions`, `pickDistractors`, `fmt`, `mdTable`); harness comune UAC-3 in `generators.test.ts` (200 seed × 3 difficoltà, determinismo, `fromGenId`).
 - Pagine: logica pura in `src/ui/training.ts` e `src/ui/exam.ts`, vista riusabile `src/ui/components/QuestionView.tsx`; le pagine pesanti si caricano con `lazyPage` in `App.tsx`. Statistiche (Fase 5) possono leggere lo storico prove da IndexedDB `exams/h-*`.
 - Controllo a campione dei generatori: un test temporaneo che stampa `generate(kind, seed, d)` con `console.log` (poi cancellarlo) è il modo più rapido per rileggere stem e opzioni.
-- Test UAC-13 usa una banca fittizia con tutte le aree (`src/engine/exam.test.ts`); `src/ui/exam.test.ts` verifica la prova con i contenuti reali (aree attese: aggiornarle quando arrivano concorrenza/persistenza).
+- Test UAC-13 usa una banca fittizia con tutte le aree (`src/engine/exam.test.ts`); `src/ui/exam.test.ts` verifica con i contenuti reali che tutte e 5 le aree rispettino le quote di `EXAM_QUOTAS` (30 seed); aggiornarlo quando entra la Parte 5.
+- Guide «da zero» (Fase 4): i numeri degli esempi vanno presi dai motori esistenti (`scheduling.ts`, `sched-advanced.ts`, `memory.ts`, `tlb.ts`, `replacement.ts`, `concurrency.ts`, `storage-dev.ts`, `filesystem.ts`) tramite un test, non calcolati a mano.
+- Banche 4.1–4.3 usano un formato compatto a righe (`ROWS`) convertito in `BankItem`; le altre l'oggetto esteso.
+- Script Python in heredoc che scrivono stringhe TS: una sequenza backslash-n nel sorgente Python diventa un a capo vero e rompe il letterale; usare `chr(92)+'n'` o modificare con Edit.
 - Listener globali di tastiera: leggere lo stato da un `useRef` aggiornato a ogni render (gli effetti Preact girano dopo il paint → closure vecchie). Focus: `setTimeout`, non `requestAnimationFrame` (fermo con il pannello browser nascosto).
 - Anteprima: `.claude/launch.json` (`npm run dev` su porta 5173, base `/SistemiOperativi_Allenamento/`). `gcc` (MinGW) disponibile in locale ma senza `fork()`.
 
@@ -81,3 +80,4 @@
 | Fase 0 — Bootstrap | 2026-12-03 | (vedi `git log`) | Estrazione PDF, digest, segnaposti, PRD/UAC/PIANO, tassonomia, router, agenti |
 | Fase 1 — Motore quiz, Allenamento, Fondamenti e Scheduling | 2026-12-03 | `a6bf17f`…chiusura | 13 generatori, banca 1.1–2.3 (224 quesiti), scoring, Allenamento lazy; 205 test, bundle iniziale 13.3 KB gzip |
 | Fase 2 — Simulazione d'esame e Memoria | 2026-12-03 | `b242e32`…chiusura | 10 generatori memoria, banca 2.4–2.7 (121 quesiti), motore e pagina Simulazione (ripresa, condivisa, stampa); 370 test, bundle iniziale 14.0 KB gzip |
+| Fase 3 — Concorrenza e Persistenza | 2026-12-04 | `03ce3f3`…chiusura | Motori concorrenza/storage/FS, 13 generatori, banca 3.1–4.5b (326 quesiti, semafori POSIX), Simulazione su 5 aree con quote verificate; 525 test, bundle iniziale 14.0 KB gzip |
