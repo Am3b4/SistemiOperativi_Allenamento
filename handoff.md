@@ -19,7 +19,7 @@
 - [x] 2. `TheoryDrawer.tsx` dal pulsante «Teoria» del quesito (`theoryRef`, `Esc` chiude); `theoryRef` su tutta la banca + default per tipologia generata (UAC-11) — anche nella revisione della Simulazione
 - [x] 3. Guide «da zero» `content/theory/guida.<famiglia>.md` per ogni famiglia di generatori, numeri verificati da test; `Guides.tsx` (UAC-20) — 12 guide, 4 test `guide-*.test.ts` (~430 expect)
 - [x] 4. `FormulaDialog.tsx` (PRD §7), disponibile in Allenamento/Teoria/Guide e non in Simulazione (UAC-21) — pulsante nell'header, nascosto su `#/simulazione`
-- [ ] 5. Originalità schede e guide (UAC-10) e controlli verdi
+- [x] 5. Originalità schede e guide (UAC-10) e controlli verdi — 6 passaggi di schede (1-4, 2-3, 2-7, 3-2, 3-3, 3-4) e 3 esempi di guide (I/O-SSD, semaforo, CFS) riscritti
 
 ## Decisioni prese (non ridiscutere)
 
@@ -46,6 +46,7 @@
 - Convenzioni Fase 3 (dichiarate negli stem): semafori in semantica **POSIX** come le slide (valore mai negativo; nei generatori `post` con attesi sveglia il primo in FIFO, che completa la wait), Dijkstra a valori negativi solo come variante dichiarata a d3; ticket lock con FAA, `unlock` = `turn++`; Banchiere/rilevamento: a ogni passo il processo eseguibile di indice più basso, nel rilevamento un processo senza allocazione è già terminato. Disco: KB/MB decimali (dichiarati), SSTF a parità sceglie il cilindro minore, C-LOOK conta il salto alla richiesta più lontana; WAF = pagine del blocco / pagine liberate. FS: fd 0–2 occupati, open/dup danno il più basso libero; inode e blocchi numerati da 0, unità binarie; conteggio I/O con le regole della Lez. 4.5 Parte II (atime non contato, blocco letto una volta per chiamata); data journaling = 2J + 2 scritture.
 - Simulazione finché mancano aree (Fasi 3–6): le quote delle aree senza contenuti si ridistribuiscono in proporzione sulle aree disponibili (sempre 48 domande). Le aree entrano da sole appena hanno banca o generatori.
 - Simulazione: la prova condivisa ha sempre 48 domande (DSA solo come tempo extra); le domande sono ordinate per lezione; il tempo a pagina chiusa scorre ma non si attribuisce alla domanda corrente. Preferenze in `localStorage` `so-exam`; prova corrente in IndexedDB `exams/current`, storico in `exams/h-<startedAt>` (+ tentativi `mode: 'simulazione'`).
+- Teoria (Fase 4): scheda = `content/theory/<lezione con '-'>.md`, guida = `guida.<famiglia>.md` con ancora per tipologia = id con `-`; `theoryRef` = `'scheda#ancora'`, default dei generati in `KIND_THEORY` (`content/theory/index.ts`). Il pannello `TheoryDrawer` apre i link a schede/guide al suo interno (l'allenamento non si perde). Formulario: pulsante nell'header, nascosto su tutta la rotta `#/simulazione` (anche in revisione).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico
@@ -57,7 +58,6 @@
 - UAC-10: Fase 1 OK dopo 3 correzioni, Fase 2 dopo 3 riscritture, Fase 3 dopo 9 (scenari canonici delle slide 3.x e FAT fuori programma). Le slide hanno molti esempi canonici (Break #1/#2, covering condition, ponte, lock A/B, worked examples): schede e guide della Fase 4 devono usare ambientazioni e dati propri, non solo nomi diversi.
 - Distrattori "stesso valore in altra unità" (es. MB vs MiB) non sono intercettati dall'harness UAC-3: controllare a campione nei nuovi generatori.
 - Domande della Fase 3 verificate con test e rilettura a campione, non ancora provate a mano nel browser.
-- `theoryRef` della banca ancora da completare (Fase 4, passo 2).
 - Simulazione: con un link condiviso aperto durante una prova **non consegnata** viene mostrata la prova in corso (nessun avviso). La finestra di stampa reale non è stata provata (solo il contenuto del fascicolo).
 
 ## Note per la prossima sessione

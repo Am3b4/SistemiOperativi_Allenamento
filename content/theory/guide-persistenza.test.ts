@@ -28,7 +28,7 @@ describe('guida.disco', () => {
     expect(disco).toContain(`${be} byte = **${be / 1024} KiB**`);
     expect(disco).toContain(`${6144 / 3} parole`);
     expect(disco).toContain(`**${S.pollingWastePct(6, 4)} %**`);
-    const pv = S.pollVsInterrupt(3, 7);
+    const pv = S.pollVsInterrupt(4, 9);
     expect(pv.best).toBe('polling');
     expect(disco).toContain(`**${pv.savedUs} µs**`);
     // errori
@@ -105,15 +105,15 @@ describe('guida.disco', () => {
     const y = S.enduranceYears(3000, 512, 150, 3);
     expect(disco).toContain(`**${f2(y)} anni**`);
     expect(disco).toContain(`**${S.tbw(3000, 512, 3)} TB**`);
-    expect(disco).toContain(`**${S.iops(8, 100)} IOPS**`);
-    expect(disco).toContain(`**${S.iops(8, 100, 50000)}**`);
+    expect(disco).toContain(`**${S.iops(6, 125)} IOPS**`);
+    expect(disco).toContain(`**${S.iops(6, 125, 40000)}**`);
     expect(disco).toContain(`**${S.queueDepthFor(200000, 80)}**`);
     // errori
     expect(disco).toContain(`(darebbe ${f2(128 / 96)})`);
     expect(disco).toContain(`(${96 / 32}, manca`);
     expect(disco).toContain(`(${32 / 128})`);
     expect(disco).toContain(`(${f2(y * 3)} anni invece di ${f2(y)})`);
-    expect(disco).toContain(`(${(8 / 100) * 1e3} IOPS)`);
+    expect(disco).toContain(`(${(6 / 125) * 1e3} IOPS)`);
     expect(disco).toContain(`(${S.tbw(3000, 512, 3) * 1000} GB)`);
   });
 });

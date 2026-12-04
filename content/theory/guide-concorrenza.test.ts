@@ -91,18 +91,19 @@ describe('guida.concorrenza: ticket lock', () => {
 
 describe('guida.concorrenza: semafori', () => {
   const raw: [number, 'wait' | 'post'][] = [
-    [1, 'wait'],
     [2, 'wait'],
-    [3, 'wait'],
-    [1, 'post'],
+    [4, 'wait'],
     [1, 'wait'],
-    [2, 'post'],
+    [3, 'wait'],
+    [4, 'post'],
+    [2, 'wait'],
+    [1, 'post'],
   ];
   const ops: SemOp[] = raw.map(([thread, op]) => ({ thread, op }));
   it('tabella passo per passo (POSIX e Dijkstra)', () => {
     ops.forEach((o, i) => {
-      const r = semRun(1, ops.slice(0, i + 1));
-      const d = semRun(1, ops.slice(0, i + 1), { model: 'dijkstra' });
+      const r = semRun(2, ops.slice(0, i + 1));
+      const d = semRun(2, ops.slice(0, i + 1), { model: 'dijkstra' });
       const eff = r.effects[i];
       const woke = o.op === 'post' && eff !== null ? T(eff!) : 'nessuno';
       expect(conc).toContain(
@@ -111,12 +112,12 @@ describe('guida.concorrenza: semafori', () => {
     });
   });
   it('risultato finale', () => {
-    const r = semRun(1, ops);
+    const r = semRun(2, ops);
     expect(conc).toContain(
       `valore **${r.value}**, un thread bloccato (**${r.blocked.map(T).join(', ')}**), risvegli nell'ordine **${r.woken.map(T).join(', ')}**`,
     );
     expect(r.blocked).toHaveLength(1);
-    const d = semRun(1, ops, { model: 'dijkstra' });
+    const d = semRun(2, ops, { model: 'dijkstra' });
     expect(conc).toContain(`il valore finale è −${-d.value}`);
     expect(d.blocked).toHaveLength(1);
   });

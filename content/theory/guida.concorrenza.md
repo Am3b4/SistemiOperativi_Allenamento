@@ -93,18 +93,19 @@ Si segue il valore di un semaforo e l'insieme dei thread bloccati dopo ogni oper
 
 ### Esempio svolto
 
-Semaforo inizializzato a 1, semantica POSIX con risveglio FIFO. Operazioni: 1. T1 `wait`; 2. T2 `wait`; 3. T3 `wait`; 4. T1 `post`; 5. T1 `wait`; 6. T2 `post`.
+Semaforo inizializzato a 2 (due postazioni libere), semantica POSIX con risveglio FIFO. Operazioni: 1. T2 `wait`; 2. T4 `wait`; 3. T1 `wait`; 4. T3 `wait`; 5. T4 `post`; 6. T2 `wait`; 7. T1 `post`.
 
 | Passo | Operazione | Valore | Bloccati | Svegliato | Valore (Dijkstra) |
 | --- | --- | --- | --- | --- | --- |
-| 1 | T1 `wait` | 0 | nessuno | nessuno | 0 |
-| 2 | T2 `wait` | 0 | T2 | nessuno | -1 |
-| 3 | T3 `wait` | 0 | T2, T3 | nessuno | -2 |
-| 4 | T1 `post` | 0 | T3 | T2 | -1 |
-| 5 | T1 `wait` | 0 | T3, T1 | nessuno | -2 |
-| 6 | T2 `post` | 0 | T1 | T3 | -1 |
+| 1 | T2 `wait` | 1 | nessuno | nessuno | 1 |
+| 2 | T4 `wait` | 0 | nessuno | nessuno | 0 |
+| 3 | T1 `wait` | 0 | T1 | nessuno | -1 |
+| 4 | T3 `wait` | 0 | T1, T3 | nessuno | -2 |
+| 5 | T4 `post` | 0 | T3 | T1 | -1 |
+| 6 | T2 `wait` | 0 | T3, T2 | nessuno | -2 |
+| 7 | T1 `post` | 0 | T2 | T3 | -1 |
 
-Risultato POSIX: valore **0**, un thread bloccato (**T1**), risvegli nell'ordine **T2, T3**. L'ultima colonna mostra la stessa storia nel modello di Dijkstra, dove il valore finale è −1: il numero dei bloccati è 1, come in POSIX.
+Risultato POSIX: valore **0**, un thread bloccato (**T2**), risvegli nell'ordine **T1, T3**. L'ultima colonna mostra la stessa storia nel modello di Dijkstra, dove il valore finale è −1: il numero dei bloccati è 1, come in POSIX.
 
 ### Errori tipici
 

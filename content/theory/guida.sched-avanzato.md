@@ -157,16 +157,16 @@ Due processi sempre pronti, nice 0 e nice 5: quote 75.35 % e 24.65 %.
 
 Risveglio con vruntime 40, min_vruntime 60 e sched_latency 12: max(40, 48) = 48 ms.
 
-Sequenza con A (w = 1024) e B (w = 335), Δt = 4 ms, 6 quanti, partenza da 0:
+Sequenza con A (nice 0, w = 1024) e B (nice −5, w = 3121), Δt = 3 ms, 6 quanti, partenza da 0:
 
 | Quanto | Vincitore | vruntime A | vruntime B |
 | --- | --- | --- | --- |
-| 1 | A | 4.00 | 0.00 |
-| 2 | B | 4.00 | 12.23 |
-| 3 | A | 8.00 | 12.23 |
-| 4 | A | 12.00 | 12.23 |
-| 5 | A | 16.00 | 12.23 |
-| 6 | B | 16.00 | 24.45 |
+| 1 | A | 3.00 | 0.00 |
+| 2 | B | 3.00 | 0.98 |
+| 3 | B | 3.00 | 1.97 |
+| 4 | B | 3.00 | 2.95 |
+| 5 | B | 3.00 | 3.94 |
+| 6 | A | 6.00 | 3.94 |
 
 Ignorando i pesi la sequenza sarebbe A, B, A, B, A, B.
 

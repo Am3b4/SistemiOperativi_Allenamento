@@ -276,17 +276,18 @@ describe('guida scheduling avanzato', () => {
     has(schedAvanzato, `quote ${num(sh[0]! * 100)} % e ${num(sh[1]! * 100)} %`);
     has(schedAvanzato, `max(40, ${60 - 12}) = ${adv.wakeupVruntime(40, 60, 12)} ms`);
     const procs = [
-      { id: 'A', weight: 1024 },
-      { id: 'B', weight: w(5) },
+      { id: 'A', weight: w(0) },
+      { id: 'B', weight: w(-5) },
     ];
-    const run = adv.cfsRun(procs, 6, 4);
+    has(schedAvanzato, `A (nice 0, w = ${w(0)}) e B (nice −5, w = ${w(-5)}), Δt = 3 ms`);
+    const run = adv.cfsRun(procs, 6, 3);
     run.forEach((s, i) =>
       has(
         schedAvanzato,
         `| ${i + 1} | ${s.winner} | ${fixed(s.vruntimes.A!)} | ${fixed(s.vruntimes.B!)} |`,
       ),
     );
-    const ign = adv.cfsRun(procs, 6, 4, 'ignore').map((s) => s.winner);
+    const ign = adv.cfsRun(procs, 6, 3, 'ignore').map((s) => s.winner);
     has(schedAvanzato, `la sequenza sarebbe ${ign.join(', ')}`);
   });
 });

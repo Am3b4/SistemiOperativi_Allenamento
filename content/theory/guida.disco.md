@@ -37,7 +37,7 @@ Cicli spesi: 50000 × 400 = 20000000 al secondo. Cicli offerti: 2·10<sup>9</sup
 
 **e) Polling sprecato.** Un thread alterna 6 ms di calcolo e 4 ms di attesa su disco con polling: 4 / (6 + 4) = **40 %**.
 
-**f) Polling o interrupt.** Il dispositivo risponde in 3 µs, l'interrupt costa 7 µs di CPU: il polling costa 3 µs, l'interrupt 7 µs. Vince il **polling**, con **4 µs** risparmiati per richiesta.
+**f) Polling o interrupt.** Una scheda di rete risponde in 4 µs, gestire un interrupt costa 9 µs di CPU: il polling costa 4 µs, l'interrupt 9 µs. Vince il **polling**, con **5 µs** risparmiati per richiesta.
 
 ### Errori tipici
 
@@ -144,7 +144,7 @@ La terza richiesta servita da C-LOOK è quindi il cilindro **118**.
 
 **b) Endurance.** SSD da 512 GB, 3000 cicli P/E, WAF 3, l'host scrive 150 GB al giorno, anno di 365 giorni: 3000 × 512 / (150 × 3 × 365) = **9.35 anni**. TBW: 3000 × 512 / 3 / 1000 = **512 TB**.
 
-**c) IOPS.** Latenza 100 µs, queue depth 8: 8 / 100 · 10<sup>6</sup> = **80000 IOPS**. Con un'interfaccia limitata a 50000 IOPS il risultato è **50000**.
+**c) IOPS.** Latenza 125 µs, queue depth 6: 6 / 125 · 10<sup>6</sup> = **48000 IOPS**. Con un'interfaccia limitata a 40000 IOPS il risultato è **40000**.
 
 **d) Queue depth.** Latenza 80 µs, obiettivo 200000 IOPS: 200000 × 80 · 10<sup>-6</sup> = **16**.
 
@@ -152,6 +152,6 @@ La terza richiesta servita da C-LOOK è quindi il cilindro **118**.
 
 - WAF come pagine del blocco ÷ pagine *valide* (darebbe 1.33), oppure valide ÷ liberate (3, manca il +1 dei dati host), oppure il reciproco (0.25).
 - Endurance: ignorare il WAF (28.05 anni invece di 9.35), applicarlo due volte, usare 360 giorni, lasciare il risultato in giorni.
-- IOPS: usare la latenza in µs come se fosse in ms (80 IOPS), ignorare la queue depth, ignorare il limite dell'interfaccia.
+- IOPS: usare la latenza in µs come se fosse in ms (48 IOPS), ignorare la queue depth, ignorare il limite dell'interfaccia.
 - Queue depth: arrotondare per difetto, o dare un valore doppio «per sicurezza» quando si chiede il **minimo**.
 - «Stesso valore in altra unità»: TBW in GB (512000 GB) quando si chiedono TB.
