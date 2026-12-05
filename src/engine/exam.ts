@@ -6,7 +6,7 @@ import { KINDS, kindById } from '../../content/kinds';
 import { LESSONS, type AreaId } from '../../content/topics';
 import type { BankItem, Difficulty, Question } from './question';
 import { rng, type Rng } from './rng';
-import { score, summarize, type Outcome, type ScoreSummary } from './scoring';
+import { maxScore, score, summarize, type Outcome, type ScoreSummary } from './scoring';
 
 // ---------------------------------------------------------------------------------------------
 // Composizione
@@ -394,6 +394,8 @@ export function isExamSession(x: unknown): x is ExamSession {
     typeof s.autoSubmitted === 'boolean' &&
     !!st &&
     isInt(st.threshold) &&
+    st.threshold >= 0 &&
+    st.threshold < maxScore() &&
     isInt(st.size) &&
     typeof st.extraPercent === 'number' &&
     typeof st.shared === 'boolean'

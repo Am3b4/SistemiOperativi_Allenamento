@@ -187,9 +187,11 @@ html {
   line-height: 1.78;
 }
 
-:root[data-reading='dsa'] .statement,
-:root[data-reading='dsa'] .theory-body,
-:root[data-reading='dsa'] .part p {
+:root[data-reading='dsa'] .q-stem,
+:root[data-reading='dsa'] .doc .md p,
+:root[data-reading='dsa'] .doc .md li,
+:root[data-reading='dsa'] .feedback,
+:root[data-reading='dsa'] .opt-body {
   max-width: 68ch;
   text-align: left;
 }
@@ -209,7 +211,8 @@ summary:focus-visible,
 @media (forced-colors: active) {
   .btn,
   .card,
-  .tt-cell,
+  .exam-board .cell,
+  .option,
   .theme-btn {
     border: 1px solid ButtonText;
   }

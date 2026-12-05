@@ -10,8 +10,8 @@
 | Fase completata | Fase 5 — Ripasso, Statistiche, Sprint, Preferiti |
 | **Prossima fase** | **Fase 6 — Parte 5 (Argomenti avanzati) e rifinitura** (servono le slide della Parte 5 in `Lezioni/`) |
 | Stato della fase in corso | Da avviare |
-| Repository git | locale, branch `main` (nessun remote) |
-| URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
+| Repository git | locale, branch `main`, remote `origin` (`Am3b4/SistemiOperativi_Allenamento`) |
+| URL GitHub Pages | `https://am3b4.github.io/SistemiOperativi_Allenamento/` (workflow configurato; abilitare Pages su `GitHub Actions` in Settings → Pages) |
 
 ## Checkpoint della fase in corso
 
@@ -62,9 +62,8 @@
 - Domande della Fase 3 verificate con test e rilettura a campione, non ancora provate a mano nel browser.
 - Teoria provata nel browser (ricerca, ancore, drawer con `Esc`, formulario assente in Simulazione); il pulsante «Teoria» nella revisione della Simulazione non è stato provato su una prova reale.
 - Scheda 2.3: la slice CFS è descritta con e senza pesi perché la banca 2.3 (item 33) usa i pesi; i generatori usano la versione senza pesi.
-- Simulazione: con un link condiviso aperto durante una prova **non consegnata** viene mostrata la prova in corso (nessun avviso). La finestra di stampa reale non è stata provata (solo il contenuto del fascicolo).
+- Simulazione: finestra di stampa reale non ancora provata nel browser (verificato solo il contenuto del fascicolo e le regole `@media print`).
 - Fase 5 non provata nel browser: download reale di «Esporta backup» (verificato via modulo), offline delle nuove pagine, attesa reale di un giorno nel Ripasso (simulata spostando `due`), ☆ durante una Simulazione reale.
-- `src/ui/pages/Placeholder.tsx` non è più usato da nessuna rotta (lasciato: eliminarlo o riusarlo in Fase 6).
 - Prontezza: i tentativi della Simulazione lasciati in bianco pesano come «non so» (0 punti) e abbassano la stima; valutare in Fase 6 se escluderli dalla stima.
 
 ## Note per la prossima sessione
@@ -98,4 +97,5 @@
 | Fase 2 — Simulazione d'esame e Memoria | 2026-12-03 | `b242e32`…chiusura | 10 generatori memoria, banca 2.4–2.7 (121 quesiti), motore e pagina Simulazione (ripresa, condivisa, stampa); 370 test, bundle iniziale 14.0 KB gzip |
 | Fase 3 — Concorrenza e Persistenza | 2026-12-04 | `03ce3f3`…chiusura | Motori concorrenza/storage/FS, 13 generatori, banca 3.1–4.5b (326 quesiti, semafori POSIX), Simulazione su 5 aree con quote verificate; 525 test, bundle iniziale 14.0 KB gzip |
 | Fase 4 — Teoria, Guide e Formulario | 2026-12-04 | `7afb409`…chiusura | 22 schede, 12 guide con numeri verificati, ricerca normalizzata, TheoryDrawer, `theoryRef` su tutta la banca, Formulario; 631 test, bundle iniziale 14.5 KB gzip |
-| Fase 5 — Ripasso, Statistiche, Sprint, Preferiti | 2026-12-05 | `364161a`…chiusura | Leitner 4 box, `Drill` condiviso, Statistiche (prontezza, heatmap, storico, countdown), backup JSON atomico, Sprint, Preferiti, Home con riepilogo lazy; 661 test, bundle iniziale 15.1 KB gzip |
+| Fase 5 — Ripasso, Statistiche, Sprint, Preferiti | 2026-12-05 | `364161a`…`83f2168` | Leitner 4 box, `Drill` condiviso, Statistiche (prontezza, heatmap, storico, countdown), backup JSON atomico, Sprint, Preferiti, Home con riepilogo lazy; 661 test, bundle iniziale 15.1 KB gzip |
+| Post-Fase 5 — Fix collaudo, README e CI Pages | 2026-12-05 | (locale) | Fix perdita carte Ripasso, «Abbandona» e conflitto link condiviso in Simulazione, salvataggio immediato prefs, fix DSA/stampa/tastiera/TheoryDrawer, `README.md`, `configure-pages@v5` |

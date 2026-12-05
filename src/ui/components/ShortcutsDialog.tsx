@@ -1,11 +1,25 @@
 import { useEffect, useRef } from 'preact/hooks';
 
 const SHORTCUTS: { keys: string; desc: string }[] = [
-  { keys: '?', desc: 'Apre o chiude la legenda delle scorciatoie' },
-  { keys: 'Ctrl + Invio', desc: 'Invia / correggi la domanda attiva' },
-  { keys: 'Alt + →', desc: 'Domanda successiva' },
-  { keys: 'Alt + ←', desc: 'Domanda precedente' },
-  { keys: 'Esc', desc: 'Chiude la finestra aperta' },
+  {
+    keys: '1–4 / A–D',
+    desc: 'Seleziona l’opzione di risposta (Allenamento, Ripasso, Sprint, Simulazione)',
+  },
+  {
+    keys: 'Invio',
+    desc: 'Correggi e poi passa alla domanda successiva (Allenamento, Ripasso, Sprint)',
+  },
+  {
+    keys: 'Ctrl + Invio',
+    desc: 'Correggi o passa alla successiva (Allenamento, Ripasso, Sprint)',
+  },
+  {
+    keys: 'Alt + →',
+    desc: 'Domanda successiva (Simulazione, o dopo la correzione in Allenamento/Ripasso/Sprint)',
+  },
+  { keys: 'Alt + ←', desc: 'Domanda precedente (Simulazione)' },
+  { keys: 'Esc', desc: 'Chiude il pannello aperto' },
+  { keys: '?', desc: 'Apre o chiude questa legenda' },
 ];
 
 export function ShortcutsDialog(props: { open: boolean; onClose: () => void }) {

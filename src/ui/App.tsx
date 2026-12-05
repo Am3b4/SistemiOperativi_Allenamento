@@ -6,7 +6,7 @@ import { formulaAllowed } from './formula';
 import { usePwaStatus } from './pwa';
 import { href, ROUTES, useLocation, type RouteId } from './router';
 import { useTheme, type ThemePref } from './theme';
-import { ToastHost } from './toast';
+import { showToast, ToastHost } from './toast';
 
 class ErrorBoundary extends Component<
   { routeKey: string; children: ComponentChildren },
@@ -131,7 +131,11 @@ export function App() {
         cachedA11y = m.A11yDialog;
         if (alive) setA11yDialogComp(() => m.A11yDialog);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!alive) return;
+        setA11yOpen(false);
+        showToast('Impossibile aprire il pannello. Controlla la connessione e riprova.');
+      });
     return () => {
       alive = false;
     };
@@ -150,7 +154,11 @@ export function App() {
         cachedFormula = m.FormulaDialog;
         if (alive) setFormulaComp(() => m.FormulaDialog);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!alive) return;
+        setFormulaOpen(false);
+        showToast('Impossibile aprire il pannello. Controlla la connessione e riprova.');
+      });
     return () => {
       alive = false;
     };
@@ -164,7 +172,11 @@ export function App() {
         cachedShortcuts = m.ShortcutsDialog;
         if (alive) setShortcutsComp(() => m.ShortcutsDialog);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!alive) return;
+        setShortcutsOpen(false);
+        showToast('Impossibile aprire il pannello. Controlla la connessione e riprova.');
+      });
     return () => {
       alive = false;
     };

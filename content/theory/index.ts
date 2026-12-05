@@ -174,6 +174,19 @@ export function docOfRoute(route: 'teoria' | 'guide', id: string): string {
   return route === 'guide' ? guideDocId(id) : id;
 }
 
+/** Documento e ancora a cui punta una rotta `#/teoria/…` o `#/guide/<id-o-tipologia>/…`. */
+export function targetOfRoute(
+  route: 'teoria' | 'guide',
+  id: string,
+  anchor = '',
+): { doc: string; anchor: string } {
+  if (route === 'guide' && id.includes('.')) {
+    const found = guideOfKind(id);
+    if (found) return { doc: guideDocId(found.guide.id), anchor: anchor || found.anchor };
+  }
+  return { doc: docOfRoute(route, id), anchor };
+}
+
 export function hasDoc(doc: string): boolean {
   return Object.prototype.hasOwnProperty.call(RAW, `./${doc}.md`);
 }

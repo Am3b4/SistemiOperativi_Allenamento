@@ -88,6 +88,7 @@
 input[type='text'],
 input[type='search'],
 input[type='number'],
+input[type='date'],
 select {
   min-height: 44px;
   padding: 8px 10px;
@@ -288,6 +289,7 @@ table.data-table {
     --ok-bg: #ffffff !important;
     --ko: #000000 !important;
     --ko-bg: #ffffff !important;
+    --partial-bg: #ffffff !important;
     color-scheme: light !important;
   }
   html,
@@ -460,7 +462,7 @@ table.data-table {
 .exam-clock.warn {
   color: var(--ko);
 }
-.exam-bar .btn.primary {
+.exam-bar .exam-bar-actions {
   margin-left: auto;
 }
 .exam-confirm {

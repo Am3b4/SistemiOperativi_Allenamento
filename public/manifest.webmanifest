@@ -1,7 +1,7 @@
 {
   "name": "Allenamento Sistemi Operativi",
   "short_name": "Sistemi Op.",
-  "description": "Applicazione offline per prepararsi allo scritto di Allenamento Sistemi Operativi.",
+  "description": "Applicazione offline per prepararsi allo scritto di Sistemi Operativi.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

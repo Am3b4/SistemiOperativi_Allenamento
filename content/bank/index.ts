@@ -42,6 +42,7 @@ export function loadBank(lesson: string): Promise<BankItem[]> {
   if (!p) {
     p = loader().then((m) => m.BANK);
     cache.set(lesson, p);
+    p.catch(() => cache.delete(lesson));
   }
   return p;
 }

@@ -87,7 +87,7 @@ export function Exam(props: { params: string[] }) {
   const [prefs, setPrefs] = useState<ExamPrefs>(loadPrefs);
   const [now, setNow] = useState(() => Date.now());
   const [announce, setAnnounce] = useState('');
-  const [confirming, setConfirming] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'submit' | 'abandon' | null>(null);
   /** Teoria aperta dalla revisione (dopo la consegna). */
   const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
   const [filter, setFilter] = useState<'tutte' | 'errori' | 'vuote'>('tutte');
@@ -179,35 +179,34 @@ export function Exam(props: { params: string[] }) {
       const paper = composeExam(seed, { bank, hasGenerator }, settings.size);
       prevRemaining.current = null;
       setFilter('tutte');
-      setConfirming(false);
+      setConfirmAction(null);
       setSession(createSession(paper, settings, Date.now()));
       setAnnounce(`Prova iniziata: ${paper.entries.length} domande.`);
-      if (shared && sharedSeed === null) history.replaceState(null, '', sharedHash(seed));
       focusQuestion();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Impossibile comporre la prova.');
     }
   };
 
-  const discard = () => {
+  const discard = (keepHash = false) => {
     void getStore()
       .then((st) => st.del('exams', CURRENT))
       .catch(() => undefined);
     setSession(null);
-    setConfirming(false);
-    if (sharedSeed !== null) window.location.hash = href('simulazione');
+    setConfirmAction(null);
+    if (!keepHash && sharedSeed !== null) window.location.hash = href('simulazione');
     focusTop();
   };
 
   const move = useCallback((i: number) => {
     setSession((s) => (s ? goTo(s, i, Date.now()) : s));
-    setConfirming(false);
+    setConfirmAction(null);
     focusQuestion();
   }, []);
 
   const doSubmit = () => {
     setSession((s) => (s ? submit(s, Date.now()) : s));
-    setConfirming(false);
+    setConfirmAction(null);
     setAnnounce('Prova consegnata.');
     focusTop();
   };
@@ -245,6 +244,7 @@ export function Exam(props: { params: string[] }) {
       }
     };
     const onNav = (e: Event) => {
+      if (document.querySelector('dialog[open]')) return;
       const { session: s, move: m } = live.current;
       if (!s || !live.current.running) return;
       const d = (e as CustomEvent<number>).detail;
@@ -283,7 +283,7 @@ export function Exam(props: { params: string[] }) {
           La prova salvata non è compatibile con questa versione del sito (alcuni quesiti non
           esistono più).
         </p>
-        <button type="button" class="btn primary" onClick={discard}>
+        <button type="button" class="btn primary" onClick={() => discard()}>
           Scarta e inizia una nuova prova
         </button>
       </section>
@@ -302,6 +302,19 @@ export function Exam(props: { params: string[] }) {
         <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
           {announce}
         </div>
+        {sharedSeed !== null && session.seed !== sharedSeed && (
+          <div class="notice" role="status">
+            <p>
+              Hai aperto la prova condivisa <span class="mono">#{sharedSeed}</span>, ma hai una
+              simulazione già in corso.
+            </p>
+            <p class="toolbar">
+              <button type="button" class="btn primary" onClick={() => discard(true)}>
+                Scarta e apri prova condivisa
+              </button>
+            </p>
+          </div>
+        )}
         <div class="exam-bar">
           <h1 id="exam-title" tabIndex={-1} class="exam-title">
             Simulazione
@@ -315,12 +328,17 @@ export function Exam(props: { params: string[] }) {
           <p class="small">
             Risposte {answered}/{session.entries.length}
           </p>
-          <button type="button" class="btn primary" onClick={() => setConfirming(true)}>
-            Consegna
-          </button>
+          <div class="toolbar exam-bar-actions">
+            <button type="button" class="btn" onClick={() => setConfirmAction('abandon')}>
+              Abbandona
+            </button>
+            <button type="button" class="btn primary" onClick={() => setConfirmAction('submit')}>
+              Consegna
+            </button>
+          </div>
         </div>
 
-        {confirming && (
+        {confirmAction === 'submit' && (
           <div class="notice exam-confirm" role="alertdialog" aria-labelledby="confirm-t">
             <p id="confirm-t">
               <strong>Consegnare la prova?</strong>{' '}
@@ -332,7 +350,24 @@ export function Exam(props: { params: string[] }) {
               <button type="button" class="btn primary" onClick={doSubmit}>
                 Sì, consegna
               </button>
-              <button type="button" class="btn" onClick={() => setConfirming(false)}>
+              <button type="button" class="btn" onClick={() => setConfirmAction(null)}>
+                Continua la prova
+              </button>
+            </p>
+          </div>
+        )}
+
+        {confirmAction === 'abandon' && (
+          <div class="notice exam-confirm" role="alertdialog" aria-labelledby="confirm-abandon">
+            <p id="confirm-abandon">
+              <strong>Abbandonare la prova in corso?</strong> Le risposte non verranno salvate né
+              nello storico né nel ripasso.
+            </p>
+            <p class="toolbar">
+              <button type="button" class="btn danger" onClick={() => discard()}>
+                Sì, abbandona
+              </button>
+              <button type="button" class="btn" onClick={() => setConfirmAction(null)}>
                 Continua la prova
               </button>
             </p>
@@ -492,7 +527,7 @@ export function Exam(props: { params: string[] }) {
           </table>
 
           <div class="toolbar">
-            <button type="button" class="btn primary" onClick={discard}>
+            <button type="button" class="btn primary" onClick={() => discard()}>
               Nuova prova
             </button>
             {session.settings.size === EXAM.questions && (
@@ -591,7 +626,12 @@ export function Exam(props: { params: string[] }) {
 
   // ---------------------------------------------------------------- avvio
   const seedToStart = sharedSeed ?? null;
-  const update = (patch: Partial<ExamPrefs>) => setPrefs((p) => cleanPrefs({ ...p, ...patch }));
+  const update = (patch: Partial<ExamPrefs>) =>
+    setPrefs((p) => {
+      const next = cleanPrefs({ ...p, ...patch });
+      savePrefs(next);
+      return next;
+    });
   const settings = settingsFromPrefs(prefs, seedToStart !== null);
   const minutes = Math.round((EXAM.minutes * (100 + settings.extraPercent)) / 100);
   const previewPaper = (seed: number) => {
@@ -685,18 +725,16 @@ export function Exam(props: { params: string[] }) {
             </label>
             <p class="hint">Regole DSA indicative: verificale con il docente.</p>
           </fieldset>
-          {session && !isSubmitted(session) ? null : (
-            <p class="toolbar">
-              <button type="submit" class="btn primary">
-                Inizia la prova
-              </button>
-              {seedToStart !== null && (
-                <a class="btn" href={href('simulazione')}>
-                  Prova nuova (seed casuale)
-                </a>
-              )}
-            </p>
-          )}
+          <p class="toolbar">
+            <button type="submit" class="btn primary">
+              Inizia la prova
+            </button>
+            {seedToStart !== null && (
+              <a class="btn" href={href('simulazione')}>
+                Prova nuova (seed casuale)
+              </a>
+            )}
+          </p>
         </form>
         {seedToStart !== null && (
           <div class="toolbar">

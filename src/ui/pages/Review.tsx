@@ -16,6 +16,7 @@ import {
   type ReviewCard,
 } from '../../storage/review';
 import { Drill, type DrillItem } from '../components/Drill';
+import { missingReviewLessons, shouldDropCard } from '../review';
 import { href } from '../router';
 
 interface Session {
@@ -46,7 +47,9 @@ function materialize(card: ReviewCard, bankById: ReadonlyMap<string, BankItem>):
 
 export function Review() {
   const [cards, setCards] = useState<ReviewCard[] | null>(null);
-  const [bankById, setBankById] = useState<Map<string, BankItem> | null>(null);
+  const [bankById, setBankById] = useState<Map<string, BankItem>>(() => new Map());
+  const [loadedLessons, setLoadedLessons] = useState<Set<string>>(() => new Set());
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [cur, setCur] = useState<DrillItem | null>(null);
   const [finished, setFinished] = useState<Session | null>(null);
@@ -64,7 +67,7 @@ export function Review() {
   const due = cards ? dueCards(cards, today) : [];
 
   /** Mostra la carta `index` della coda, saltando (e rimuovendo) quelle non più valide. */
-  const show = (s: Session, map: ReadonlyMap<string, BankItem>) => {
+  const show = (s: Session, map: ReadonlyMap<string, BankItem>, loaded: ReadonlySet<string>) => {
     let i = s.index;
     while (i < s.queue.length) {
       const card = s.queue[i]!;
@@ -74,7 +77,9 @@ export function Review() {
         setCur(item);
         return;
       }
-      void dropCard(card.id).catch(() => undefined);
+      if (shouldDropCard(card, loaded, BANK_LESSONS, hasGenerator)) {
+        void dropCard(card.id).catch(() => undefined);
+      }
       i++;
     }
     stop({ ...s, index: s.queue.length });
@@ -93,23 +98,34 @@ export function Review() {
     const queue = early ? [...cards].sort((x, y) => x.box - y.box || x.due - y.due) : due;
     if (queue.length === 0) return;
     setFinished(null);
+    setLoadError(null);
+    const missing = missingReviewLessons(queue, loadedLessons, BANK_LESSONS);
     let map = bankById;
-    if (!map) {
-      const lessons = [...new Set(queue.map((c) => c.lesson))].filter((l) =>
-        BANK_LESSONS.includes(l),
-      );
-      const items = await loadBanks(lessons).catch(() => [] as BankItem[]);
-      map = new Map(items.map((x) => [x.id, x]));
-      setBankById(map);
+    let loaded = loadedLessons;
+    if (missing.length > 0) {
+      try {
+        const items = await loadBanks(missing);
+        map = new Map(bankById);
+        for (const x of items) map.set(x.id, x);
+        loaded = new Set(loadedLessons);
+        for (const l of missing) loaded.add(l);
+        setBankById(map);
+        setLoadedLessons(loaded);
+      } catch {
+        setLoadError(
+          'Impossibile caricare i quesiti di ripasso. Controlla la connessione e riprova.',
+        );
+        return;
+      }
     }
-    show({ queue, index: 0, early, tally: { correct: 0, wrong: 0, blank: 0 } }, map);
+    show({ queue, index: 0, early, tally: { correct: 0, wrong: 0, blank: 0 } }, map, loaded);
   };
 
   const onAnswered = (o: Outcome) =>
     setSession((s) => (s ? { ...s, tally: { ...s.tally, [o]: s.tally[o] + 1 } } : s));
 
   const onNext = () => {
-    if (session && bankById) show({ ...session, index: session.index + 1 }, bankById);
+    if (session) show({ ...session, index: session.index + 1 }, bankById, loadedLessons);
   };
 
   const newData = () => {
@@ -163,6 +179,12 @@ export function Review() {
         dopo. Ogni risposta corretta le sposta nel box successivo (1 → 3 → 7 → 14 giorni); dopo il
         box 4 sono imparate. Un errore le riporta al box 1. Gli esercizi tornano con dati nuovi.
       </p>
+
+      {loadError && (
+        <p class="notice error" role="alert">
+          {loadError}
+        </p>
+      )}
 
       {finished && (
         <div class="notice" role="status" id="review-done" tabIndex={-1}>

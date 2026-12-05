@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { docOfRoute, parseRef } from '../../../content/theory';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { parseRef, targetOfRoute } from '../../../content/theory';
 import { href } from '../router';
 import { DocView, type DocLink } from './DocView';
+
+let nextDrawerId = 0;
 
 export interface DrawerTarget {
   /** Documento: id scheda ('2-2'), guida ('guida.scheduling') o 'formulario'. */
@@ -32,6 +34,7 @@ export function TheoryDrawer(props: {
   label?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useMemo(() => `theory-drawer-title-${++nextDrawerId}`, []);
   const [cur, setCur] = useState<DrawerTarget | null>(props.target);
   const [history, setHistory] = useState<DrawerTarget[]>([]);
   const [title, setTitle] = useState('');
@@ -52,7 +55,7 @@ export function TheoryDrawer(props: {
 
   const navigate = (link: DocLink) => {
     if (cur) setHistory((h) => [...h, cur]);
-    setCur({ doc: docOfRoute(link.route, link.id), anchor: link.anchor });
+    setCur(targetOfRoute(link.route, link.id, link.anchor));
   };
   const back = () => {
     const prev = history[history.length - 1];
@@ -66,14 +69,14 @@ export function TheoryDrawer(props: {
     <dialog
       ref={ref}
       class="drawer"
-      aria-labelledby="theory-drawer-title"
+      aria-labelledby={titleId}
       onClose={props.onClose}
       onClick={(e) => {
         if (e.target === ref.current) props.onClose();
       }}
     >
       <div class="drawer-head">
-        <strong id="theory-drawer-title">{title || props.label || 'Teoria'}</strong>
+        <strong id={titleId}>{title || props.label || 'Teoria'}</strong>
         <span class="spacer" />
         {history.length > 0 && (
           <button type="button" class="btn" onClick={back}>

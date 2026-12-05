@@ -281,7 +281,7 @@ export function Stats() {
                     )}
                   </th>
                   <td>
-                    {r.scaledScore}
+                    {Number.isInteger(r.scaledScore) ? r.scaledScore : r.scaledScore.toFixed(2)}
                     {r.total !== 48 && <span class="muted small"> ({r.total} dom.)</span>}
                   </td>
                   <td>{formatGrade(r.grade)}</td>
@@ -380,7 +380,14 @@ function BackupPanel(props: { onRestored: () => void }) {
       setError('File troppo grande per essere un backup di questa app.');
       return;
     }
-    const r = parseBackup(await file.text());
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setError('Impossibile leggere il file selezionato. I tuoi dati non sono stati modificati.');
+      return;
+    }
+    const r = parseBackup(text);
     if (r.ok) {
       setPending(r.backup);
       setTimeout(() => document.getElementById('backup-confirm')?.focus(), 0);

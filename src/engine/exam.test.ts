@@ -185,6 +185,9 @@ describe('sessione (UAC-14)', () => {
     expect(isExamSession({ ...s, answers: s.answers.map(() => 9) })).toBe(false);
     expect(isExamSession({ ...s, current: 48 })).toBe(false);
     expect(isExamSession({ ...s, settings: undefined })).toBe(false);
+    expect(isExamSession({ ...s, settings: { ...s.settings, threshold: 96 } })).toBe(false);
+    expect(isExamSession({ ...s, settings: { ...s.settings, threshold: 100 } })).toBe(false);
+    expect(isExamSession({ ...s, settings: { ...s.settings, threshold: -1 } })).toBe(false);
   });
 });
 

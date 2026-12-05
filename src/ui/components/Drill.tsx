@@ -143,18 +143,20 @@ function DrillCard(
         setSelected(idx);
         return;
       }
-      if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+      if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A' && tag !== 'SUMMARY') {
         e.preventDefault();
         if (l.status === 'answering') l.check();
         else l.goNext();
       }
     };
     const onCorrect = () => {
+      if (document.querySelector('dialog[open]')) return;
       const l = live.current;
       if (l.status === 'answering') l.check();
       else l.goNext();
     };
     const onNav = (e: Event) => {
+      if (document.querySelector('dialog[open]')) return;
       const l = live.current;
       if ((e as CustomEvent<number>).detail === 1 && l.status !== 'answering') l.goNext();
     };

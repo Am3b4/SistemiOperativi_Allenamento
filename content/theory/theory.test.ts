@@ -16,6 +16,7 @@ import {
   hasDoc,
   kindAnchor,
   parseRef,
+  targetOfRoute,
   theoryRefOf,
 } from '.';
 
@@ -119,5 +120,21 @@ describe('link interni', () => {
         if (m[3]) expect(anchorsOf(md(doc)), `${path}: link a ${m[0]}`).toContain(m[3]);
       }
     }
+  });
+
+  it('targetOfRoute risolve schede, guide e alias #/guide/<tipologia>', () => {
+    expect(targetOfRoute('teoria', '2-2', 'rr')).toEqual({ doc: '2-2', anchor: 'rr' });
+    expect(targetOfRoute('guide', 'scheduling', 'sched-rr')).toEqual({
+      doc: 'guida.scheduling',
+      anchor: 'sched-rr',
+    });
+    expect(targetOfRoute('guide', 'sched.rr')).toEqual({
+      doc: 'guida.scheduling',
+      anchor: 'sched-rr',
+    });
+    expect(targetOfRoute('guide', 'sched.rr', 'quando')).toEqual({
+      doc: 'guida.scheduling',
+      anchor: 'quando',
+    });
   });
 });

@@ -100,6 +100,7 @@ describe('contrasto WCAG 2.1 AA / AAA', () => {
     expect(printIdx).toBeGreaterThan(-1);
     const printBlock = componentsCss.slice(printIdx);
     expect(printBlock).toContain('--text: #000000 !important;');
+    expect(printBlock).toContain('--partial-bg: #ffffff !important;');
     expect(printBlock).toContain('color: #000000 !important;');
     expect(printBlock).toContain(":root[data-theme='dark']");
   });
