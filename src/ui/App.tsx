@@ -85,10 +85,7 @@ const PAGES: Record<RouteId, PageComp> = {
   ripasso: lazyPage(() => import('./pages/Review').then((m) => m.Review)),
   teoria: lazyPage(() => import('./pages/Theory').then((m) => m.Theory)),
   guide: lazyPage(() => import('./pages/Guides').then((m) => m.Guides)),
-  statistiche: placeholder(
-    'Statistiche',
-    'Andamento per argomento, prontezza d’esame, heatmap, countdown e backup (Fase 5).',
-  ),
+  statistiche: lazyPage(() => import('./pages/Stats').then((m) => m.Stats)),
   preferiti: placeholder('Preferiti', 'Le domande che hai salvato per rivederle (Fase 5).'),
 };
 

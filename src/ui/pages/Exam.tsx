@@ -31,7 +31,6 @@ import { Md } from '../components/Md';
 import { TheoryDrawer, targetOfRef, type DrawerTarget } from '../components/TheoryDrawer';
 import {
   cleanPrefs,
-  DEFAULT_PREFS,
   formatClock,
   formatDuration,
   materialize,
@@ -41,27 +40,11 @@ import {
   timerAnnouncement,
   type ExamPrefs,
 } from '../exam';
+import { loadPrefs, savePrefs } from '../prefs';
 import { href } from '../router';
 import { copyText } from '../toast';
 
-const PREFS_KEY = 'so-exam';
 const CURRENT = 'current';
-
-function loadPrefs(): ExamPrefs {
-  try {
-    return cleanPrefs(JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null'));
-  } catch {
-    return DEFAULT_PREFS;
-  }
-}
-
-function savePrefs(p: ExamPrefs) {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(p));
-  } catch {
-    /* storage non disponibile: si usa il valore in memoria */
-  }
-}
 
 const areaLabel = (id: string) => AREAS.find((a) => a.id === id)?.label ?? id;
 const shareUrl = (seed: number) =>

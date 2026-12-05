@@ -134,14 +134,17 @@ legend {
 
 /* Markdown & tabelle */
 .md table,
-table.history {
+table.history,
+table.data-table {
   border-collapse: collapse;
   margin: 8px 0;
 }
 .md th,
 .md td,
 .history th,
-.history td {
+.history td,
+.data-table th,
+.data-table td {
   border: 1px solid var(--border);
   padding: 6px 10px;
   text-align: left;
@@ -724,4 +727,111 @@ table.history {
 }
 .btn.bookmark.on {
   border-color: var(--accent);
+}
+.stat-tile.ok {
+  border-color: var(--ok);
+  background: var(--ok-bg);
+}
+.stat-tile.ko {
+  border-color: var(--ko);
+  background: var(--ko-bg);
+}
+.data-table caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 8px 0 4px;
+}
+.data-table th[scope='col'] {
+  font-size: 0.875rem;
+}
+.data-table td {
+  font-variant-numeric: tabular-nums;
+}
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.weak-list {
+  margin: 4px 0 8px;
+}
+.notice.error {
+  background: var(--ko-bg);
+  color: var(--text);
+  border: 1px solid var(--ko);
+}
+.file-btn {
+  cursor: pointer;
+}
+.file-btn:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.inline-field input {
+  margin-left: 4px;
+  font: inherit;
+}
+.countdown {
+  margin: 8px 0 16px;
+}
+
+/* Heatmap: colonne = settimane, righe = giorni (lun → dom). */
+.heatmap-wrap {
+  margin: 8px 0 16px;
+}
+.heatmap {
+  display: grid;
+  grid-template-rows: repeat(7, 14px);
+  grid-auto-flow: column;
+  grid-auto-columns: 14px;
+  gap: 3px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.heat-cell {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  vertical-align: middle;
+}
+.heat-cell.pad {
+  visibility: hidden;
+}
+.heat-cell.l1 {
+  background: color-mix(in srgb, var(--accent) 30%, var(--surface));
+}
+.heat-cell.l2 {
+  background: color-mix(in srgb, var(--accent) 55%, var(--surface));
+}
+.heat-cell.l3 {
+  background: color-mix(in srgb, var(--accent) 78%, var(--surface));
+}
+.heat-cell.l4 {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.heat-legend .heat-cell {
+  margin: 0 1px;
+}
+@media (forced-colors: active) {
+  .heat-cell {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: Canvas;
+  }
+  .heat-cell.l1,
+  .heat-cell.l2 {
+    background: GrayText;
+  }
+  .heat-cell.l3,
+  .heat-cell.l4 {
+    background: Highlight;
+  }
+}
+@media print {
+  .backup {
+    display: none;
+  }
 }
