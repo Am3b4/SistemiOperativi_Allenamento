@@ -151,7 +151,7 @@ interface Question {
 
 Regole dei generatori: valori calcolati da funzioni di `src/engine/` testate; 4 opzioni testualmente distinte (se un errore tipico coincide con la risposta si usa un altro errore o un valore vicino plausibile); numeri con la stessa unità e lo stesso numero di decimali; spiegazione con i passaggi (tabella/Gantt testuale ove utile). Formato numerico: **punto decimale**, come nei fogli del corso (es. `10.25 ms`).
 
-Persistenza (IndexedDB `allenamento-so`, `localStorage` con prefisso `so-`): tentativi `{qid, kind, lesson, correct|wrong|blank, ms, ts, mode}`, sessione d'esame in corso, box Leitner, preferiti, impostazioni (T, DSA, data appello). Backup JSON con `version` e validazione allo import.
+Persistenza (IndexedDB `allenamento-so`, `localStorage` con prefisso `so-`): tentativi `{qid, kind, lesson, outcome, ms, ts, mode}` (`attempts`), carte Leitner `{id, kind, lesson, box, due, difficulty, lapses, updated}` (`review`, id `gen:<kind>` per i generati), prova in corso e storico `h-<startedAt>` (`exams`); in `localStorage`: `so-exam` (T, DSA), `so-appello` (data d'appello), `so-bookmarks` (preferiti), `so-theme`, `so-a11y`. Backup JSON `{app, version: 1, exportedAt, db, local}` con validazione completa prima dell'import, che sostituisce tutto in un'unica transazione.
 
 ## 6. Composizione della Simulazione (48 domande)
 

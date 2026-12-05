@@ -6,20 +6,16 @@
 
 | Campo | Valore |
 |---|---|
-| Ultimo aggiornamento | 2026-12-04 |
-| Fase completata | Fase 4 — Teoria, Guide e Formulario |
-| **Prossima fase** | **Fase 5 — Ripasso, Statistiche, Sprint, Preferiti** |
-| Stato della fase in corso | in corso (Fase 5) |
+| Ultimo aggiornamento | 2026-12-05 |
+| Fase completata | Fase 5 — Ripasso, Statistiche, Sprint, Preferiti |
+| **Prossima fase** | **Fase 6 — Parte 5 (Argomenti avanzati) e rifinitura** (servono le slide della Parte 5 in `Lezioni/`) |
+| Stato della fase in corso | Da avviare |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [x] 1. `src/storage/review.ts` (Leitner 4 box) + `Review.tsx` (+ componente sessione riusabile) — `Drill.tsx` condiviso; carte dei generati per tipologia; provato nel browser
-- [x] 2. `src/storage/stats.ts` (lezione/tipologia, prontezza, heatmap, storico simulazioni) + `Stats.tsx` con countdown e backup/import JSON validato — `backup.ts` con `replaceAll` atomico; round-trip provato su IndexedDB reale
-- [x] 3. Sprint lampo da Home (`#/allenamento/sprint`) — `src/ui/sprint.ts` puro + `Sprint.tsx`; provato da tastiera fino al riepilogo
-- [x] 4. `src/ui/bookmarks.ts` + `Bookmarks.tsx` (allenamento sui preferiti) — pulsante ☆ in `Drill` e in Simulazione (prova e revisione); provato nel browser
-- [x] 5. Home aggiornata: riepilogo prontezza, ripassi in scadenza, countdown — `HomeSummary` in chunk lazy; bundle iniziale 15.1 KB gzip; pagine nuove senza overflow a 375 px
+- [ ] (da compilare all'avvio della fase)
 
 ## Decisioni prese (non ridiscutere)
 
@@ -67,6 +63,9 @@
 - Teoria provata nel browser (ricerca, ancore, drawer con `Esc`, formulario assente in Simulazione); il pulsante «Teoria» nella revisione della Simulazione non è stato provato su una prova reale.
 - Scheda 2.3: la slice CFS è descritta con e senza pesi perché la banca 2.3 (item 33) usa i pesi; i generatori usano la versione senza pesi.
 - Simulazione: con un link condiviso aperto durante una prova **non consegnata** viene mostrata la prova in corso (nessun avviso). La finestra di stampa reale non è stata provata (solo il contenuto del fascicolo).
+- Fase 5 non provata nel browser: download reale di «Esporta backup» (verificato via modulo), offline delle nuove pagine, attesa reale di un giorno nel Ripasso (simulata spostando `due`), ☆ durante una Simulazione reale.
+- `src/ui/pages/Placeholder.tsx` non è più usato da nessuna rotta (lasciato: eliminarlo o riusarlo in Fase 6).
+- Prontezza: i tentativi della Simulazione lasciati in bianco pesano come «non so» (0 punti) e abbassano la stima; valutare in Fase 6 se escluderli dalla stima.
 
 ## Note per la prossima sessione
 
@@ -75,7 +74,10 @@
 - La pagina del corso salvata (`Sistemi Operativi_2026_27_*.html` + `_files/`) è ignorata da git.
 - Nuova lezione con banca: aggiungere il loader in `content/bank/index.ts`; alzare `CURRENT_PHASE` in `content/bank/bank.test.ts` e `src/generators/generators.test.ts` (UAC-9) e registrare la famiglia di generatori in `src/generators/index.ts` (file per famiglia, es. `memory.ts`).
 - Utility per i generatori in `src/generators/util.ts` (`numericOptions`, `pickDistractors`, `fmt`, `mdTable`); harness comune UAC-3 in `generators.test.ts` (200 seed × 3 difficoltà, determinismo, `fromGenId`).
-- Pagine: logica pura in `src/ui/training.ts` e `src/ui/exam.ts`, vista riusabile `src/ui/components/QuestionView.tsx`; le pagine pesanti si caricano con `lazyPage` in `App.tsx`. Statistiche (Fase 5) possono leggere lo storico prove da IndexedDB `exams/h-*`.
+- Pagine: logica pura in `src/ui/training.ts`, `exam.ts`, `sprint.ts`; sessioni a domanda singola con `src/ui/components/Drill.tsx` (registra via `recordAnswers`, tastiera, teoria/guida, ☆), vista `QuestionView.tsx`; pagine pesanti con `lazyPage` in `App.tsx`. Il riepilogo Home (`HomeSummary`) è un chunk lazy: non importare generatori o banche da Home.
+- Nuova collezione IndexedDB o chiave `so-*`: entra da sola nel backup; se ha un formato da validare, aggiungere il controllo in `VALUE_CHECK` di `src/storage/backup.ts`.
+- Vite in dev: dopo modifiche a moduli di storage l'HMR può lasciare in pagina istanze vecchie (`getStore` in cache): ricaricare la pagina prima di provare dal browser.
+- Listener di tastiera in componenti che si rimontano a ogni domanda: `useLayoutEffect` (con `useEffect` i tasti a raffica si perdono, soprattutto a pannello nascosto).
 - Controllo a campione dei generatori: un test temporaneo che stampa `generate(kind, seed, d)` con `console.log` (poi cancellarlo) è il modo più rapido per rileggere stem e opzioni.
 - Test UAC-13 usa una banca fittizia con tutte le aree (`src/engine/exam.test.ts`); `src/ui/exam.test.ts` verifica con i contenuti reali che tutte e 5 le aree rispettino le quote di `EXAM_QUOTAS` (30 seed); aggiornarlo quando entra la Parte 5.
 - Guide: per cambiare i dati di un esempio, generare le righe delle tabelle con un test temporaneo che stampa l'output del motore, poi aggiornare insieme la guida e il suo `guide-*.test.ts` (i test confrontano righe intere delle tabelle).
@@ -96,3 +98,4 @@
 | Fase 2 — Simulazione d'esame e Memoria | 2026-12-03 | `b242e32`…chiusura | 10 generatori memoria, banca 2.4–2.7 (121 quesiti), motore e pagina Simulazione (ripresa, condivisa, stampa); 370 test, bundle iniziale 14.0 KB gzip |
 | Fase 3 — Concorrenza e Persistenza | 2026-12-04 | `03ce3f3`…chiusura | Motori concorrenza/storage/FS, 13 generatori, banca 3.1–4.5b (326 quesiti, semafori POSIX), Simulazione su 5 aree con quote verificate; 525 test, bundle iniziale 14.0 KB gzip |
 | Fase 4 — Teoria, Guide e Formulario | 2026-12-04 | `7afb409`…chiusura | 22 schede, 12 guide con numeri verificati, ricerca normalizzata, TheoryDrawer, `theoryRef` su tutta la banca, Formulario; 631 test, bundle iniziale 14.5 KB gzip |
+| Fase 5 — Ripasso, Statistiche, Sprint, Preferiti | 2026-12-05 | `364161a`…chiusura | Leitner 4 box, `Drill` condiviso, Statistiche (prontezza, heatmap, storico, countdown), backup JSON atomico, Sprint, Preferiti, Home con riepilogo lazy; 661 test, bundle iniziale 15.1 KB gzip |
