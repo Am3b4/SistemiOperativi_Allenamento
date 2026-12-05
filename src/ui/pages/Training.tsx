@@ -7,6 +7,7 @@ import { score, type Outcome } from '../../engine/scoring';
 import { generate, hasGenerator } from '../../generators';
 import { parseHash } from '../router';
 import { Drill, type DrillItem } from '../components/Drill';
+import { Sprint } from './Sprint';
 import {
   ALL,
   availableKinds,
@@ -36,6 +37,10 @@ function lessonLabel(id: string): string {
 }
 
 export function Training(props: { params: string[] }) {
+  return props.params[0] === 'sprint' ? <Sprint /> : <TrainingMain params={props.params} />;
+}
+
+function TrainingMain(props: { params: string[] }) {
   const [filter, setFilter] = useState<TrainingFilter>(() =>
     filterFromRoute(props.params, currentQuery()),
   );

@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { kindById } from '../../../content/kinds';
 import { guideDocId, guideOfKind, theoryRefOf } from '../../../content/theory';
 import type { Difficulty, Question } from '../../engine/question';
@@ -126,7 +126,8 @@ function DrillCard(
   const live = useRef({ status, check, goNext });
   live.current = { status, check, goNext };
 
-  useEffect(() => {
+  // useLayoutEffect: il listener è attivo subito dopo il render (anche a pannello nascosto).
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const el = e.target as HTMLElement | null;

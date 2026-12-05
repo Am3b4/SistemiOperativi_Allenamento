@@ -1,10 +1,16 @@
 import { href, type RouteId } from '../router';
 
-const CARDS: { route: RouteId; title: string; text: string }[] = [
+const CARDS: { route: RouteId; params?: string[]; title: string; text: string }[] = [
   {
     route: 'allenamento',
     title: 'Allenamento',
     text: 'Teoria ed esercizi generati per lezione e tipologia, corretti subito.',
+  },
+  {
+    route: 'allenamento',
+    params: ['sprint'],
+    title: 'Sprint lampo',
+    text: '10 domande veloci sulle tue 3 tipologie più deboli.',
   },
   {
     route: 'simulazione',
@@ -28,8 +34,8 @@ export function Home() {
       </p>
       <ul class="cards">
         {CARDS.map((c) => (
-          <li key={c.route}>
-            <a class="card" href={href(c.route)}>
+          <li key={c.title}>
+            <a class="card" href={href(c.route, ...(c.params ?? []))}>
               <strong>{c.title}</strong>
               <span>{c.text}</span>
             </a>
