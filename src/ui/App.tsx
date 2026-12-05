@@ -2,7 +2,6 @@ import { Component, type ComponentChildren, type ComponentType } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
-import { Placeholder } from './pages/Placeholder';
 import { formulaAllowed } from './formula';
 import { usePwaStatus } from './pwa';
 import { href, ROUTES, useLocation, type RouteId } from './router';
@@ -45,10 +44,6 @@ class ErrorBoundary extends Component<
 
 type PageComp = ComponentType<{ params: string[] }>;
 
-const placeholder =
-  (title: string, detail: string): PageComp =>
-  () => <Placeholder title={title} detail={detail} />;
-
 /** Pagina caricata on demand (chunk separato: banche e generatori fuori dal bundle iniziale). */
 function lazyPage(load: () => Promise<PageComp>): PageComp {
   let cached: PageComp | null = null;
@@ -86,7 +81,7 @@ const PAGES: Record<RouteId, PageComp> = {
   teoria: lazyPage(() => import('./pages/Theory').then((m) => m.Theory)),
   guide: lazyPage(() => import('./pages/Guides').then((m) => m.Guides)),
   statistiche: lazyPage(() => import('./pages/Stats').then((m) => m.Stats)),
-  preferiti: placeholder('Preferiti', 'Le domande che hai salvato per rivederle (Fase 5).'),
+  preferiti: lazyPage(() => import('./pages/Bookmarks').then((m) => m.Bookmarks)),
 };
 
 const THEME_NEXT: Record<ThemePref, ThemePref> = {

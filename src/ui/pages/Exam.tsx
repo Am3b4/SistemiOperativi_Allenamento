@@ -26,6 +26,7 @@ import { formatGrade, maxScore } from '../../engine/scoring';
 import { hasGenerator } from '../../generators';
 import { recordAnswers } from '../../storage/review';
 import { getStore } from '../../storage/kv';
+import { BookmarkButton } from '../components/BookmarkButton';
 import { LETTERS, QuestionView } from '../components/QuestionView';
 import { Md } from '../components/Md';
 import { TheoryDrawer, targetOfRef, type DrawerTarget } from '../components/TheoryDrawer';
@@ -386,6 +387,7 @@ export function Exam(props: { params: string[] }) {
             >
               Lascia in bianco
             </button>
+            <BookmarkButton q={q} />
           </div>
           <p class="hint">
             Tasti: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> per rispondere,{' '}
@@ -573,7 +575,8 @@ export function Exam(props: { params: string[] }) {
                       >
                         Teoria
                       </button>
-                    )}
+                    )}{' '}
+                    <BookmarkButton q={q} />
                   </div>
                 </li>
               );

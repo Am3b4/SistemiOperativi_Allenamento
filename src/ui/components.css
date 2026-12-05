@@ -835,3 +835,22 @@ table.data-table {
     display: none;
   }
 }
+.bm-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.bm-item {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: flex-start;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 8px 12px;
+}
+.bm-stem {
+  margin: 4px 0;
+}

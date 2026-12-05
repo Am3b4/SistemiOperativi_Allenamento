@@ -18,7 +18,7 @@
 - [x] 1. `src/storage/review.ts` (Leitner 4 box) + `Review.tsx` (+ componente sessione riusabile) — `Drill.tsx` condiviso; carte dei generati per tipologia; provato nel browser
 - [x] 2. `src/storage/stats.ts` (lezione/tipologia, prontezza, heatmap, storico simulazioni) + `Stats.tsx` con countdown e backup/import JSON validato — `backup.ts` con `replaceAll` atomico; round-trip provato su IndexedDB reale
 - [x] 3. Sprint lampo da Home (`#/allenamento/sprint`) — `src/ui/sprint.ts` puro + `Sprint.tsx`; provato da tastiera fino al riepilogo
-- [ ] 4. `src/ui/bookmarks.ts` + `Bookmarks.tsx` (allenamento sui preferiti)
+- [x] 4. `src/ui/bookmarks.ts` + `Bookmarks.tsx` (allenamento sui preferiti) — pulsante ☆ in `Drill` e in Simulazione (prova e revisione); provato nel browser
 - [ ] 5. Home aggiornata: riepilogo prontezza, ripassi in scadenza, countdown
 
 ## Decisioni prese (non ridiscutere)
@@ -52,6 +52,7 @@
 - Statistiche (Fase 5): prontezza = Σ quota_area × punti medi per domanda (+2/0/−1, blank inclusi) sugli ultimi 40 tentativi dell'area; aree con < 5 tentativi usano la media generale (stima «parziale»). Punti deboli = tipologie con ≥ 5 tentativi, accuratezza crescente. Heatmap 120 giorni a colonne-settimana (lun in alto). Data d'appello in `localStorage` `so-appello`; preferenze Simulazione in `src/ui/prefs.ts` (leggero, senza generatori).
 - Backup JSON `{app:'allenamento-so', version:1, exportedAt, db:{collezione:[[chiave,valore]]}, local:{'so-*':string}}`: import = validazione completa poi sostituzione totale (transazione IDB unica, poi `so-*`), quindi ricarica della pagina.
 - Sprint: 3 tipologie più deboli tra quelle disponibili (pari accuratezza ⇒ più tentativi prima), completate a caso se meno di 3 hanno ≥ 5 tentativi; 10 domande a turno (la più debole riceve la 10ª), banca senza ripetizioni, generati a difficoltà casuale; niente «Salta». `#/allenamento/sprint` è gestito dentro `Training.tsx`.
+- Preferiti in `localStorage` `so-bookmarks` (array `{id,kind,lesson,ts}`, più recenti in testa); i generati salvano l'id completo e tornano identici. L'allenamento sui preferiti registra in modalità `allenamento`.
 - Schede di teoria senza calcoli svolti (solo formule simboliche); gli esempi numerici stanno solo nelle guide, verificati da `content/theory/guide-*.test.ts`. La ricerca copre schede e guide, non la banca. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico
