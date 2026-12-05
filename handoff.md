@@ -19,7 +19,7 @@
 - [x] 2. `src/storage/stats.ts` (lezione/tipologia, prontezza, heatmap, storico simulazioni) + `Stats.tsx` con countdown e backup/import JSON validato — `backup.ts` con `replaceAll` atomico; round-trip provato su IndexedDB reale
 - [x] 3. Sprint lampo da Home (`#/allenamento/sprint`) — `src/ui/sprint.ts` puro + `Sprint.tsx`; provato da tastiera fino al riepilogo
 - [x] 4. `src/ui/bookmarks.ts` + `Bookmarks.tsx` (allenamento sui preferiti) — pulsante ☆ in `Drill` e in Simulazione (prova e revisione); provato nel browser
-- [ ] 5. Home aggiornata: riepilogo prontezza, ripassi in scadenza, countdown
+- [x] 5. Home aggiornata: riepilogo prontezza, ripassi in scadenza, countdown — `HomeSummary` in chunk lazy; bundle iniziale 15.1 KB gzip; pagine nuove senza overflow a 375 px
 
 ## Decisioni prese (non ridiscutere)
 

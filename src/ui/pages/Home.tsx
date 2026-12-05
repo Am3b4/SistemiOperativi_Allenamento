@@ -1,4 +1,8 @@
+import { useEffect, useState } from 'preact/hooks';
 import { href, type RouteId } from '../router';
+
+type SummaryComp = typeof import('../components/HomeSummary').HomeSummary;
+let cachedSummary: SummaryComp | null = null;
 
 const CARDS: { route: RouteId; params?: string[]; title: string; text: string }[] = [
   {
@@ -18,6 +22,11 @@ const CARDS: { route: RouteId; params?: string[]; title: string; text: string }[
     text: '48 domande in 30 minuti, +2 / 0 / −1, voto come all’appello.',
   },
   {
+    route: 'ripasso',
+    title: 'Ripasso',
+    text: 'Gli errori tornano dopo 1, 3, 7 e 14 giorni finché non li hai imparati.',
+  },
+  {
     route: 'teoria',
     title: 'Teoria',
     text: 'Schede sintetiche di riferimento, formule ed esempi svolti.',
@@ -25,6 +34,21 @@ const CARDS: { route: RouteId; params?: string[]; title: string; text: string }[
 ];
 
 export function Home() {
+  // Riepilogo in un chunk separato: storage e statistiche fuori dal bundle iniziale.
+  const [Summary, setSummary] = useState<SummaryComp | null>(() => cachedSummary);
+  useEffect(() => {
+    if (cachedSummary) return;
+    let alive = true;
+    void import('../components/HomeSummary')
+      .then((m) => {
+        cachedSummary = m.HomeSummary;
+        if (alive) setSummary(() => m.HomeSummary);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
   return (
     <>
       <h1>Allenamento Sistemi Operativi</h1>
@@ -32,6 +56,7 @@ export function Home() {
         Preparazione offline allo scritto di Sistemi Operativi: allenamento per lezione, simulazione
         cronometrata, ripasso spaziato e schede di teoria essenziali.
       </p>
+      {Summary && <Summary />}
       <ul class="cards">
         {CARDS.map((c) => (
           <li key={c.title}>

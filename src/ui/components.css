@@ -854,3 +854,7 @@ table.data-table {
 .bm-stem {
   margin: 4px 0;
 }
+.bm-item > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { kindById } from '../../../content/kinds';
 import { AREAS, LESSONS } from '../../../content/topics';
 import { formatGrade } from '../../engine/scoring';
@@ -125,27 +125,29 @@ export function Stats() {
                   </span>
                 )}
               </p>
-              <table class="data-table">
-                <caption>Stima per area (ultime 40 risposte di ciascuna)</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Area</th>
-                    <th scope="col">Domande in prova</th>
-                    <th scope="col">Risposte</th>
-                    <th scope="col">Punti medi per domanda</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.ready.areas.map((a) => (
-                    <tr key={a.area}>
-                      <th scope="row">{areaLabel(a.area)}</th>
-                      <td>{a.quota}</td>
-                      <td>{a.attempts}</td>
-                      <td>{a.perQuestion === null ? '—' : a.perQuestion.toFixed(2)}</td>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <caption>Stima per area (ultime 40 risposte di ciascuna)</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Area</th>
+                      <th scope="col">Domande in prova</th>
+                      <th scope="col">Risposte</th>
+                      <th scope="col">Punti medi per domanda</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {data.ready.areas.map((a) => (
+                      <tr key={a.area}>
+                        <th scope="row">{areaLabel(a.area)}</th>
+                        <td>{a.quota}</td>
+                        <td>{a.attempts}</td>
+                        <td>{a.perQuestion === null ? '—' : a.perQuestion.toFixed(2)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
               <p class="hint">
                 S stimato = Σ (domande dell’area × punti medi per domanda), con +2 / 0 / −1. Il voto
                 usa la soglia T impostata in Simulazione.
@@ -301,6 +303,11 @@ export function Stats() {
 
 function Heatmap(props: { cells: HeatCell[] }) {
   const { cells } = props;
+  const ref = useRef<HTMLDivElement>(null);
+  // Su schermi stretti la griglia scorre: si parte dai giorni più recenti.
+  useLayoutEffect(() => {
+    if (ref.current) ref.current.scrollLeft = ref.current.scrollWidth;
+  }, [cells]);
   const active = cells.filter((c) => c.count > 0).length;
   const total = cells.reduce((s, c) => s + c.count, 0);
   const s = streak(cells);
@@ -310,7 +317,7 @@ function Heatmap(props: { cells: HeatCell[] }) {
   const summary = `Ultimi ${cells.length} giorni: ${active} giorni di studio, ${total} risposte; serie attuale ${s} ${s === 1 ? 'giorno' : 'giorni'}.`;
   return (
     <figure class="heatmap-wrap">
-      <div class="heatmap" role="img" aria-label={summary}>
+      <div class="heatmap" role="img" aria-label={summary} ref={ref}>
         {Array.from({ length: lead }, (_, i) => (
           <span key={`p${i}`} class="heat-cell pad" aria-hidden="true" />
         ))}
