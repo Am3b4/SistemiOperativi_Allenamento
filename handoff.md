@@ -56,7 +56,6 @@
 - Mancano appelli reali (`Esami/`): formato dedotto da regole ufficiali + fogli di esercizi. Se arrivano, rieseguire l'estrazione e riallineare difficoltà/quote.
 - Regole DSA da confermare col docente.
 - Slide Parte 5 mancanti.
-- Generatori `sched2.*`: i distrattori di riempimento (fallback) hanno una nota generica; migliorabile con altri errori tipici.
 - UAC-10: Fase 1 OK dopo 3 correzioni, Fase 2 dopo 3, Fase 3 dopo 9, Fase 4 dopo 9 (6 passaggi di schede, 3 esempi di guide con dati delle slide: I/O-SSD, semaforo, CFS). I passaggi corretti non sono stati ricontrollati da `originality-check`. Le slide hanno molti esempi canonici (Break, covering condition, ponte, lock A/B, worked examples): usare ambientazioni e dati propri.
 - Distrattori "stesso valore in altra unità" (es. MB vs MiB) non sono intercettati dall'harness UAC-3: controllare a campione nei nuovi generatori.
 - Domande della Fase 3 verificate con test e rilettura a campione, non ancora provate a mano nel browser.
@@ -98,4 +97,5 @@
 | Fase 3 — Concorrenza e Persistenza | 2026-12-04 | `03ce3f3`…chiusura | Motori concorrenza/storage/FS, 13 generatori, banca 3.1–4.5b (326 quesiti, semafori POSIX), Simulazione su 5 aree con quote verificate; 525 test, bundle iniziale 14.0 KB gzip |
 | Fase 4 — Teoria, Guide e Formulario | 2026-12-04 | `7afb409`…chiusura | 22 schede, 12 guide con numeri verificati, ricerca normalizzata, TheoryDrawer, `theoryRef` su tutta la banca, Formulario; 631 test, bundle iniziale 14.5 KB gzip |
 | Fase 5 — Ripasso, Statistiche, Sprint, Preferiti | 2026-12-05 | `364161a`…`83f2168` | Leitner 4 box, `Drill` condiviso, Statistiche (prontezza, heatmap, storico, countdown), backup JSON atomico, Sprint, Preferiti, Home con riepilogo lazy; 661 test, bundle iniziale 15.1 KB gzip |
-| Post-Fase 5 — Fix collaudo, README e CI Pages | 2026-12-05 | (locale) | Fix perdita carte Ripasso, «Abbandona» e conflitto link condiviso in Simulazione, salvataggio immediato prefs, fix DSA/stampa/tastiera/TheoryDrawer, `README.md`, `configure-pages@v5` |
+| Post-Fase 5 — Fix collaudo, README e CI Pages | 2026-12-05 | `e649f67` | Fix perdita carte Ripasso, «Abbandona» e conflitto link condiviso in Simulazione, salvataggio immediato prefs, fix DSA/stampa/tastiera/TheoryDrawer, `README.md`, `configure-pages@v5` |
+| Post-Fase 5 (Fase 2) — Gestione dati, mobile, PWA PNG e note 2.4/2.5/sched2 | 2026-12-05 | (locale) | Reset progressi e cancellazione simulazioni in Statistiche, «Rimuovi questa carta» nel Ripasso, filtri mobile/«Azzera filtri», card Home complete, icone PNG PWA (`192/512/apple-touch`), `notes` 30/30 su `2-4.ts` e `2-5.ts`, fallback note specifiche in `sched2.ts` |

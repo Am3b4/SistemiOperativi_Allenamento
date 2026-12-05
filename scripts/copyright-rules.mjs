@@ -16,7 +16,11 @@ export const FORBIDDEN_EXTS = [
   '.epub',
 ];
 
-export const ALLOWED_ASSETS = [];
+export const ALLOWED_ASSETS = [
+  'public/icon-192.png',
+  'public/icon-512.png',
+  'public/apple-touch-icon.png',
+];
 export const ALLOWED_HTML = ['index.html'];
 
 export function findViolations(files) {

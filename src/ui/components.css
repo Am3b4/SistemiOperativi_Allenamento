@@ -320,6 +320,20 @@ table.data-table {
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: 8px;
+}
+.kind-details {
+  margin: 12px 0;
+  padding: 4px 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.kind-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
 .filter-grid {
   display: flex;

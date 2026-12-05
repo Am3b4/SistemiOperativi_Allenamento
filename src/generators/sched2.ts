@@ -31,7 +31,6 @@ import { decimalsFor, fmt, mdTable, numericOptions, pickDistractors } from './ut
 
 const SOURCE = 'Lez. 2.3';
 const IDS = 'ABCDEFGH';
-const GENERIC = 'Valore plausibile, ma non ottenuto applicando correttamente la procedura.';
 
 type Notes = [string, string, string];
 interface Opts {
@@ -44,7 +43,7 @@ function numOpts(
   answer: number,
   cands: [number, string][],
   r: Rng,
-  o: { unit?: string; decimals?: number; step?: number } = {},
+  o: { unit?: string; decimals?: number; step?: number; fallbackNote: string },
 ): Opts & { answer: string } {
   const unit = o.unit ?? '';
   const suffix = unit === '%' ? '%' : unit ? ` ${unit}` : '';
@@ -59,7 +58,7 @@ function numOpts(
   );
   const dec = (/\.(\d+)/.exec(res.answer)?.[1] ?? '').length;
   const notes = res.values.map(
-    (v) => cands.find((c) => fmt(c[0], dec) === fmt(v, dec))?.[1] ?? GENERIC,
+    (v) => cands.find((c) => fmt(c[0], dec) === fmt(v, dec))?.[1] ?? o.fallbackNote,
   ) as Notes;
   return {
     answer: res.answer + suffix,
@@ -69,14 +68,20 @@ function numOpts(
 }
 
 /** Opzioni testuali: candidati (testo, spiegazione) poi `fallbacks`. */
-function txtOpts(answer: string, cands: [string, string][], fallbacks: string[], r: Rng): Opts {
+function txtOpts(
+  answer: string,
+  cands: [string, string][],
+  fallbacks: string[],
+  r: Rng,
+  fallbackNote: string,
+): Opts {
   const distractors = pickDistractors(
     answer,
     cands.map((c) => c[0]),
     fallbacks,
     r,
   );
-  const notes = distractors.map((t) => cands.find((c) => c[0] === t)?.[1] ?? GENERIC) as Notes;
+  const notes = distractors.map((t) => cands.find((c) => c[0] === t)?.[1] ?? fallbackNote) as Notes;
   return { distractors, notes };
 }
 
@@ -245,7 +250,13 @@ const mlfq: Generator = (r, d) => {
         answer - x.arrival,
         'È il tempo di permanenza (fine − arrivo), non l’istante di fine.',
       ]);
-    const o = numOpts(answer, cands, r, { unit: 'ms', decimals: 0, step: 1 });
+    const o = numOpts(answer, cands, r, {
+      unit: 'ms',
+      decimals: 0,
+      step: 1,
+      fallbackNote:
+        'Non rispecchia l’ordine effettivo di prelazione, consumo dell’allotment e boost dell’MLFQ.',
+    });
     const q =
       kind === 'completion'
         ? `A quale istante (in ms, misurato dall’istante 0) termina il job ${x.id}?`
@@ -272,7 +283,13 @@ const mlfq: Generator = (r, d) => {
     const cands: [string, string][] = [];
     for (const [v, why] of variants) if (v) cands.push([lab(v.runningAt(t)), why]);
     const fallbacks = [...jobs.map((j) => lab(j.id)), lab(null)];
-    const o = txtOpts(answer, cands, fallbacks, r);
+    const o = txtOpts(
+      answer,
+      cands,
+      fallbacks,
+      r,
+      'In questo intervallo ha priorità (o turno RR nella stessa coda) un altro job.',
+    );
     const q = `Quale job sta eseguendo nell’intervallo di tempo [${t}, ${t + 1}) ms?`;
     return build(
       d,
@@ -296,7 +313,13 @@ const mlfq: Generator = (r, d) => {
   const answer = lt(base, t);
   const cands: [string, string][] = [];
   for (const [v, why] of variants) if (v) cands.push([lt(v, t), why]);
-  const o = txtOpts(answer, cands, ['Q0', 'Q1', 'Q2', `Il job ${x.id} ha già terminato`], r);
+  const o = txtOpts(
+    answer,
+    cands,
+    ['Q0', 'Q1', 'Q2', `Il job ${x.id} ha già terminato`],
+    r,
+    'Dopo gli eventuali spostamenti a inizio intervallo, il job non si trova in quella coda.',
+  );
   const q = `In quale coda si trova il job ${x.id} nell’intervallo di tempo [${t}, ${t + 1}) ms (dopo gli eventuali spostamenti avvenuti a t = ${t})?`;
   return build(
     d,
@@ -352,7 +375,11 @@ const decay: Generator = (r, d) => {
         ).priority[k]!,
         'Ignora i tick di CPU usati nei secondi indicati.',
       ]);
-    const o = numOpts(answer, cands, r, { step: 0.5 });
+    const o = numOpts(answer, cands, r, {
+      step: 0.5,
+      fallbackNote:
+        'Non applica correttamente cpu_usage ← (cpu_usage + tick)/2 e P = base + cpu_usage/2.',
+    });
     const usage = ran.every((x) => x === 0)
       ? `Il processo resta inattivo per ${k} ${k === 1 ? 'secondo' : 'secondi'}.`
       : `Tick di CPU usati nei secondi successivi: ${ran.map((x, i) => `secondo ${i + 1}: ${x}`).join(', ')}.`;
@@ -406,7 +433,7 @@ const decay: Generator = (r, d) => {
     label(i),
     `P(${IDS[i]}) = ${fmt(p.p, decimalsFor([p.p], 2))}: non è il valore minimo.`,
   ]);
-  const o = txtOpts(answer, cands, [], r);
+  const o = txtOpts(answer, cands, [], r, 'Non ha il valore minimo di P = base + cpu_usage/2.');
   const rows = procs.map((p, i) => {
     const t = decayTrace(p.base, p.u0, p.ran);
     return [
@@ -478,7 +505,11 @@ const lottery: Generator = (r, d) => {
           'Usa il numero di biglietti come se fosse già una percentuale, senza normalizzare per il totale.',
         ],
       ];
-      const o = numOpts(p * 100, cands, r, { unit: '%', decimals: dec });
+      const o = numOpts(p * 100, cands, r, {
+        unit: '%',
+        decimals: dec,
+        fallbackNote: 'Non corrisponde al rapporto biglietti del processo / biglietti totali.',
+      });
       const stem = `Un sistema usa lottery scheduling. Biglietti dei processi: ${lines}. Qual è la probabilità che ${IDS[x]} vinca la prossima estrazione?`;
       const ex = `P(${IDS[x]}) = ${t[x]} / ${t.join(' + ')} = ${t[x]}/${total} = ${pctText(p, dec)}.`;
       return build(d, stem, o.answer, o, ex);
@@ -497,7 +528,11 @@ const lottery: Generator = (r, d) => {
         [quanta - e, 'È la quota attesa degli altri processi, non del processo indicato.'],
         [t[x]!, 'Usa direttamente il numero di biglietti come numero di quanti.'],
       ];
-      const o = numOpts(e, cands, r, { unit: 'quanti', decimals: dec });
+      const o = numOpts(e, cands, r, {
+        unit: 'quanti',
+        decimals: dec,
+        fallbackNote: 'Non corrisponde a quanti · (biglietti del processo / biglietti totali).',
+      });
       const stem = `Un sistema usa lottery scheduling. Biglietti dei processi: ${lines}. Su ${quanta} quanti di CPU, quanti ne riceve in media ${IDS[x]}?`;
       const ex = `Quota = ${t[x]}/${total} = ${fmt(p, 4)}; quanti attesi = ${quanta} · ${t[x]}/${total} = ${fmt(e, dec)}.`;
       return build(d, stem, o.answer, o, ex);
@@ -519,7 +554,11 @@ const lottery: Generator = (r, d) => {
       ],
       [100 / (n + 1), 'Assume quote uguali per tutti i processi.'],
     ];
-    const o = numOpts(after * 100, cands, r, { unit: '%', decimals: dec });
+    const o = numOpts(after * 100, cands, r, {
+      unit: '%',
+      decimals: dec,
+      fallbackNote: 'Non corrisponde a biglietti del processo / nuovo totale dopo l’ingresso.',
+    });
     const stem = `Un sistema usa lottery scheduling. Biglietti dei processi: ${lines}. Entra un nuovo processo con ${nt} biglietti. Qual è ora la quota attesa di CPU di ${IDS[x]}?`;
     const ex = `Nuovo totale = ${total} + ${nt} = ${total + nt}; quota = ${t[x]}/${total + nt} = ${pctText(after, dec)} (prima: ${pctText(before, 1)}).`;
     return build(d, stem, o.answer, o, ex);
@@ -553,7 +592,13 @@ const lottery: Generator = (r, d) => {
           w[j]!++;
           fb.push(winsText(w));
         }
-    const o = txtOpts(answer, cands, fb, r);
+    const o = txtOpts(
+      answer,
+      cands,
+      fb,
+      r,
+      'Non assegna tutte le estrazioni agli intervalli contigui [1..totale] nell’ordine dato.',
+    );
     const rg = lotteryRanges(t);
     const stem =
       `Un sistema usa lottery scheduling con biglietti numerati da 1 a ${total}, assegnati in ordine alfabetico: ${t.map((v, i) => `${IDS[i]} ${v}`).join(', ')}. ` +
@@ -593,7 +638,10 @@ const lottery: Generator = (r, d) => {
       ],
       [G - g[x]!, 'È la quota degli altri processi, non del processo indicato.'],
     ];
-    const o = numOpts(g[x]!, cands, r, { unit: 'biglietti globali' });
+    const o = numOpts(g[x]!, cands, r, {
+      unit: 'biglietti globali',
+      fallbackNote: 'Non corrisponde a globali · (locali del processo / locali totali).',
+    });
     const stem =
       `Un utente dispone di ${G} biglietti globali e li distribuisce ai suoi processi in valuta locale: ${local.map((v, i) => `${IDS[i]} ${v}`).join(', ')}. ` +
       `Quanti biglietti globali ha il processo ${IDS[x]}?`;
@@ -626,7 +674,12 @@ const lottery: Generator = (r, d) => {
         'Divide per il budget del solo utente 1 invece che per il totale del sistema.',
       ],
     ];
-    const o = numOpts(share * 100, cands, r, { unit: '%', decimals: dec });
+    const o = numOpts(share * 100, cands, r, {
+      unit: '%',
+      decimals: dec,
+      fallbackNote:
+        'Non converte prima i biglietti locali in globali rispetto al totale di sistema.',
+    });
     const stem =
       `Un sistema usa lottery scheduling con valute di biglietti. L’utente 1 ha ${G1} biglietti globali e li assegna ai suoi processi A1 e A2 in valuta locale: A1 ${l1[0]}, A2 ${l1[1]}. ` +
       `L’utente 2 ha ${G2} biglietti globali e un solo processo B1 con ${l2[0]} biglietti locali. Quale quota attesa di CPU ha A1?`;
@@ -670,7 +723,11 @@ const lottery: Generator = (r, d) => {
       'Divide il minimo per il totale dei quanti invece che per il massimo.',
     ],
   ].filter((c): c is [number, string] => Number.isFinite(c[0]));
-  const o = numOpts(u, cands, r, { decimals: 2, step: 0.05 });
+  const o = numOpts(u, cands, r, {
+    decimals: 2,
+    step: 0.05,
+    fallbackNote: 'Non applica U = min(C_A, C_B) / max(C_A, C_B).',
+  });
   return build(d, stem, o.answer, o, `${ex} U = ${fmt(u, 2)}.`);
 };
 
@@ -734,7 +791,11 @@ const stride: Generator = (r, d) => {
         'Moltiplica per la quota di biglietti: lo stride deve diminuire all’aumentare dei biglietti.',
       ],
     ];
-    const o = numOpts(s, cands, r, { decimals: 0, step: Math.max(1, Math.round(s / 10)) });
+    const o = numOpts(s, cands, r, {
+      decimals: 0,
+      step: Math.max(1, Math.round(s / 10)),
+      fallbackNote: 'Non applica stride = W / biglietti.',
+    });
     const stem = `Un sistema usa stride scheduling con W = ${W}. Processi: ${desc}. Quanto vale lo stride del processo ${IDS[x]}?`;
     const ex = `stride = W / biglietti = ${W} / ${tickets[x]} = ${s}.`;
     return build(d, stem, o.answer, o, ex);
@@ -763,6 +824,7 @@ const stride: Generator = (r, d) => {
         procs.map((p) => p.id),
       ),
       r,
+      'Non segue a ogni tick la scelta del pass minimo con incremento pass += stride.',
     );
     const stem =
       `Un sistema usa stride scheduling con W = ${W}. Processi: ${desc}. Tutti partono con pass = 0; ad ogni tick va in esecuzione il processo con pass minimo (${tie}) e il suo pass aumenta del proprio stride. ` +
@@ -808,7 +870,11 @@ const stride: Generator = (r, d) => {
     ],
     [strideOf(W, nt), 'Usa lo stride del nuovo processo come pass iniziale.'],
   ];
-  const o = numOpts(np, cands, r, { decimals: 0, step: Math.max(1, Math.round(np / 10) || 5) });
+  const o = numOpts(np, cands, r, {
+    decimals: 0,
+    step: Math.max(1, Math.round(np / 10) || 5),
+    fallbackNote: 'Il nuovo processo deve partire dal pass minimo dei processi già presenti.',
+  });
   const stem =
     kind === 'newcomer'
       ? `Un sistema usa stride scheduling con W = ${W}. ${lead} Entra un nuovo processo ${nid} con ${nt} biglietti. Quale pass iniziale gli assegna lo scheduler per evitare che monopolizzi la CPU?`
@@ -841,7 +907,11 @@ const cfs: Generator = (r, d) => {
       [dt, 'Ignora il peso: il vruntime avanza come il tempo reale solo per nice = 0.'],
       [dt * 1024, 'Moltiplica per 1024 senza dividere per il peso.'],
     ];
-    const o = numOpts(v, cands, r, { unit: 'ms', decimals: 2 });
+    const o = numOpts(v, cands, r, {
+      unit: 'ms',
+      decimals: 2,
+      fallbackNote: 'Non applica Δvruntime = Δt · 1024 / w.',
+    });
     const stem = `In Linux CFS un processo con nice = ${nice} (peso w = ${w}; peso di nice 0: 1024) esegue per ${dt} ms di tempo reale. Di quanto avanza il suo vruntime?`;
     const ex = `Δvruntime = Δt · 1024 / w = ${dt} · 1024 / ${w} = ${fmt(v, 2)} ms.`;
     return build(d, stem, o.answer, o, ex);
@@ -861,7 +931,11 @@ const cfs: Generator = (r, d) => {
       ],
       [1, 'Dimentica che il vruntime dipende dal peso: a parità di Δt avanza in modo diverso.'],
     ];
-    const o = numOpts(rv, cands, r, { decimals: 2, step: 0.25 });
+    const o = numOpts(rv, cands, r, {
+      decimals: 2,
+      step: 0.25,
+      fallbackNote: 'Il rapporto Δvruntime_B / Δvruntime_A è inverso ai pesi, cioè w_A / w_B.',
+    });
     const stem = `In Linux CFS i processi A (nice = ${na}, w = ${wa}) e B (nice = ${nb}, w = ${wb}) eseguono entrambi per ${dt} ms di tempo reale. Quante volte avanza più velocemente il vruntime di B rispetto a quello di A (rapporto Δvruntime_B / Δvruntime_A)?`;
     const ex = `Δvruntime_A = ${dt}·1024/${wa} = ${fmt(deltaVruntime(dt, wa), 2)} ms; Δvruntime_B = ${dt}·1024/${wb} = ${fmt(deltaVruntime(dt, wb), 2)} ms; rapporto = ${wa}/${wb} = ${fmt(rv, 2)}.`;
     return build(d, stem, o.answer, o, ex);
@@ -878,7 +952,11 @@ const cfs: Generator = (r, d) => {
       [L / (n + 1), 'Divide per n + 1 invece che per n.'],
       [L * n, 'Moltiplica invece di dividere.'],
     ];
-    const o = numOpts(s, cands, r, { unit: 'ms', decimals: 2 });
+    const o = numOpts(s, cands, r, {
+      unit: 'ms',
+      decimals: 2,
+      fallbackNote: 'Non applica slice = max(sched_latency / n, min_granularity).',
+    });
     const stem = `In Linux CFS sched_latency = ${fmt(L, 0)} ms e sched_min_granularity = ${fmt(mg, 2)} ms. Quanto dura il time slice di ciascun processo con n = ${n} processi pronti (tutti con lo stesso peso)?`;
     const ex = `Time slice = max(sched_latency / n, min_granularity) = max(${fmt(L, 0)}/${n}, ${fmt(mg, 2)}) = max(${fmt(L / n, 2)}, ${fmt(mg, 2)}) = ${msText(s)}.`;
     return build(d, stem, o.answer, o, ex);
@@ -908,7 +986,11 @@ const cfs: Generator = (r, d) => {
       ],
       [(ws[x]! / 1024) * 100, 'Divide per il peso di nice 0 invece che per la somma dei pesi.'],
     ];
-    const o = numOpts(sh[x]! * 100, cands, r, { unit: '%', decimals: dec });
+    const o = numOpts(sh[x]! * 100, cands, r, {
+      unit: '%',
+      decimals: dec,
+      fallbackNote: 'La quota nel lungo periodo è w_i / Σw.',
+    });
     const lines = nices.map((v, i) => `${IDS[i]} (nice = ${v}, w = ${ws[i]})`).join(', ');
     const stem = `In Linux CFS i processi sono sempre pronti: ${lines}. Quale quota di CPU riceve ${IDS[x]} nel lungo periodo?`;
     const ex = `Quota = w_i / Σw = ${ws[x]} / (${ws.join(' + ')}) = ${ws[x]}/${ws.reduce((a, b) => a + b, 0)} = ${pctText(sh[x]!, dec)}.`;
@@ -933,7 +1015,12 @@ const cfs: Generator = (r, d) => {
       ],
       [Math.min(v, M - L), 'Usa il minimo invece del massimo.'],
     ];
-    const o = numOpts(ans, cands, r, { unit: 'ms', decimals: 0, step: 1 });
+    const o = numOpts(ans, cands, r, {
+      unit: 'ms',
+      decimals: 0,
+      step: 1,
+      fallbackNote: 'Al risveglio CFS assegna max(vruntime, min_vruntime − sched_latency).',
+    });
     const stem = `In Linux CFS un processo si risveglia dopo un periodo di sonno con vruntime = ${v} ms. In quel momento min_vruntime = ${M} ms e sched_latency = ${L} ms. Quale vruntime gli assegna lo scheduler al risveglio?`;
     const ex = `vruntime = max(v, min_vruntime − sched_latency) = max(${v}, ${M} − ${L}) = max(${v}, ${M - L}) = ${ans} ms.`;
     return build(d, stem, o.answer, o, ex);
@@ -968,6 +1055,7 @@ const cfs: Generator = (r, d) => {
       procs.map((p) => p.id),
     ),
     r,
+    'Non segue a ogni quanto la scelta del vruntime minimo con incremento Δt · 1024 / w.',
   );
   const stem =
     `In Linux CFS tre processi partono con vruntime = 0: ${procs.map((p, i) => `${p.id} (nice = ${nices[i]}, w = ${p.weight})`).join(', ')}. ` +

@@ -74,6 +74,11 @@ export const BANK: BankItem[] = [
       'Lo spazio su disco riservato al file eseguibile del programma e ai suoi dati',
     ],
     'L’address space è un’astrazione: il processo crede di avere una memoria propria, contigua e privata; la corrispondenza con la RAM fisica la gestisce il SO.',
+    [
+      'Quella descrive la memoria fisica allocata, non l’astrazione virtuale vista dal processo.',
+      'I registri salvati nel PCB formano il contesto della CPU, non lo spazio di indirizzamento.',
+      'Il file eseguibile su disco è l’immagine del programma, non l’address space a run time.',
+    ],
   ),
   q(
     2,
@@ -86,6 +91,11 @@ export const BANK: BankItem[] = [
       'Tabella dei processi, PCB e coda dei pronti',
     ],
     'Il codice contiene le istruzioni, l’heap la memoria allocata dinamicamente, lo stack le variabili locali e i frame delle chiamate.',
+    [
+      'Anche heap e stack fanno parte dello spazio di indirizzamento del processo utente.',
+      'Registri, cache e RAM sono componenti hardware, non regioni dell’address space.',
+      'PCB e code di scheduling sono strutture interne del kernel.',
+    ],
   ),
   q(
     3,
@@ -98,6 +108,11 @@ export const BANK: BankItem[] = [
       'Nessuno dei due cresce: le dimensioni sono fissate a tempo di compilazione',
     ],
     'La disposizione standard lascia un buco centrale in cui heap e stack si espandono in versi opposti.',
+    [
+      'Se entrambi crescessero verso l’alto l’heap si scontrerebbe subito con la base dello stack.',
+      'È l’opposto della convenzione classica (heap in basso verso l’alto, stack in alto verso il basso).',
+      'Sia heap (`malloc`) sia stack (chiamate di funzione) crescono dinamicamente.',
+    ],
   ),
   q(
     4,
@@ -110,6 +125,11 @@ export const BANK: BankItem[] = [
       'Eliminare del tutto la necessità di avere una memoria fisica',
     ],
     'Il processo non deve accorgersi della virtualizzazione, non deve poter toccare la memoria altrui e il meccanismo deve costare poco.',
+    [
+      'La frequenza di clock e il numero di processi non sono obiettivi della memoria virtuale.',
+      'Esporre gli indirizzi fisici e l’accesso diretto violerebbe trasparenza e protezione.',
+      'La memoria fisica è comunque necessaria per contenere i dati attivi.',
+    ],
   ),
   q(
     5,
@@ -122,6 +142,11 @@ export const BANK: BankItem[] = [
       'È un indirizzo scelto a caso dal compilatore, privo di relazione con la memoria',
     ],
     'I programmi vedono solo indirizzi virtuali: la traduzione verso la RAM è invisibile al processo.',
+    [
+      'In un SO con memoria virtuale il processo non vede mai gli indirizzi fisici reali.',
+      'Un puntatore C indirizza lo spazio virtuale del processo, non i blocchi su disco.',
+      'Gli indirizzi virtuali seguono la struttura ordinata delle regioni dell’address space.',
+    ],
   ),
   q(
     6,
@@ -134,6 +159,11 @@ export const BANK: BankItem[] = [
       'L’operazione che unisce due processi in uno solo per risparmiare memoria',
     ],
     'Il binding stabilisce quale indirizzo corrisponde a ciascun nome o riferimento del programma; può avvenire in momenti diversi.',
+    [
+      'Il binding riguarda la mappatura logica degli indirizzi del programma, non l’hardware della scheda madre.',
+      'Il caricamento in cache avviene a run time per località, non è il binding.',
+      'Processi distinti mantengono spazi di indirizzamento separati.',
+    ],
   ),
   q(
     7,
@@ -146,6 +176,11 @@ export const BANK: BankItem[] = [
       'Al boot del sistema, una volta sola per tutti i processi',
     ],
     'Le tre fasi sono compile, load ed execution time: più tardi avviene, più flessibile è il sistema.',
+    [
+      'Esistono anche binding al caricamento (load time) e a esecuzione (execution time).',
+      'Dopo la terminazione il processo non esegue più accessi in memoria.',
+      'Ogni processo viene collegato/caricato quando viene eseguito, non tutto al boot.',
+    ],
   ),
   q(
     8,
@@ -175,6 +210,11 @@ export const BANK: BankItem[] = [
       'Indipendente dalla posizione, perché nessun indirizzo viene mai risolto',
     ],
     'Il loader somma l’indirizzo di partenza agli indirizzi relativi al momento del caricamento; poi il processo non può più spostarsi senza ricaricarlo.',
+    [
+      'Il codice assoluto è prodotto dal binding a compile time.',
+      'L’uso del registro base a ogni accesso caratterizza l’execution time.',
+      'Gli indirizzi vengono comunque risolti prima che il processo inizi a eseguire.',
+    ],
   ),
   q(
     10,
@@ -187,6 +227,11 @@ export const BANK: BankItem[] = [
       'Nessuno: un processo, una volta in memoria, non si sposta mai',
     ],
     'Solo la traduzione dinamica a ogni accesso rende possibile cambiare la posizione fisica senza modificare il codice.',
+    [
+      'Con codice assoluto la posizione è fissa dalla compilazione.',
+      'Il loader interviene solo al caricamento iniziale; poi gli indirizzi sono già fisici.',
+      'Con rilocazione dinamica il SO può spostare il processo aggiornando il registro base.',
+    ],
   ),
   q(
     11,
@@ -199,6 +244,11 @@ export const BANK: BankItem[] = [
       'Sono sinonimi e indicano entrambe la copia del processo su disco',
     ],
     'Con la rilocazione statica il programma, una volta caricato, è fermo; con quella dinamica il SO può cambiare la base in qualsiasi momento.',
+    [
+      'I ruoli sono esattamente invertiti.',
+      'È la rilocazione statica a impedire lo spostamento dopo il caricamento.',
+      'Indicano due meccanismi diversi di traduzione degli indirizzi, non lo swap su disco.',
+    ],
   ),
   q(
     12,
@@ -211,6 +261,11 @@ export const BANK: BankItem[] = [
       'Produce solo frammentazione interna e mai esterna',
     ],
     'Gli indirizzi sono già fisici dopo il caricamento: un processo può accedere ovunque e non è spostabile.',
+    [
+      'La rilocazione statica è puramente software al caricamento, non richiede MMU.',
+      'Non usa paging né traduzione dinamica.',
+      'Allocando blocchi contigui di dimensione variabile soffre comunque di frammentazione esterna.',
+    ],
   ),
   q(
     13,
@@ -223,6 +278,11 @@ export const BANK: BankItem[] = [
       'Indirizzo fisico = base − indirizzo virtuale',
     ],
     'La MMU somma il registro base all’indirizzo virtuale generato dal processo.',
+    [
+      'La rilocazione è una traslazione additiva, non una moltiplicazione.',
+      'bounds serve solo per il controllo dei limiti, non entra nel calcolo dell’indirizzo fisico.',
+      'La base non si sottrae (altrimenti l’indirizzo sarebbe decrescente o negativo).',
+    ],
   ),
   q(
     14,
@@ -235,6 +295,11 @@ export const BANK: BankItem[] = [
       'A indicare il primo indirizzo libero dopo lo stack',
     ],
     'Se l’indirizzo virtuale supera il limite, l’hardware solleva un’eccezione e il SO tipicamente termina il processo.',
+    [
+      'L’indirizzo fisico di partenza è conservato nel registro base.',
+      'bounds appartiene al singolo processo e non conta i processi attivi.',
+      'Non punta a un indirizzo libero dopo lo stack, ma fissa la dimensione massima consentita.',
+    ],
   ),
   q(
     15,
@@ -247,6 +312,11 @@ export const BANK: BankItem[] = [
       'Il SO sposta il processo in un’area di memoria più grande in modo trasparente',
     ],
     'Il controllo è fatto in hardware a ogni accesso: l’eccezione porta il controllo al gestore nel kernel.',
+    [
+      'Non avviene alcun wrap-around modulo bounds: l’accesso è illegale.',
+      'Il controllo hardware è vincolante per garantire la protezione.',
+      'Un accesso fuori limite è un errore di indirizzamento, non innesca una riallocazione automatica.',
+    ],
   ),
   q(
     16,
@@ -259,6 +329,11 @@ export const BANK: BankItem[] = [
       'Solo l’utente amministratore, attraverso una chiamata di libreria standard',
     ],
     'Se un processo potesse cambiarli, annullerebbe la protezione: sono istruzioni privilegiate.',
+    [
+      'Un processo utente potrebbe puntare alla memoria di altri processi, violando l’isolamento.',
+      'Il compilatore non può eseguire istruzioni privilegiate a run time sulla MMU.',
+      'Le librerie utente girano in user mode: serve una transizione in modalità kernel.',
+    ],
   ),
   q(
     17,
@@ -271,6 +346,11 @@ export const BANK: BankItem[] = [
       'Nulla: i registri base e bounds sono condivisi da tutti i processi',
     ],
     'Ogni processo ha una propria coppia base/bounds; la MMU deve riflettere quella del processo in esecuzione.',
+    [
+      'La memoria del processo resta intatta per quando tornerà in esecuzione.',
+      'Non serve ricaricare da disco al context switch se il processo è già in RAM.',
+      'Se non si aggiornassero i registri, il nuovo processo userebbe gli indirizzi fisici del precedente.',
+    ],
   ),
   q(
     18,
@@ -296,6 +376,11 @@ export const BANK: BankItem[] = [
     '4300',
     ['300', '3700', '4800'],
     'Si somma la base: 4000 + 300 = 4300, e 300 < 800 quindi l’accesso è lecito.',
+    [
+      '300 è l’indirizzo virtuale prima di sommare la base.',
+      '3700 risulta da 4000 − 300 (sottrazione errata della base).',
+      '4800 è base + bounds, cioè il primo indirizzo fisico oltre il limite.',
+    ],
   ),
   q(
     20,
@@ -308,6 +393,11 @@ export const BANK: BankItem[] = [
       'Lo scheduler, ogni volta che sceglie il prossimo processo',
     ],
     'La MMU è sulla CPU ed è configurata dal SO; il processo non la vede.',
+    [
+      'L’ALU esegue operazioni logico-aritmetiche delle istruzioni, non la traduzione virtuale → fisico.',
+      'Il controller del disco gestisce i trasferimenti I/O su memoria secondaria.',
+      'Lo scheduler è un modulo software del SO che sceglie quale thread/processo esegue.',
+    ],
   ),
   q(
     21,
@@ -320,6 +410,11 @@ export const BANK: BankItem[] = [
       'Soltanto frammentazione dei file sul disco, non della RAM',
     ],
     'Allocando e liberando aree contigue di dimensioni diverse restano buchi non utilizzabili da richieste grandi.',
+    [
+      'Con base/bounds non esistono pagine di dimensione fissa.',
+      'I buchi liberi sparsi tra processi diversi possono essere troppo piccoli per una nuova richiesta contigua.',
+      'La frammentazione esterna riguarda proprio la RAM fisica tra regioni contigue.',
+    ],
   ),
   q(
     22,
@@ -332,6 +427,11 @@ export const BANK: BankItem[] = [
       'Dati di un processo sparpagliati su più dischi',
     ],
     'La frammentazione esterna riguarda lo spazio libero fuori dalle aree allocate; quella interna lo spazio inutilizzato dentro un’area allocata.',
+    [
+      'Quella è la definizione di frammentazione interna.',
+      'La memoria dei processi terminati viene liberata dal SO; non è frammentazione esterna.',
+      'La frammentazione esterna in memoria riguarda la RAM tra blocchi allocati, non i dischi.',
+    ],
   ),
   q(
     23,
@@ -344,6 +444,11 @@ export const BANK: BankItem[] = [
       'Eliminare dalla RAM i processi meno usati senza salvarli',
     ],
     'Richiede rilocazione dinamica ed è costosa, perché copia molta memoria.',
+    [
+      'Non riguarda la compressione dei file ma lo spostamento fisico dei processi in RAM.',
+      'La compattazione si applica all’allocazione contigua variabile, non alla dimensione delle pagine.',
+      'I processi non vengono eliminati: vengono ricopiati in posizioni contigue.',
+    ],
   ),
   q(
     24,
@@ -356,6 +461,11 @@ export const BANK: BankItem[] = [
       'Perché i processi in compattazione non usano più la CPU',
     ],
     'Con binding a load time gli indirizzi sono già fissi nel codice: spostarlo li invaliderebbe.',
+    [
+      'Il limite (dimensione dello spazio) non cambia durante la compattazione.',
+      'Con la rilocazione statica gli indirizzi nel codice restano fissati al vecchio indirizzo di caricamento.',
+      'I processi riprenderanno a usare la CPU subito dopo, usando i nuovi indirizzi fisici.',
+    ],
   ),
   q(
     25,
@@ -364,6 +474,11 @@ export const BANK: BankItem[] = [
     'First fit',
     ['Best fit', 'Worst fit', 'Buddy allocation'],
     'First fit si ferma al primo buco sufficiente; best fit cerca il più piccolo che basta; worst fit il più grande.',
+    [
+      'Best fit scorre i buchi per scegliere il più piccolo sufficiente.',
+      'Worst fit sceglie il buco più grande disponibile.',
+      'Buddy allocation suddivide la memoria in blocchi di dimensione potenza di 2.',
+    ],
   ),
   q(
     26,
@@ -372,6 +487,11 @@ export const BANK: BankItem[] = [
     'Best fit',
     ['First fit', 'Worst fit', 'Next fit, che riparte dall’ultima posizione'],
     'Best fit minimizza lo spazio residuo di ciascuna allocazione, ma tende a lasciare molti piccoli buchi inutilizzabili.',
+    [
+      'First fit si ferma al primo buco adatto dall’inizio della lista.',
+      'Worst fit sceglie il buco più grande.',
+      'Next fit è la variante di first fit che riparte dall’ultima allocazione, non cerca il minimo.',
+    ],
   ),
   q(
     27,
@@ -384,6 +504,11 @@ export const BANK: BankItem[] = [
       'Si rifiuta la richiesta se non esiste un buco esattamente uguale',
     ],
     'L’idea è che il residuo resti ancora utile, ma in pratica si frantuma lo spazio grande.',
+    [
+      'Questo descrive best fit.',
+      'Questo descrive first fit.',
+      'Qualunque strategia soddisfa richieste con buchi di dimensione maggiore o uguale.',
+    ],
   ),
   q(
     28,
@@ -409,6 +534,11 @@ export const BANK: BankItem[] = [
       'Lo spreco dipende dalla pagina più piccola del processo, che qui non esiste',
     ],
     'Con un’unica area contigua per processo, il buco libero fra heap e stack resta riservato e inutilizzato: motivo per passare a segmentazione e paginazione.',
+    [
+      'Tra heap e stack c’è spazio allocato entro bounds che il processo non sta usando.',
+      'First fit riguarda lo spazio tra processi diversi (frammentazione esterna).',
+      'Base/bounds non usa pagine ma un unico segmento contiguo.',
+    ],
   ),
   q(
     30,
@@ -421,5 +551,10 @@ export const BANK: BankItem[] = [
       'Elimina la necessità di avere uno scheduler',
     ],
     'Senza isolamento un errore o un programma ostile potrebbe corrompere l’intero sistema.',
+    [
+      'Il controllo di protezione non aumenta il clock della CPU (anzi può introdurre un piccolo controllo HW).',
+      'La protezione isola gli spazi privati; la condivisione avviene solo in modo controllato.',
+      'Lo scheduler resta comunque necessario per assegnare la CPU ai processi.',
+    ],
   ),
 ];

@@ -31,6 +31,21 @@ const CARDS: { route: RouteId; params?: string[]; title: string; text: string }[
     title: 'Teoria',
     text: 'Schede sintetiche di riferimento, formule ed esempi svolti.',
   },
+  {
+    route: 'guide',
+    title: 'Guide «da zero»',
+    text: 'Procedure passo-passo per ogni famiglia di esercizi, con esempi verificati.',
+  },
+  {
+    route: 'statistiche',
+    title: 'Statistiche',
+    text: 'Prontezza d’esame, punti deboli, heatmap 120 giorni e backup JSON.',
+  },
+  {
+    route: 'preferiti',
+    title: 'Preferiti',
+    text: 'Le domande salvate con ☆ da rivedere prima dell’appello.',
+  },
 ];
 
 export function Home() {

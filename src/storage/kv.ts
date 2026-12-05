@@ -15,6 +15,7 @@ export interface LocalStore {
   entries(store: StoreCollection): Promise<[string, unknown][]>;
   /** Sostituisce tutto il contenuto in un'unica transazione (tutto o niente). */
   replaceAll(dump: StoreDump): Promise<void>;
+  clear(store: StoreCollection): Promise<void>;
   clearAll(): Promise<void>;
 }
 
@@ -50,6 +51,9 @@ export function memoryStore(): LocalStore {
     async replaceAll(dump: StoreDump) {
       const next = STORES.map((s) => [s, new Map(dump[s].map(([k, v]) => [k, clone(v)]))] as const);
       for (const [s, m] of next) map.set(s, m);
+    },
+    async clear(store: StoreCollection) {
+      map.get(store)?.clear();
     },
     async clearAll() {
       for (const m of map.values()) m.clear();
@@ -136,6 +140,10 @@ export function getStore(): Promise<LocalStore> {
             throw e;
           }
           await done;
+        },
+        async clear(store: StoreCollection) {
+          const tx = db.transaction(store, 'readwrite');
+          await reqPromise(tx.objectStore(store).clear());
         },
         async clearAll() {
           const tx = db.transaction(STORES, 'readwrite');

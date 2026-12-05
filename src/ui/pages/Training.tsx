@@ -10,6 +10,7 @@ import { Drill, type DrillItem } from '../components/Drill';
 import { Sprint } from './Sprint';
 import {
   ALL,
+  DEFAULT_FILTER,
   availableKinds,
   availableLessons,
   buildPool,
@@ -43,6 +44,14 @@ export function Training(props: { params: string[] }) {
 function TrainingMain(props: { params: string[] }) {
   const [filter, setFilter] = useState<TrainingFilter>(() =>
     filterFromRoute(props.params, currentQuery()),
+  );
+  const hasActiveFilters =
+    filter.lesson !== ALL ||
+    filter.kinds.length > 0 ||
+    filter.difficulty !== 0 ||
+    filter.type !== 'tutti';
+  const [filtersOpen, setFiltersOpen] = useState(
+    () => hasActiveFilters || (typeof window === 'undefined' ? true : window.innerWidth > 780),
   );
   const [bank, setBank] = useState<BankItem[] | null>(null);
   const [cur, setCur] = useState<DrillItem | null>(null);
@@ -123,12 +132,33 @@ function TrainingMain(props: { params: string[] }) {
     });
 
   const s = score(tally.correct, tally.wrong);
+  const kindCheckboxes = (
+    <div class="kind-list">
+      {kinds.map((k) => (
+        <label key={k.id} class="check">
+          <input
+            type="checkbox"
+            checked={filter.kinds.includes(k.id)}
+            onChange={() => toggleKind(k.id)}
+          />
+          <span>
+            {k.label} <span class="badge">{k.mode === 'teoria' ? 'teoria' : 'esercizio'}</span>
+            {filter.lesson === ALL && <span class="muted small"> · Lez. {k.lesson}</span>}
+          </span>
+        </label>
+      ))}
+    </div>
+  );
 
   return (
     <section class="training">
       <h1>Allenamento</h1>
-      <details class="filters" open>
-        <summary>Filtri</summary>
+      <details
+        class="filters"
+        open={filtersOpen}
+        onToggle={(e) => setFiltersOpen(e.currentTarget.open)}
+      >
+        <summary>Filtri {hasActiveFilters && <span class="badge">attivi</span>}</summary>
         <div class="filter-grid">
           <label>
             Lezione
@@ -172,25 +202,27 @@ function TrainingMain(props: { params: string[] }) {
             </select>
           </label>
         </div>
-        <fieldset>
-          <legend>Tipologie (nessuna selezione = tutte)</legend>
-          <div class="kind-list">
-            {kinds.map((k) => (
-              <label key={k.id} class="check">
-                <input
-                  type="checkbox"
-                  checked={filter.kinds.includes(k.id)}
-                  onChange={() => toggleKind(k.id)}
-                />
-                <span>
-                  {k.label}{' '}
-                  <span class="badge">{k.mode === 'teoria' ? 'teoria' : 'esercizio'}</span>
-                  {filter.lesson === ALL && <span class="muted small"> · Lez. {k.lesson}</span>}
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {filter.lesson === ALL && filter.kinds.length === 0 ? (
+          <details class="kind-details">
+            <summary>Tipologie specifiche ({kinds.length}, opzionale)</summary>
+            {kindCheckboxes}
+          </details>
+        ) : (
+          <fieldset>
+            <legend>Tipologie (nessuna selezione = tutte)</legend>
+            {kindCheckboxes}
+          </fieldset>
+        )}
+        <p class="toolbar">
+          <button
+            type="button"
+            class="btn small"
+            disabled={!hasActiveFilters}
+            onClick={() => setFilter(DEFAULT_FILTER)}
+          >
+            Azzera filtri
+          </button>
+        </p>
       </details>
 
       <p class="session-tally small" aria-label="Riepilogo della sessione">

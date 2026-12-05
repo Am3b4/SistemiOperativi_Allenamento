@@ -18,6 +18,7 @@ import {
 import { Drill, type DrillItem } from '../components/Drill';
 import { missingReviewLessons, shouldDropCard } from '../review';
 import { href } from '../router';
+import { showToast } from '../toast';
 
 interface Session {
   queue: ReviewCard[];
@@ -53,6 +54,7 @@ export function Review() {
   const [session, setSession] = useState<Session | null>(null);
   const [cur, setCur] = useState<DrillItem | null>(null);
   const [finished, setFinished] = useState<Session | null>(null);
+  const [confirmDrop, setConfirmDrop] = useState(false);
 
   const reload = () =>
     listCards()
@@ -68,6 +70,7 @@ export function Review() {
 
   /** Mostra la carta `index` della coda, saltando (e rimuovendo) quelle non più valide. */
   const show = (s: Session, map: ReadonlyMap<string, BankItem>, loaded: ReadonlySet<string>) => {
+    setConfirmDrop(false);
     let i = s.index;
     while (i < s.queue.length) {
       const card = s.queue[i]!;
@@ -86,6 +89,7 @@ export function Review() {
   };
 
   const stop = (s: Session) => {
+    setConfirmDrop(false);
     setFinished(s);
     setSession(null);
     setCur(null);
@@ -97,6 +101,7 @@ export function Review() {
     if (!cards) return;
     const queue = early ? [...cards].sort((x, y) => x.box - y.box || x.due - y.due) : due;
     if (queue.length === 0) return;
+    setConfirmDrop(false);
     setFinished(null);
     setLoadError(null);
     const missing = missingReviewLessons(queue, loadedLessons, BANK_LESSONS);
@@ -163,7 +168,39 @@ export function Review() {
           <button type="button" class="btn" onClick={() => stop(session)}>
             Interrompi il ripasso
           </button>
+          <button type="button" class="btn" onClick={() => setConfirmDrop(true)}>
+            Rimuovi questa carta
+          </button>
         </p>
+        {confirmDrop && (
+          <div class="notice" role="alertdialog" aria-labelledby="review-drop-t">
+            <p id="review-drop-t">
+              <strong>Rimuovere questa carta dal ripasso?</strong> Non verrà più riproposta finché
+              non commetti un nuovo errore su questa domanda.
+            </p>
+            <p class="toolbar">
+              <button
+                type="button"
+                class="btn danger"
+                onClick={() => {
+                  const id = session.queue[session.index]!.id;
+                  void dropCard(id)
+                    .then(() => {
+                      setConfirmDrop(false);
+                      showToast('Carta rimossa dal ripasso');
+                      show({ ...session, index: session.index + 1 }, bankById, loadedLessons);
+                    })
+                    .catch(() => showToast('Impossibile rimuovere la carta'));
+                }}
+              >
+                Sì, rimuovi
+              </button>
+              <button type="button" class="btn" onClick={() => setConfirmDrop(false)}>
+                Annulla
+              </button>
+            </p>
+          </div>
+        )}
       </section>
     );
   }

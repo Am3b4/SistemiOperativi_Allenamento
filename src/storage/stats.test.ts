@@ -4,8 +4,12 @@ import type { Attempt } from './attempts';
 import { memoryStore } from './kv';
 import { dayIndex } from './review';
 import {
+  clearAllProgress,
+  clearReviewCards,
+  clearStudyStats,
   countdownText,
   daysUntil,
+  deleteExamRecord,
   heatLevel,
   heatmap,
   isExamRecord,
@@ -152,8 +156,53 @@ describe('storico simulazioni', () => {
     await store.set('exams', 'current', { v: 1 });
     const h = await listExamHistory(store);
     expect(h.map((r) => r.ts)).toEqual([4, 3, 2, 1]);
+    expect(h.map((r) => r.key)).toEqual(['h-4', 'h-3', 'h-2', 'h-1']);
     expect(recentExamAverage(h)).toBe(60.3);
     expect(recentExamAverage([])).toBeNull();
     expect(isExamRecord({ ts: 1 })).toBe(false);
+  });
+
+  it('cancellazione mirata e reset progressi', async () => {
+    const store = memoryStore();
+    await store.set('attempts', 'a1', mk('sched.rr', 'correct'));
+    await store.set('review', 'b:1.1:001', { id: 'b:1.1:001' });
+    await store.set('exams', 'h-1', rec(1, 40));
+    await store.set('exams', 'h-2', rec(2, 50));
+    await store.set('exams', 'current', { v: 1 });
+
+    await deleteExamRecord('h-1', store);
+    await deleteExamRecord('current', store); // ignorato perché non h-*
+    expect((await listExamHistory(store)).map((r) => r.key)).toEqual(['h-2']);
+    expect(await store.get('exams', 'current')).toEqual({ v: 1 });
+
+    await clearStudyStats(store);
+    expect(await store.list('attempts')).toEqual([]);
+    expect(await listExamHistory(store)).toEqual([]);
+    expect(await store.get('exams', 'current')).toEqual({ v: 1 });
+    expect(await store.list('review')).toHaveLength(1);
+
+    await clearReviewCards(store);
+    expect(await store.list('review')).toEqual([]);
+
+    await store.set('attempts', 'a2', mk('sched.rr', 'wrong'));
+    await store.set('exams', 'current', { v: 1 });
+    const lsMap = new Map<string, string>([
+      ['so-bookmarks', '[]'],
+      ['so-appello', '2027-06-20'],
+      ['so-theme', 'dark'],
+      ['so-a11y', '{}'],
+    ]);
+    const mockLs: Pick<Storage, 'removeItem'> = {
+      removeItem: (k) => {
+        lsMap.delete(k);
+      },
+    };
+    await clearAllProgress(store, mockLs);
+    expect(await store.list('attempts')).toEqual([]);
+    expect(await store.get('exams', 'current')).toBeUndefined();
+    expect(lsMap.has('so-bookmarks')).toBe(false);
+    expect(lsMap.has('so-appello')).toBe(false);
+    expect(lsMap.get('so-theme')).toBe('dark');
+    expect(lsMap.get('so-a11y')).toBe('{}');
   });
 });

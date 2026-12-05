@@ -14,6 +14,10 @@ import {
 import { getStore } from '../../storage/kv';
 import { dayIndex, dayToDate } from '../../storage/review';
 import {
+  clearAllProgress,
+  clearReviewCards,
+  clearStudyStats,
+  deleteExamRecord,
   heatLevel,
   heatmap,
   listExamHistory,
@@ -49,6 +53,8 @@ function trainHref(kind: string): string {
 export function Stats() {
   const [attempts, setAttempts] = useState<Attempt[] | null>(null);
   const [history, setHistory] = useState<ExamRecord[]>([]);
+  const [confirmExamKey, setConfirmExamKey] = useState<string | null>(null);
+  const [resetTick, setResetTick] = useState(0);
   const threshold = loadPrefs().threshold;
 
   const reload = () => {
@@ -83,7 +89,7 @@ export function Stats() {
   return (
     <section class="stats">
       <h1>Statistiche</h1>
-      <Countdown editable />
+      <Countdown key={resetTick} editable />
 
       {!data ? (
         <p class="muted">Caricamento…</p>
@@ -263,11 +269,12 @@ export function Stats() {
                 <th scope="col">Voto</th>
                 <th scope="col">C / E / B</th>
                 <th scope="col">Soglia</th>
+                <th scope="col">Azioni</th>
               </tr>
             </thead>
             <tbody>
               {history.map((r) => (
-                <tr key={r.ts}>
+                <tr key={r.key ?? r.ts}>
                   <th scope="row">
                     {new Date(r.ts).toLocaleString('it-IT', {
                       dateStyle: 'medium',
@@ -289,6 +296,43 @@ export function Stats() {
                     {r.correct} / {r.wrong} / {r.blank}
                   </td>
                   <td>{r.settings.threshold}</td>
+                  <td>
+                    {r.key &&
+                      (confirmExamKey === r.key ? (
+                        <span class="toolbar">
+                          <button
+                            type="button"
+                            class="btn small danger"
+                            onClick={() =>
+                              void deleteExamRecord(r.key!)
+                                .then(() => {
+                                  setConfirmExamKey(null);
+                                  reload();
+                                  showToast('Simulazione eliminata dallo storico');
+                                })
+                                .catch(() => showToast('Impossibile eliminare la simulazione'))
+                            }
+                          >
+                            Conferma
+                          </button>
+                          <button
+                            type="button"
+                            class="btn small"
+                            onClick={() => setConfirmExamKey(null)}
+                          >
+                            Annulla
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          class="btn small danger"
+                          onClick={() => setConfirmExamKey(r.key!)}
+                        >
+                          Elimina
+                        </button>
+                      ))}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -297,6 +341,13 @@ export function Stats() {
       )}
 
       <BackupPanel onRestored={reload} />
+      <ResetPanel
+        onReset={() => {
+          setConfirmExamKey(null);
+          setResetTick((n) => n + 1);
+          reload();
+        }}
+      />
     </section>
   );
 }
@@ -464,6 +515,81 @@ function BackupPanel(props: { onRestored: () => void }) {
               Sostituisci i dati
             </button>
             <button type="button" class="btn" onClick={() => setPending(null)}>
+              Annulla
+            </button>
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+type ResetMode = 'stats' | 'review' | 'all';
+
+const RESET_DESC: Record<ResetMode, string> = {
+  stats:
+    'Verranno eliminati tutti i tentativi e lo storico delle simulazioni. Le carte del ripasso, i preferiti, il tema e le preferenze di accessibilità resteranno invariati.',
+  review:
+    'Verranno rimosse tutte le carte dalla coda del ripasso spaziato Leitner. Statistiche, preferiti, tema e accessibilità resteranno invariati.',
+  all: 'Verranno eliminati tentativi, storico, eventuale simulazione in corso, carte di ripasso, preferiti e data dell’appello. Tema, accessibilità e soglia T resteranno invariati.',
+};
+
+function ResetPanel(props: { onReset: () => void }) {
+  const [pending, setPending] = useState<ResetMode | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const run = async () => {
+    if (!pending) return;
+    setBusy(true);
+    try {
+      if (pending === 'stats') {
+        await clearStudyStats();
+        showToast('Statistiche e storico azzerati');
+      } else if (pending === 'review') {
+        await clearReviewCards();
+        showToast('Carte di ripasso svuotate');
+      } else {
+        await clearAllProgress();
+        window.dispatchEvent(new CustomEvent('app:bookmarks'));
+        showToast('Tutti i progressi sono stati azzerati');
+      }
+      setPending(null);
+      props.onReset();
+    } catch {
+      showToast('Operazione non riuscita: riprova.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section class="backup" aria-labelledby="reset-h">
+      <h2 id="reset-h">Azzera dati</h2>
+      <p>
+        Puoi ripartire da zero eliminando solo le statistiche, solo il ripasso oppure tutti i
+        progressi salvati nel browser (consigliato prima di esportare un backup).
+      </p>
+      <p class="toolbar">
+        <button type="button" class="btn" onClick={() => setPending('stats')}>
+          Azzera statistiche e storico
+        </button>
+        <button type="button" class="btn" onClick={() => setPending('review')}>
+          Svuota carte di ripasso
+        </button>
+        <button type="button" class="btn danger" onClick={() => setPending('all')}>
+          Azzera tutti i progressi
+        </button>
+      </p>
+      {pending && (
+        <div class="notice" role="alertdialog" aria-labelledby="reset-confirm-t">
+          <p id="reset-confirm-t">
+            <strong>Confermi l’operazione?</strong> {RESET_DESC[pending]}
+          </p>
+          <p class="toolbar">
+            <button type="button" class="btn danger" disabled={busy} onClick={() => void run()}>
+              Conferma
+            </button>
+            <button type="button" class="btn" disabled={busy} onClick={() => setPending(null)}>
               Annulla
             </button>
           </p>

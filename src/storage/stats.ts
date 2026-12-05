@@ -188,6 +188,7 @@ export function countdownText(days: number): string {
 // ---------------------------------------------------------------------------------- storico prove
 
 export interface ExamRecord {
+  key?: string;
   ts: number;
   seed: number;
   score: number;
@@ -226,8 +227,49 @@ export async function listExamHistory(store?: LocalStore): Promise<ExamRecord[]>
   const rows = await s.entries('exams');
   return rows
     .filter(([k, v]) => k.startsWith('h-') && isExamRecord(v))
-    .map(([, v]) => v as ExamRecord)
+    .map(([k, v]) => ({ ...(v as ExamRecord), key: k }))
     .sort((a, b) => b.ts - a.ts);
+}
+
+/** Elimina una singola simulazione dallo storico (`h-*`). */
+export async function deleteExamRecord(key: string, store?: LocalStore): Promise<void> {
+  if (!key.startsWith('h-')) return;
+  const s = store ?? (await getStore());
+  await s.del('exams', key);
+}
+
+/** Azzera tentativi e storico delle simulazioni, lasciando intatti Ripasso e prova in corso. */
+export async function clearStudyStats(store?: LocalStore): Promise<void> {
+  const s = store ?? (await getStore());
+  await s.clear('attempts');
+  const rows = await s.entries('exams');
+  for (const [k] of rows) {
+    if (k.startsWith('h-')) await s.del('exams', k);
+  }
+}
+
+/** Svuota tutte le carte del ripasso spaziato Leitner. */
+export async function clearReviewCards(store?: LocalStore): Promise<void> {
+  const s = store ?? (await getStore());
+  await s.clear('review');
+}
+
+/** Azzera tutto il database locale e i progressi in localStorage (mantiene tema, A11y e preferenze esame). */
+export async function clearAllProgress(
+  store?: LocalStore,
+  ls: Pick<Storage, 'removeItem'> | null = typeof localStorage !== 'undefined'
+    ? localStorage
+    : null,
+): Promise<void> {
+  const s = store ?? (await getStore());
+  await s.clearAll();
+  if (!ls) return;
+  try {
+    ls.removeItem('so-bookmarks');
+    ls.removeItem('so-appello');
+  } catch {
+    /* storage non disponibile */
+  }
 }
 
 /** Media di S (riproporzionato su 96) delle ultime `n` prove, null se nessuna. */
