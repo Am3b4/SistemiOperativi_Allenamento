@@ -82,10 +82,7 @@ const PAGES: Record<RouteId, PageComp> = {
   home: Home,
   allenamento: lazyPage(() => import('./pages/Training').then((m) => m.Training)),
   simulazione: lazyPage(() => import('./pages/Exam').then((m) => m.Exam)),
-  ripasso: placeholder(
-    'Ripasso spaziato',
-    'Le domande sbagliate tornano dopo 1, 3, 7 e 14 giorni (Fase 5).',
-  ),
+  ripasso: lazyPage(() => import('./pages/Review').then((m) => m.Review)),
   teoria: lazyPage(() => import('./pages/Theory').then((m) => m.Theory)),
   guide: lazyPage(() => import('./pages/Guides').then((m) => m.Guides)),
   statistiche: placeholder(

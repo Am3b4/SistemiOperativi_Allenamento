@@ -24,7 +24,7 @@ import type { BankItem, Question } from '../../engine/question';
 import { newSeed } from '../../engine/rng';
 import { formatGrade, maxScore } from '../../engine/scoring';
 import { hasGenerator } from '../../generators';
-import { recordAttempt } from '../../storage/attempts';
+import { recordAnswers } from '../../storage/review';
 import { getStore } from '../../storage/kv';
 import { LETTERS, QuestionView } from '../components/QuestionView';
 import { Md } from '../components/Md';
@@ -80,18 +80,17 @@ async function recordResult(s: ExamSession, qs: Question[], res: ExamResult) {
     ...res.summary,
     areas: res.areas,
   });
-  await Promise.all(
-    qs.map((q, i) =>
-      recordAttempt({
-        qid: q.id,
-        kind: q.kind,
-        lesson: q.lesson,
-        outcome: res.outcomes[i]!,
-        ms: Math.round(s.timeMs[i] ?? 0),
-        ts: s.submittedAt ?? Date.now(),
-        mode: 'simulazione',
-      }),
-    ),
+  await recordAnswers(
+    qs.map((q, i) => ({
+      qid: q.id,
+      kind: q.kind,
+      lesson: q.lesson,
+      outcome: res.outcomes[i]!,
+      ms: Math.round(s.timeMs[i] ?? 0),
+      ts: s.submittedAt ?? Date.now(),
+      mode: 'simulazione' as const,
+    })),
+    store,
   );
 }
 

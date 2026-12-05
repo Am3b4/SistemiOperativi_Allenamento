@@ -1,22 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BANK_LESSONS, loadBank, loadBanks } from '../../../content/bank';
-import { kindById } from '../../../content/kinds';
-import { guideDocId, guideOfKind, theoryRefOf } from '../../../content/theory';
 import { LESSONS } from '../../../content/topics';
-import {
-  buildQuestion,
-  type BankItem,
-  type Difficulty,
-  type Question,
-} from '../../engine/question';
+import { buildQuestion, type BankItem, type Difficulty } from '../../engine/question';
 import { newSeed, rng } from '../../engine/rng';
 import { score, type Outcome } from '../../engine/scoring';
 import { generate, hasGenerator } from '../../generators';
-import { recordAttempt } from '../../storage/attempts';
 import { parseHash } from '../router';
-import { LETTERS, QuestionView } from '../components/QuestionView';
-import { Md } from '../components/Md';
-import { TheoryDrawer, targetOfRef, type DrawerTarget } from '../components/TheoryDrawer';
+import { Drill, type DrillItem } from '../components/Drill';
 import {
   ALL,
   availableKinds,
@@ -34,15 +24,6 @@ import {
 const AV: Availability = { bankLessons: BANK_LESSONS, hasGenerator };
 const RECENT_MAX = 15;
 
-type Status = 'answering' | 'checked' | 'revealed';
-
-interface Current {
-  q: Question;
-  startedAt: number;
-  /** Difficoltà con cui è stato generato (solo per i generati). */
-  genDifficulty?: Difficulty;
-}
-
 function currentQuery(): string {
   const h = window.location.hash;
   const i = h.indexOf('?');
@@ -59,12 +40,8 @@ export function Training(props: { params: string[] }) {
     filterFromRoute(props.params, currentQuery()),
   );
   const [bank, setBank] = useState<BankItem[] | null>(null);
-  const [cur, setCur] = useState<Current | null>(null);
-  const [selected, setSelected] = useState<number | null>(null);
-  const [status, setStatus] = useState<Status>('answering');
+  const [cur, setCur] = useState<DrillItem | null>(null);
   const [tally, setTally] = useState<Record<Outcome, number>>({ correct: 0, wrong: 0, blank: 0 });
-  const [announce, setAnnounce] = useState('');
-  const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
   const recent = useRef<string[]>([]);
   const picker = useRef(rng(newSeed()));
 
@@ -72,7 +49,8 @@ export function Training(props: { params: string[] }) {
   useEffect(() => {
     const onHash = () => {
       const loc = parseHash(window.location.hash);
-      if (loc.route === 'allenamento') setFilter(filterFromRoute(loc.params, currentQuery()));
+      if (loc.route === 'allenamento' && loc.params[0] !== 'sprint')
+        setFilter(filterFromRoute(loc.params, currentQuery()));
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -103,8 +81,6 @@ export function Training(props: { params: string[] }) {
   }, []);
 
   const next = useCallback(() => {
-    setSelected(null);
-    setStatus('answering');
     if (!pool) return;
     const p = pickNext(pool, picker.current, filter.difficulty, recent.current);
     if (!p) {
@@ -124,99 +100,10 @@ export function Training(props: { params: string[] }) {
     if (pool) next();
   }, [pool]);
 
-  const focusQuestion = () => setTimeout(() => document.getElementById('training-q')?.focus(), 0);
-
-  const finish = useCallback(
-    (outcome: Outcome) => {
-      if (!cur || status !== 'answering') return;
-      setStatus(outcome === 'blank' ? 'revealed' : 'checked');
-      setTally((t) => ({ ...t, [outcome]: t[outcome] + 1 }));
-      const letter = LETTERS[cur.q.correct];
-      setAnnounce(
-        outcome === 'correct'
-          ? `Risposta corretta: ${letter}.`
-          : outcome === 'wrong'
-            ? `Risposta errata. La risposta corretta è ${letter}.`
-            : `Soluzione: la risposta corretta è ${letter}.`,
-      );
-      void recordAttempt({
-        qid: cur.q.id,
-        kind: cur.q.kind,
-        lesson: cur.q.lesson,
-        outcome,
-        ms: Date.now() - cur.startedAt,
-        ts: Date.now(),
-        mode: 'allenamento',
-      }).catch(() => undefined);
-    },
-    [cur, status],
-  );
-
-  const check = useCallback(() => {
-    if (!cur || selected === null) return;
-    finish(selected === cur.q.correct ? 'correct' : 'wrong');
-  }, [cur, selected, finish]);
-
-  const goNext = useCallback(() => {
-    setAnnounce('');
-    next();
-    focusQuestion();
-  }, [next]);
-
   const newData = useCallback(() => {
     if (!cur?.q.generated) return;
-    setSelected(null);
-    setStatus('answering');
-    setAnnounce('Nuovi dati generati.');
     showGenerated(cur.q.kind, cur.genDifficulty ?? cur.q.difficulty);
-    focusQuestion();
   }, [cur, showGenerated]);
-
-  // Stato più recente per i listener globali (gli effetti girano dopo il paint: niente closure vecchie).
-  const live = useRef({ status, cur, check, goNext });
-  live.current = { status, cur, check, goNext };
-
-  // Tastiera: 1–4 / A–D selezionano, Invio corregge o passa alla successiva.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const el = e.target as HTMLElement | null;
-      const tag = el?.tagName;
-      if (tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable) return;
-      if (tag === 'INPUT' && (el as HTMLInputElement).type !== 'radio') return;
-      if (document.querySelector('dialog[open]')) return;
-      const k = e.key.toLowerCase();
-      const idx = ['1', '2', '3', '4'].indexOf(k) >= 0 ? Number(k) - 1 : 'abcd'.indexOf(k);
-      const { status, cur, check, goNext } = live.current;
-      if (idx >= 0 && k.length === 1 && status === 'answering' && cur) {
-        e.preventDefault();
-        setSelected(idx);
-        return;
-      }
-      if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
-        e.preventDefault();
-        if (status === 'answering') check();
-        else goNext();
-      }
-    };
-    const onCorrect = () => {
-      const l = live.current;
-      if (l.status === 'answering') l.check();
-      else l.goNext();
-    };
-    const onNav = (e: Event) => {
-      const l = live.current;
-      if ((e as CustomEvent<number>).detail === 1 && l.status !== 'answering') l.goNext();
-    };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('app:correct', onCorrect);
-    window.addEventListener('app:nav', onNav);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('app:correct', onCorrect);
-      window.removeEventListener('app:nav', onNav);
-    };
-  }, []);
 
   const lessons = availableLessons(AV);
   const kinds = availableKinds(filter.lesson, AV).filter(
@@ -230,10 +117,6 @@ export function Training(props: { params: string[] }) {
         : [...filter.kinds, id],
     });
 
-  const done = status !== 'answering';
-  const kind = cur ? kindById(cur.q.kind) : undefined;
-  const theoryRef = cur ? theoryRefOf(cur.q) : undefined;
-  const guide = cur?.q.generated ? guideOfKind(cur.q.kind) : undefined;
   const s = score(tally.correct, tally.wrong);
 
   return (
@@ -310,10 +193,6 @@ export function Training(props: { params: string[] }) {
         · <strong>{tally.blank}</strong> viste · punteggio <strong>{s}</strong> (+2 / 0 / −1)
       </p>
 
-      <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
-        {announce}
-      </div>
-
       {!pool && <p class="muted">Caricamento dei quesiti…</p>}
       {pool && poolSize(pool) === 0 && (
         <p class="notice">
@@ -321,99 +200,14 @@ export function Training(props: { params: string[] }) {
         </p>
       )}
 
-      <TheoryDrawer open={drawer !== null} target={drawer} onClose={() => setDrawer(null)} />
-
-      {cur && (
-        <article class="card-q" aria-labelledby="training-q">
-          <p class="q-meta small">
-            <span class="badge">Lez. {cur.q.lesson}</span> <span>{kind?.label}</span>{' '}
-            <span class="badge">difficoltà {cur.q.difficulty}</span>{' '}
-            {cur.q.generated && <span class="badge">dati generati</span>}
-          </p>
-          <QuestionView
-            q={cur.q}
-            selected={selected}
-            onSelect={(i) => status === 'answering' && setSelected(i)}
-            checked={done}
-            headingId="training-q"
-          />
-
-          {done && (
-            <div
-              class={`feedback ${status === 'checked' && selected === cur.q.correct ? 'ok' : status === 'checked' ? 'ko' : 'partial'}`}
-            >
-              <p>
-                <strong>
-                  {status === 'revealed'
-                    ? `Soluzione: ${LETTERS[cur.q.correct]}`
-                    : selected === cur.q.correct
-                      ? 'Corretto! +2'
-                      : `Errato (−1). Risposta corretta: ${LETTERS[cur.q.correct]}`}
-                </strong>
-              </p>
-              <Md src={cur.q.explanation} />
-              {cur.q.sourceRef && <p class="muted small">Rif.: {cur.q.sourceRef}</p>}
-            </div>
-          )}
-
-          <div class="toolbar q-actions">
-            {!done ? (
-              <>
-                <button
-                  type="button"
-                  class="btn primary"
-                  disabled={selected === null}
-                  onClick={check}
-                >
-                  Correggi
-                </button>
-                <button type="button" class="btn" onClick={() => finish('blank')}>
-                  Mostra soluzione
-                </button>
-              </>
-            ) : (
-              <button type="button" class="btn primary" onClick={goNext}>
-                Prossima domanda
-              </button>
-            )}
-            {cur.q.generated && (
-              <button type="button" class="btn" onClick={newData}>
-                Nuovi dati
-              </button>
-            )}
-            {!done && (
-              <button type="button" class="btn" onClick={goNext}>
-                Salta
-              </button>
-            )}
-            {theoryRef && (
-              <button
-                type="button"
-                class="btn"
-                aria-haspopup="dialog"
-                onClick={() => setDrawer(targetOfRef(theoryRef))}
-              >
-                Teoria
-              </button>
-            )}
-            {guide && (
-              <button
-                type="button"
-                class="btn"
-                aria-haspopup="dialog"
-                onClick={() => setDrawer({ doc: guideDocId(guide.guide.id), anchor: guide.anchor })}
-              >
-                Guida
-              </button>
-            )}
-          </div>
-          <p class="hint">
-            Tasti: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> per scegliere,{' '}
-            <kbd>Invio</kbd> per correggere e poi passare alla successiva.{' '}
-            <span class="mono">{cur.q.id}</span>
-          </p>
-        </article>
-      )}
+      <Drill
+        item={cur}
+        mode="allenamento"
+        headingId="training-q"
+        onAnswered={(o) => setTally((t) => ({ ...t, [o]: t[o] + 1 }))}
+        onNext={next}
+        onNewData={newData}
+      />
     </section>
   );
 }

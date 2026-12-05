@@ -9,13 +9,17 @@
 | Ultimo aggiornamento | 2026-12-04 |
 | Fase completata | Fase 4 — Teoria, Guide e Formulario |
 | **Prossima fase** | **Fase 5 — Ripasso, Statistiche, Sprint, Preferiti** |
-| Stato della fase in corso | Da avviare |
+| Stato della fase in corso | in corso (Fase 5) |
 | Repository git | locale, branch `main` (nessun remote) |
 | URL GitHub Pages | — (repo previsto `SistemiOperativi_Allenamento`) |
 
 ## Checkpoint della fase in corso
 
-- [ ] (da compilare all'avvio della fase)
+- [x] 1. `src/storage/review.ts` (Leitner 4 box) + `Review.tsx` (+ componente sessione riusabile) — `Drill.tsx` condiviso; carte dei generati per tipologia; provato nel browser
+- [ ] 2. `src/storage/stats.ts` (lezione/tipologia, prontezza, heatmap, storico simulazioni) + `Stats.tsx` con countdown e backup/import JSON validato
+- [ ] 3. Sprint lampo da Home (`#/allenamento/sprint`)
+- [ ] 4. `src/ui/bookmarks.ts` + `Bookmarks.tsx` (allenamento sui preferiti)
+- [ ] 5. Home aggiornata: riepilogo prontezza, ripassi in scadenza, countdown
 
 ## Decisioni prese (non ridiscutere)
 
@@ -44,6 +48,7 @@
 - Simulazione: la prova condivisa ha sempre 48 domande (DSA solo come tempo extra); le domande sono ordinate per lezione; il tempo a pagina chiusa scorre ma non si attribuisce alla domanda corrente. Preferenze in `localStorage` `so-exam`; prova corrente in IndexedDB `exams/current`, storico in `exams/h-<startedAt>` (+ tentativi `mode: 'simulazione'`).
 - Teoria (Fase 4): scheda = `content/theory/<lezione con '-'>.md`, guida = `guida.<famiglia>.md` con ancora per tipologia = id con `-`; `theoryRef` = `'scheda#ancora'`, default dei generati in `KIND_THEORY` (`content/theory/index.ts`). Il pannello `TheoryDrawer` apre i link a schede/guide al suo interno (l'allenamento non si perde). Formulario: pulsante nell'header, nascosto su tutta la rotta `#/simulazione` (anche in revisione).
 - Moduli inclusi: Leitner, Statistiche/Prontezza/Heatmap/Countdown/Backup, Teoria + TheoryDrawer + ricerca, Guide da zero, Sprint, Formulario, Preferiti, Stampa, Prova condivisa via seed.
+- Leitner (Fase 5): errori e «Mostra soluzione»/vuote da qualsiasi modalità (Simulazione inclusa) ⇒ box 1, scadenza domani; corretta promuove solo se la carta è in scadenza; corretta nel box 4 ⇒ carta ritirata. Generati: una carta per tipologia `gen:<kind>` con la difficoltà dell'ultimo errore. Giorni = calendario locale (`dayIndex`). Tutte le registrazioni passano da `recordAnswers` (tentativi + carte, in sequenza).
 - Schede di teoria senza calcoli svolti (solo formule simboliche); gli esempi numerici stanno solo nelle guide, verificati da `content/theory/guide-*.test.ts`. La ricerca copre schede e guide, non la banca. Esclusi: «Trova l'errore», Laboratorio interattivo.
 
 ## Problemi aperti / debito tecnico
