@@ -185,11 +185,13 @@ export function App() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        if (document.querySelector('dialog[open]')) return;
         e.preventDefault();
         window.dispatchEvent(new CustomEvent('app:correct'));
         return;
       }
       if (e.altKey && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+        if (document.querySelector('dialog[open]')) return;
         e.preventDefault();
         window.dispatchEvent(
           new CustomEvent('app:nav', { detail: e.key === 'ArrowRight' ? 1 : -1 }),

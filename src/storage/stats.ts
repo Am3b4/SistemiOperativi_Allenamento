@@ -267,9 +267,22 @@ export async function clearAllProgress(
   try {
     ls.removeItem('so-bookmarks');
     ls.removeItem('so-appello');
+    ls.removeItem('so-last-export');
   } catch {
     /* storage non disponibile */
   }
+}
+
+/** True se ci sono almeno 10 risposte e l'ultimo backup manca o ha più di 14 giorni. */
+export function backupDue(
+  attemptCount: number,
+  lastExportAt: string | null | undefined,
+  now = Date.now(),
+): boolean {
+  if (attemptCount < 10) return false;
+  if (!lastExportAt) return true;
+  const t = Date.parse(lastExportAt);
+  return Number.isNaN(t) || now - t > 14 * 86_400_000;
 }
 
 /** Media di S (riproporzionato su 96) delle ultime `n` prove, null se nessuna. */

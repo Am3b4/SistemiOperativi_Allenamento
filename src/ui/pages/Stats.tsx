@@ -14,6 +14,7 @@ import {
 import { getStore } from '../../storage/kv';
 import { dayIndex, dayToDate } from '../../storage/review';
 import {
+  backupDue,
   clearAllProgress,
   clearReviewCards,
   clearStudyStats,
@@ -30,7 +31,7 @@ import {
   type HeatCell,
 } from '../../storage/stats';
 import { Countdown } from '../components/Countdown';
-import { loadPrefs } from '../prefs';
+import { loadLastExport, loadPrefs, saveLastExport } from '../prefs';
 import { href } from '../router';
 import { showToast } from '../toast';
 
@@ -55,6 +56,7 @@ export function Stats() {
   const [history, setHistory] = useState<ExamRecord[]>([]);
   const [confirmExamKey, setConfirmExamKey] = useState<string | null>(null);
   const [resetTick, setResetTick] = useState(0);
+  const [exportTick, setExportTick] = useState(0);
   const threshold = loadPrefs().threshold;
 
   const reload = () => {
@@ -85,11 +87,26 @@ export function Stats() {
   }, [attempts, threshold, today]);
 
   const examAvg = recentExamAverage(history);
+  void exportTick;
+  const showBackupDue = attempts !== null && backupDue(attempts.length, loadLastExport());
 
   return (
     <section class="stats">
       <h1>Statistiche</h1>
       <Countdown key={resetTick} editable />
+      {showBackupDue && (
+        <p class="notice" role="status">
+          I tuoi dati sono solo in questo browser e non fai un backup da più di 14 giorni (o mai):{' '}
+          <button
+            type="button"
+            class="linklike"
+            onClick={() => document.getElementById('backup-h')?.scrollIntoView()}
+          >
+            vai al backup
+          </button>
+          .
+        </p>
+      )}
 
       {!data ? (
         <p class="muted">Caricamento…</p>
@@ -340,7 +357,7 @@ export function Stats() {
         </div>
       )}
 
-      <BackupPanel onRestored={reload} />
+      <BackupPanel onRestored={reload} onExported={() => setExportTick((n) => n + 1)} />
       <ResetPanel
         onReset={() => {
           setConfirmExamKey(null);
@@ -395,7 +412,7 @@ function Heatmap(props: { cells: HeatCell[] }) {
   );
 }
 
-function BackupPanel(props: { onRestored: () => void }) {
+function BackupPanel(props: { onRestored: () => void; onExported?: () => void }) {
   const [pending, setPending] = useState<Backup | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -412,6 +429,8 @@ function BackupPanel(props: { onRestored: () => void }) {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      saveLastExport(new Date().toISOString());
+      props.onExported?.();
       showToast('Backup esportato');
     } catch {
       setError(

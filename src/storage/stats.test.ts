@@ -4,6 +4,7 @@ import type { Attempt } from './attempts';
 import { memoryStore } from './kv';
 import { dayIndex } from './review';
 import {
+  backupDue,
   clearAllProgress,
   clearReviewCards,
   clearStudyStats,
@@ -204,5 +205,14 @@ describe('storico simulazioni', () => {
     expect(lsMap.has('so-appello')).toBe(false);
     expect(lsMap.get('so-theme')).toBe('dark');
     expect(lsMap.get('so-a11y')).toBe('{}');
+  });
+
+  it('backupDue segnala dopo 10 risposte se manca o supera 14 giorni', () => {
+    const now = Date.UTC(2026, 5, 20);
+    expect(backupDue(9, null, now)).toBe(false);
+    expect(backupDue(10, null, now)).toBe(true);
+    expect(backupDue(10, new Date(now - 5 * 86_400_000).toISOString(), now)).toBe(false);
+    expect(backupDue(10, new Date(now - 15 * 86_400_000).toISOString(), now)).toBe(true);
+    expect(backupDue(10, 'data-non-valida', now)).toBe(true);
   });
 });

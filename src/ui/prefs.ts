@@ -41,6 +41,7 @@ export function cleanPrefs(x: unknown): ExamPrefs {
 
 export const PREFS_KEY = 'so-exam';
 export const EXAM_DATE_KEY = 'so-appello';
+export const LAST_EXPORT_KEY = 'so-last-export';
 
 export function loadPrefs(): ExamPrefs {
   try {
@@ -72,6 +73,25 @@ export function saveExamDate(iso: string) {
   try {
     if (iso) localStorage.setItem(EXAM_DATE_KEY, iso);
     else localStorage.removeItem(EXAM_DATE_KEY);
+  } catch {
+    /* storage non disponibile */
+  }
+}
+
+/** Istante ISO dell'ultimo backup esportato (`null` se mai esportato). */
+export function loadLastExport(): string | null {
+  try {
+    const v = localStorage.getItem(LAST_EXPORT_KEY);
+    return v && !Number.isNaN(Date.parse(v)) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLastExport(iso: string) {
+  try {
+    if (iso) localStorage.setItem(LAST_EXPORT_KEY, iso);
+    else localStorage.removeItem(LAST_EXPORT_KEY);
   } catch {
     /* storage non disponibile */
   }

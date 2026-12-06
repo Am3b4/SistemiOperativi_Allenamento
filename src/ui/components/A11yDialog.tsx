@@ -84,6 +84,10 @@ export function A11yDialog(props: { open: boolean; onClose: () => void }) {
             Esempio di testo: <span class="badge">Esame</span> verifica la risposta prima di
             confermare.
           </p>
+          <p class="muted small">
+            I movimenti ridotti e il contrasto di sistema del browser/OS vengono sempre rispettati
+            automaticamente.
+          </p>
         </section>
 
         <p class="toolbar">

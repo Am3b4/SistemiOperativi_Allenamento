@@ -32,7 +32,7 @@ Applicazione web statica (SPA / PWA offline) per prepararsi alla prova scritta d
 
 ### 4. Ripasso spaziato, Statistiche, Preferiti, PWA e Accessibilità
 - **Ripasso Leitner a 4 box (`1 → 3 → 7 → 14` giorni)**: errori e domande viste con «Mostra soluzione» entrano nel box 1; gli esercizi generati tornano nella stessa tipologia con dati nuovi.
-- **Statistiche e Backup JSON**: stima di **prontezza d'esame** (`S` atteso vs soglia `T`), accuratezza e tempo medio per lezione e tipologia, storico simulazioni, **heatmap degli ultimi 120 giorni**, **countdown** alla data d'appello e export/import completo in JSON con validazione e ripristino atomico.
+- **Statistiche e Backup JSON**: stima di **prontezza d'esame** (`S` atteso vs soglia `T`), accuratezza e tempo medio per lezione e tipologia, storico simulazioni con eliminazione singola, **heatmap degli ultimi 120 giorni**, **countdown** alla data d'appello, promemoria backup (> 14 giorni), banner in Home per simulazione in corso, reset selettivo e export/import completo in JSON con validazione e ripristino atomico.
 - **Preferiti (`#/preferiti`)**: salvataggio locale di qualsiasi quesito (i generati conservano il seed e tornano identici) con sessione di allenamento dedicata.
 - **PWA Offline & Accessibilità avanzata**: Service Worker generato al build per l'uso offline su `/SistemiOperativi_Allenamento/`, tema **Sistema / Chiaro / Scuro** (WCAG AA), pannello **Accessibilità** (scala testo `100% / 112% / 125%`, **Alto contrasto WCAG AAA ≥ 7:1**, **Lettura facilitata DSA**, supporto `prefers-contrast: more`, `forced-colors` e `prefers-reduced-motion`), annunci `aria-live` per esiti e timer e legenda scorciatoie (`?`).
 
@@ -58,7 +58,6 @@ Sistemi/
 │   ├── storage/        # Persistenza locale IndexedDB (kv, attempts, review, stats, backup)
 │   └── ui/             # Preact SPA con code splitting per rotta, temi, A11y e PWA
 ├── scripts/            # Plugin SW offline, verifica bundle size, copyright e contrasto WCAG
-├── docs/               # Specifiche PRD, UAC, PIANO, CONTENUTI e DESIGN-SYSTEM
 └── LICENSE             # Licenza MIT
 ```
 
