@@ -737,3 +737,15 @@ h4 {
   font-size: 0.875rem;
   text-align: center;
 }
+
+.hub-back {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+}
+.hub-back a {
+  text-decoration: none;
+  font-weight: 500;
+}
+.hub-back a:hover {
+  text-decoration: underline;
+}

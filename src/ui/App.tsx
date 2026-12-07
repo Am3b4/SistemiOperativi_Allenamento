@@ -372,6 +372,8 @@ export function App() {
         <button type="button" class="linklike" onClick={() => setShortcutsOpen(true)}>
           Scorciatoie (?)
         </button>
+        {' · '}
+        <a href="https://am3b4.github.io/AllenamentoInformatica/">Tutte le materie</a>
       </footer>
       <ToastHost />
     </>

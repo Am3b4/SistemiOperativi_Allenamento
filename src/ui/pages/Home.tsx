@@ -66,6 +66,9 @@ export function Home() {
   }, []);
   return (
     <>
+      <p class="hub-back">
+        <a href="https://am3b4.github.io/AllenamentoInformatica/">← Tutte le materie</a>
+      </p>
       <h1>Allenamento Sistemi Operativi</h1>
       <p class="lead">
         Preparazione offline allo scritto di Sistemi Operativi: allenamento per lezione, simulazione
