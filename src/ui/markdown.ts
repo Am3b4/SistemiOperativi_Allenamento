@@ -23,6 +23,10 @@ marked.use({
     html(token: Tokens.HTML | Tokens.Tag) {
       return SAFE_HTML_TAG.test(token.raw.trim()) ? token.raw : esc(token.raw);
     },
+    codespan(token: Tokens.Codespan) {
+      const safe = esc(token.text).replace(/&lt;(\/?)(sup|sub)&gt;/gi, '<$1$2>');
+      return `<code>${safe}</code>`;
+    },
     link(token: Tokens.Link) {
       const inner = this.parser.parseInline(token.tokens);
       const href = token.href.trim();

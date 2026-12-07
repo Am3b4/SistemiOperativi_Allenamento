@@ -316,23 +316,29 @@ export function Exam(props: { params: string[] }) {
           </div>
         )}
         <div class="exam-bar">
-          <h1 id="exam-title" tabIndex={-1} class="exam-title">
-            Simulazione
-          </h1>
-          <p class={`exam-clock${rem <= 5 * 60_000 ? ' warn' : ''}`}>
-            <span class="visually-hidden">Tempo residuo: </span>
-            <span role="timer" aria-live="off" class="mono">
-              {formatClock(rem)}
-            </span>
-          </p>
-          <p class="small">
-            Risposte {answered}/{session.entries.length}
-          </p>
+          <div class="exam-bar-meta">
+            <h1 id="exam-title" tabIndex={-1} class="exam-title">
+              Simulazione
+            </h1>
+            <p class={`exam-clock${rem <= 5 * 60_000 ? ' warn' : ''}`}>
+              <span class="visually-hidden">Tempo residuo: </span>
+              <span role="timer" aria-live="off" class="mono">
+                {formatClock(rem)}
+              </span>
+            </p>
+            <p class="small">
+              Risposte {answered}/{session.entries.length}
+            </p>
+          </div>
           <div class="toolbar exam-bar-actions">
-            <button type="button" class="btn" onClick={() => setConfirmAction('abandon')}>
+            <button type="button" class="btn small" onClick={() => setConfirmAction('abandon')}>
               Abbandona
             </button>
-            <button type="button" class="btn primary" onClick={() => setConfirmAction('submit')}>
+            <button
+              type="button"
+              class="btn small primary"
+              onClick={() => setConfirmAction('submit')}
+            >
               Consegna
             </button>
           </div>
@@ -382,6 +388,7 @@ export function Exam(props: { params: string[] }) {
             {session.flagged[session.current] && <span class="badge">⚑ da rivedere</span>}
           </p>
           <QuestionView
+            key={q.id}
             q={q}
             selected={session.answers[session.current] ?? null}
             onSelect={(i) => setSession((s) => (s ? answer(s, i, Date.now()) : s))}
@@ -784,7 +791,11 @@ function Board(props: { session: ExamSession; onGo: (i: number) => void }) {
                 onClick={() => props.onGo(c.index)}
               >
                 {c.index + 1}
-                {c.flagged && <span aria-hidden="true">⚑</span>}
+                {c.flagged && (
+                  <span class="exam-flag" aria-hidden="true">
+                    ⚑
+                  </span>
+                )}
               </button>
             </li>
           );

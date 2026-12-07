@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 
 const TOAST_EVENT = 'app:toast';
+let toastSeq = 0;
 
 /** Mostra una notifica breve accessibile (aria-live="polite"). */
 export function showToast(message: string): void {
@@ -20,15 +21,16 @@ export function copyText(text: string, feedback = 'Copiato negli appunti'): void
 }
 
 export function ToastHost() {
-  const [msg, setMsg] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ id: number; text: string } | null>(null);
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const onToast = (e: Event) => {
       const text = (e as CustomEvent<string>).detail;
       if (!text) return;
-      setMsg(text);
+      toastSeq += 1;
+      setToast({ id: toastSeq, text });
       if (timer) clearTimeout(timer);
-      timer = setTimeout(() => setMsg(null), 2600);
+      timer = setTimeout(() => setToast(null), 2600);
     };
     window.addEventListener(TOAST_EVENT, onToast);
     return () => {
@@ -36,10 +38,12 @@ export function ToastHost() {
       window.removeEventListener(TOAST_EVENT, onToast);
     };
   }, []);
-  if (!msg) return null;
+  if (!toast) return null;
   return (
     <div class="toast-host" role="status" aria-live="polite" aria-atomic="true">
-      <div class="toast">{msg}</div>
+      <div class="toast" key={toast.id}>
+        {toast.text}
+      </div>
     </div>
   );
 }

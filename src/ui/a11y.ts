@@ -6,12 +6,14 @@ export interface A11yPrefs {
   fontScale: FontScale;
   highContrast: boolean;
   dsaReading: boolean;
+  reducedMotion: boolean;
 }
 
 export const DEFAULT_A11Y: A11yPrefs = {
   fontScale: 'md',
   highContrast: false,
   dsaReading: false,
+  reducedMotion: false,
 };
 
 const KEY = 'so-a11y';
@@ -26,6 +28,7 @@ function sanitize(raw: unknown): A11yPrefs {
     fontScale,
     highContrast: obj['highContrast'] === true,
     dsaReading: obj['dsaReading'] === true,
+    reducedMotion: obj['reducedMotion'] === true,
   };
 }
 
@@ -49,6 +52,9 @@ export function applyA11y(prefs: A11yPrefs): void {
 
   if (prefs.dsaReading) root.dataset['reading'] = 'dsa';
   else delete root.dataset['reading'];
+
+  if (prefs.reducedMotion) root.dataset['motion'] = 'reduce';
+  else delete root.dataset['motion'];
 }
 
 export function setA11y(next: A11yPrefs): void {

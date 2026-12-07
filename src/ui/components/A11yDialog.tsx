@@ -61,8 +61,8 @@ export function A11yDialog(props: { open: boolean; onClose: () => void }) {
               onChange={(e) => setPrefs({ ...prefs, highContrast: e.currentTarget.checked })}
             />
             <span>
-              <strong>Alto contrasto (WCAG AAA ≥ 7:1)</strong> — contrasto massimo nel tema chiaro e
-              scuro.
+              <strong>Alto contrasto (WCAG AAA ≥ 7:1)</strong> — bordi più netti e contrasto massimo
+              nei temi chiaro, carta e scuro.
             </span>
           </label>
           <label class="check">
@@ -72,8 +72,19 @@ export function A11yDialog(props: { open: boolean; onClose: () => void }) {
               onChange={(e) => setPrefs({ ...prefs, dsaReading: e.currentTarget.checked })}
             />
             <span>
-              <strong>Lettura facilitata (DSA)</strong> — spaziatura lettere/parole e interlinea
-              aumentate, righe più contenute.
+              <strong>Lettura facilitata (DSA)</strong> — font Atkinson Hyperlegible, spaziatura tra
+              lettere/parole e interlinea aumentate, righe più contenute.
+            </span>
+          </label>
+          <label class="check">
+            <input
+              type="checkbox"
+              checked={prefs.reducedMotion}
+              onChange={(e) => setPrefs({ ...prefs, reducedMotion: e.currentTarget.checked })}
+            />
+            <span>
+              <strong>Riduci animazioni</strong> — disattiva transizioni, effetti di apertura e
+              micro-interazioni.
             </span>
           </label>
         </fieldset>

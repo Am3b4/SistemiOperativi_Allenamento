@@ -31,7 +31,7 @@ export function QuestionView(props: {
           const state = checked ? (isCorrect ? ' ok' : isSel ? ' ko' : '') : '';
           const note = checked ? q.notes[i] : undefined;
           return (
-            <label key={i} class={`option${isSel ? ' selected' : ''}${state}`}>
+            <label key={`${q.id}-${i}`} class={`option${isSel ? ' selected' : ''}${state}`}>
               <input
                 type="radio"
                 name={name}
