@@ -33,7 +33,7 @@ for (const kind of KINDS) {
           const errs = validateItem({ ...q, kind });
           expect(errs, `${kind} seed ${seed}: ${errs.join(', ')}`).toEqual([]);
           expect(q.difficulty).toBe(d);
-          expect(new Set([q.answer, ...q.distractors]).size).toBe(4);
+          expect(new Set([q.answer, ...q.distractors]).size).toBe(5);
           expect(q.stem).not.toMatch(/\bNaN\b|undefined|Infinity/);
           expect(q.explanation).not.toMatch(/\bNaN\b|undefined|Infinity/);
           expect(GENERATORS[kind]!(rng(seed), d)).toEqual(q);

@@ -4,8 +4,16 @@ Formule e convenzioni usate dagli esercizi del sito. Le convenzioni sono sempre 
 
 ## Esame {#esame}
 
-- 48 domande, 4 opzioni, 30 minuti: corretta **+2**, non data **0**, errata **−1** (S massimo 96).
+- 48 domande in 4 sezioni da 12, 5 opzioni, 50 minuti: corretta **+2**, non data **0**, errata **−1** (S massimo 96).
+- Tirare a caso su 5 opzioni rende in media (2 − 4) / 5 = **−0.4** punti; se ne scarti tre, con due rimaste rende +0.5.
 - Voto = 18 + 6·(S − T)/(96 − T), con soglia T (default 42); massimo 24.
+
+## CPU e indirizzi {#cpu}
+
+- Tempo di CPU = istruzioni · CPI / frequenza (1 GHz = 10<sup>9</sup> cicli/s, un ciclo = 1 ns).
+- Memoria indirizzabile con n bit = 2<sup>n</sup> byte (indirizzamento a byte).
+- Numero di pagine (o frame) = 2<sup>bit di indirizzo − bit di offset</sup>.
+- Mappatura diretta: linea = numero di blocco mod numero di linee.
 
 ## Scheduling {#scheduling}
 
@@ -31,6 +39,7 @@ Formule e convenzioni usate dagli esercizi del sito. Le convenzioni sono sempre 
 - Livelli = ⌈bit VPN / log<sub>2</sub>(page / PTE)⌉.
 - Dimensione page table lineare = 2<sup>bit VPN</sup> · PTE.
 - EMAT = h·(t<sub>TLB</sub> + t<sub>M</sub>) + (1 − h)·(t<sub>TLB</sub> + (L + 1)·t<sub>M</sub>).
+- Copertura della TLB = voci · dimensione della pagina.
 - EAT con page fault = p·t<sub>fault</sub> + (1 − p)·t<sub>M</sub>.
 - Unità binarie: 1 KiB = 2<sup>10</sup> B, 1 MiB = 2<sup>20</sup> B, 1 GiB = 2<sup>30</sup> B.
 
@@ -42,7 +51,8 @@ Formule e convenzioni usate dagli esercizi del sito. Le convenzioni sono sempre 
 
 ## Concorrenza {#concorrenza}
 
-- Semafori (POSIX): `wait` decrementa se > 0, altrimenti blocca; `post` sveglia il primo in attesa (FIFO) o incrementa. Il valore non è mai negativo.
+- Semafori (POSIX): `wait` decrementa se > 0, altrimenti blocca; `post` sveglia il primo in attesa (FIFO) o incrementa. Il valore non è mai negativo: dopo n `wait` da valore iniziale v passano min(n, v) thread.
+- Semafori (Dijkstra, solo se richiesto): `P` decrementa subito; valore −k = k thread sospesi.
 - Ticket lock: `lock` → mio = FetchAndAdd(ticket); attendo finché turn ≠ mio. `unlock` → turn++.
 - Banchiere: Need = Max − Allocation; un processo può terminare se Need ≤ Available, poi Available += Allocation.
 
@@ -61,3 +71,4 @@ Formule e convenzioni usate dagli esercizi del sito. Le convenzioni sono sempre 
 - Posizione inode i = inizio tabella + i · dimensione inode (inode e blocchi numerati da 0).
 - Journaling: J blocchi nel journal → J + 2 scritture (TxB, blocchi, TxE) + J di checkpoint = 2J + 2. Data journaling: J = metadati + dati; metadata journaling: J = metadati e i dati si scrivono una volta fuori dal journal.
 - Dimensione massima con L livelli di indiretti: (diretti + P + … + P<sup>L</sup>) · B.
+- Dimensione massima del volume = 2<sup>bit del numero di blocco</sup> · B (ext2: 32 bit → 16 TiB; ext4: 48 bit → 1 EiB, con B = 4 KiB).

@@ -32,7 +32,7 @@ import {
   type LayoutParams,
   type Proc,
 } from '../engine/filesystem';
-import type { Difficulty, Generator, QuestionData } from '../engine/question';
+import type { Difficulty, Generator, Notes, QuestionData } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import { mdTable, pickDistractors } from './util';
 
@@ -63,11 +63,7 @@ function withNotes(
     const k = c.text.trim().toLowerCase();
     if (!noteOf.has(k)) noteOf.set(k, c.note);
   }
-  const notes = distractors.map((d) => noteOf.get(d.trim().toLowerCase()) ?? GENERIC_NOTE) as [
-    string,
-    string,
-    string,
-  ];
+  const notes = distractors.map((d) => noteOf.get(d.trim().toLowerCase()) ?? GENERIC_NOTE) as Notes;
   return { answer, distractors, notes };
 }
 
@@ -513,6 +509,8 @@ const LEVEL_NAMES = [
   'indiretto triplo',
 ];
 
+const BEYOND_MAX = 'nessuno: l’offset supera la dimensione massima del file';
+
 function inodeGeom(r: Rng, d: Difficulty): InodeGeom {
   const blockSize = r.pick([1, 2, 4]) * KiB;
   const ptrSize = d === 1 ? 4 : r.pick([4, 8]);
@@ -631,7 +629,7 @@ function genInode(r: Rng, d: Difficulty): QuestionData {
       return {
         difficulty: d,
         stem: `Un inode usa ${geomTxt}. Quale livello di puntatori serve il byte all'offset ${kib} KiB del file (primo byte del KiB)? I blocchi sono numerati da 0.`,
-        ...withNotes(LEVEL_NAMES[level]!, cands, LEVEL_NAMES, r),
+        ...withNotes(LEVEL_NAMES[level]!, cands, [...LEVEL_NAMES, BEYOND_MAX], r),
         explanation: `Blocco logico = ⌊${kib} KiB / ${B / KiB} KiB⌋ = ${Math.floor(byte / B)}. Diretti: 0–${g3.direct - 1}; singolo: ${g3.direct}–${g3.direct + P - 1}; doppio fino a ${g3.direct + P + P * P - 1}; oltre è il triplo. Livello: ${LEVEL_NAMES[level]}.`,
         sourceRef: 'Lez. 4.5',
       };

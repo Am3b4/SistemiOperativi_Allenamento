@@ -1,18 +1,9 @@
 // Banca di teoria, Lez. 1.4: stack, heap, bug di memoria, preprocessore, compilazione, linking, segmenti.
 
-import type { BankItem, Difficulty } from '../../src/engine/question';
+import type { BankItem, Difficulty, Distractors, Notes } from '../../src/engine/question';
 import type { KindId } from '../kinds';
 
-type Row = [
-  KindId,
-  Difficulty,
-  string,
-  string,
-  [string, string, string],
-  string,
-  [string?, string?, string?]?,
-  Partial<BankItem>?,
-];
+type Row = [KindId, Difficulty, string, string, Distractors, string, Notes?, Partial<BankItem>?];
 
 const T: KindId = 'c2.teoria';
 const S: KindId = 'c2.segmenti';
@@ -27,6 +18,7 @@ const ROWS: Row[] = [
       "Una copia dell'intero programma",
       'Un nuovo heap privato della funzione',
       'Solo i valori restituiti dalla funzione, che vengono poi copiati nel segmento dati',
+      "Una voce nella tabella dei simboli dell'eseguibile",
     ],
     'Ogni chiamata aggiunge un frame in cima allo stack; al ritorno viene rimosso.',
   ],
@@ -35,7 +27,7 @@ const ROWS: Row[] = [
     1,
     "Quale funzione della libreria C alloca memoria dinamica sull'heap?",
     '`malloc`',
-    ['`alloca_heap`', '`strcpy`', '`sizeof`'],
+    ['`alloca_heap`', '`strcpy`', '`sizeof`', '`memcpy`'],
     "`malloc` riserva un blocco sull'heap e ne restituisce l'indirizzo; si libera con `free`.",
   ],
   [
@@ -47,6 +39,7 @@ const ROWS: Row[] = [
       'Azzera il puntatore p e tutta la memoria da esso puntata prima del rilascio',
       'Libera la variabile `p` dallo stack',
       'Chiude il file associato a p',
+      'Riduce a zero la dimensione del blocco ma lo lascia assegnato a p',
     ],
     '`free` rilascia un blocco ottenuto da `malloc`; non modifica il valore di `p`, che rimane un puntatore pendente.',
   ],
@@ -55,7 +48,7 @@ const ROWS: Row[] = [
     1,
     'Quale direttiva include il contenuto di un header di sistema?',
     '`#include <stdio.h>`',
-    ['`#import stdio.h`', '`include(stdio.h)`', '`#define <stdio.h>`'],
+    ['`#import stdio.h`', '`include(stdio.h)`', '`#define <stdio.h>`', '`#using <stdio.h>`'],
     '`#include` è una direttiva del preprocessore che inserisce il testo del file.',
   ],
   [
@@ -63,7 +56,12 @@ const ROWS: Row[] = [
     1,
     'Quale fase della compilazione espande macro e `#include`?',
     'Il preprocessore',
-    ['Il linker', "L'assemblatore", 'Il caricatore del sistema operativo'],
+    [
+      'Il linker',
+      "L'assemblatore",
+      'Il caricatore del sistema operativo',
+      "Il compilatore vero e proprio, durante l'ottimizzazione",
+    ],
     'Il preprocessore lavora sul testo prima della compilazione vera e propria.',
   ],
   [
@@ -75,6 +73,7 @@ const ROWS: Row[] = [
       'Compilatore, preprocessore, linker, assemblatore',
       'Assemblatore, compilatore, preprocessore, linker',
       'Linker, preprocessore, compilatore, assemblatore',
+      'Preprocessore, assemblatore, compilatore, linker',
     ],
     'Il testo viene espanso, tradotto in assembly, tradotto in codice oggetto e infine collegato.',
   ],
@@ -87,6 +86,7 @@ const ROWS: Row[] = [
       'Viene liberata al termine della funzione',
       'Viene liberata automaticamente appena nessun puntatore la referenzia più',
       'Il compilatore la libera in fase di linking',
+      'Passa ai processi figli, che devono liberarla',
     ],
     "In C non c'è garbage collector: la memoria dinamica va liberata esplicitamente.",
   ],
@@ -99,12 +99,14 @@ const ROWS: Row[] = [
       'Nessun errore: la seconda chiamata trova il puntatore già a NULL e viene ignorata',
       'Un errore di sintassi segnalato dal compilatore',
       'Un memory leak, senza altre conseguenze',
+      'Un use-after-free, innocuo se il blocco non viene riletto',
     ],
     "Il secondo `free` opera su un blocco già rilasciato e può corrompere le strutture interne dell'allocatore.",
     [
       'Lo standard non garantisce che sia ignorata.',
       'La sintassi è corretta: è un errore a runtime.',
       'Non è un leak, ma un rilascio doppio.',
+      "Un use-after-free è un accesso al blocco; qui è l'allocatore a ricevere un puntatore non più valido.",
     ],
   ],
   [
@@ -116,12 +118,14 @@ const ROWS: Row[] = [
       'Liberare un blocco mai allocato',
       'Allocare un blocco senza usarlo',
       'Usare `free` su una variabile locale',
+      "Perdere l'unico puntatore a un blocco ancora allocato",
     ],
     'Dopo `free` il blocco non appartiene più al programma: leggerlo o scriverlo è comportamento indefinito.',
     [
       'Questo è un free non valido.',
       'Questo è un blocco inutilizzato.',
       'Questo è un errore diverso: free su memoria non heap.',
+      'Questo è un memory leak.',
     ],
   ],
   [
@@ -133,12 +137,14 @@ const ROWS: Row[] = [
       "Esaurimento dell'heap",
       'Un double free causato dai frame rilasciati due volte',
       'Un errore del preprocessore',
+      'Una race condition tra le chiamate annidate',
     ],
     'Ogni chiamata aggiunge un frame e senza terminazione lo stack si riempie.',
     [
       "L'heap non è coinvolto dalle chiamate di funzione.",
       'Non ci sono free in gioco.',
       "Il preprocessore agisce prima dell'esecuzione.",
+      "C'è un solo flusso di esecuzione: nessuna corsa critica.",
     ],
   ],
   [
@@ -150,12 +156,14 @@ const ROWS: Row[] = [
       'La prima crea una variabile sullo stack',
       'Sono identiche: entrambe creano una variabile costante con tipo e indirizzo proprio',
       'La seconda è risolta dal preprocessore',
+      'La prima ha un tipo controllato dal compilatore, la seconda no',
     ],
     'Il preprocessore sostituisce `N` con `10` prima della compilazione; `const int` è un oggetto con tipo e indirizzo.',
     [
       '`#define` non crea oggetti.',
       'Differiscono per tipizzazione, scope e indirizzabilità.',
       'Il preprocessore non conosce `const`.',
+      'È il contrario: la macro non ha tipo, la costante sì.',
     ],
   ],
   [
@@ -167,12 +175,14 @@ const ROWS: Row[] = [
       'Non compila perché `x` è usato due volte',
       'Calcola il quadrato corretto di `a + 1`',
       'Valuta `a` una volta sola grazie alle parentesi automatiche',
+      'Produce un ciclo infinito, perché la macro richiama se stessa',
     ],
     'Le macro sono sostituzioni testuali: senza parentesi attorno al parametro la precedenza degli operatori altera il risultato.',
     [
       'Compila: il problema è nel risultato.',
       'La sostituzione non aggiunge parentesi.',
       'Il preprocessore non aggiunge parentesi.',
+      "Le macro non sono ricorsive: qui c'è solo una sostituzione di testo senza parentesi.",
     ],
   ],
   [
@@ -184,12 +194,14 @@ const ROWS: Row[] = [
       'Un eseguibile pronto da caricare',
       'Il sorgente dopo la preprocessazione',
       'Il codice assembly in formato testo',
+      "L'elenco delle macro definite nel sorgente",
     ],
     'Il file oggetto contiene codice tradotto, ma i riferimenti ad altri moduli vanno risolti dal linker.',
     [
       'Manca il linking.',
       "Quello è l'output di `gcc -E`.",
       "L'assembly testuale è prodotto da `gcc -S`.",
+      'Le macro sono già state espanse dal preprocessore e non finiscono nel file oggetto.',
     ],
   ],
   [
@@ -201,12 +213,14 @@ const ROWS: Row[] = [
       'Traduce il codice C in assembly',
       'Espande le macro del sorgente',
       'Carica il programma in memoria al lancio e ne risolve gli indirizzi',
+      'Controlla i tipi degli argomenti nelle chiamate di funzione',
     ],
     'Il linker unisce i moduli e collega le chiamate a funzioni esterne alle loro definizioni.',
     [
       'Lo fa il compilatore.',
       'Lo fa il preprocessore.',
       'Il caricamento in memoria è compito del SO.',
+      'È compito del compilatore, che usa i prototipi degli header.',
     ],
   ],
   [
@@ -218,12 +232,14 @@ const ROWS: Row[] = [
       'Gli eseguibili non dipendono da nessun file esterno',
       'Il programma parte sempre più velocemente',
       'La libreria è copiata dentro ogni eseguibile',
+      'Un errore nella libreria non può influire sui programmi',
     ],
     'Con le librerie condivise (`.so`) il codice è caricato una volta e condiviso; gli eseguibili sono più piccoli.',
     [
       'Questo vale per il linking statico.',
       "Il caricamento dinamico può anche rallentare l'avvio.",
       'Questo descrive il linking statico.',
+      'Al contrario: la libreria condivisa è comune, e una versione difettosa tocca tutti.',
     ],
   ],
   [
@@ -235,12 +251,14 @@ const ROWS: Row[] = [
       'Un array locale non può avere un indirizzo, perché vive soltanto nei registri della CPU',
       "Il compilatore lo copia sull'heap in modo trasparente",
       'Il chiamante è obbligato a chiamare `free` su quel puntatore',
+      "L'array viene azzerato al ritorno, e il chiamante legge solo zeri",
     ],
     'La memoria dello stack è riutilizzata dopo il ritorno: il puntatore diventa pendente.',
     [
       'Gli array locali hanno un indirizzo.',
       "Non esiste una promozione automatica sull'heap.",
       '`free` su memoria dello stack è un altro errore.',
+      'Nessuno azzera il frame: il contenuto resta finché non viene sovrascritto.',
     ],
   ],
   [
@@ -252,12 +270,14 @@ const ROWS: Row[] = [
       'Dichiararlo come array locale e restituirne il nome',
       'Dichiararlo come macro con `#define`',
       'Usare una variabile locale `static` ridimensionata dal linker',
+      'Dichiararlo come variabile globale di tipo `char *` senza allocarlo',
     ],
     "L'heap permette dimensioni dinamiche e durata indipendente dallo stack frame.",
     [
       'Il frame sarebbe rimosso al ritorno.',
       'Le macro non riservano memoria.',
       'Il linker non dimensiona nulla a runtime.',
+      "Il puntatore da solo non riserva spazio: serve comunque un'allocazione.",
     ],
   ],
   [
@@ -269,12 +289,14 @@ const ROWS: Row[] = [
       'La scrittura è bloccata e produce un errore di compilazione',
       'Il blocco viene esteso automaticamente',
       'Il carattere extra viene scartato in modo sicuro dal sistema operativo con un errore',
+      'La scrittura finisce sempre nello stack del chiamante',
     ],
     "In C non ci sono controlli sui limiti: un overflow dell'heap può danneggiare dati adiacenti.",
     [
       'Il compilatore non conosce la dimensione a runtime.',
       'I blocchi non crescono da soli (serve `realloc`).',
       'Nessuno scarta i byte extra: vengono scritti.',
+      "Il blocco è sull'heap: si sporcano aree vicine dell'heap, non lo stack.",
     ],
   ],
   [
@@ -286,12 +308,14 @@ const ROWS: Row[] = [
       'Chiamare `free(p)` una seconda volta',
       'Dichiarare `p` come `static`',
       'Incrementare `p` di `sizeof(*p)`',
+      'Copiare `p` in un secondo puntatore prima di usarlo',
     ],
     'Con `p == NULL` un uso errato fallisce subito, e `free(NULL)` è innocuo.',
     [
       'Sarebbe un double free.',
       '`static` non cambia la validità del blocco.',
       'Il puntatore resterebbe pendente.',
+      'La copia punta allo stesso blocco liberato: il problema raddoppia.',
     ],
   ],
   [
@@ -299,7 +323,12 @@ const ROWS: Row[] = [
     1,
     'In quale area risiede il codice macchina delle funzioni?',
     'Segmento di testo (`.text`)',
-    ['Heap, nella zona gestita da malloc', 'Stack', 'Segmento BSS'],
+    [
+      'Heap, nella zona gestita da malloc',
+      'Stack',
+      'Segmento BSS',
+      'Segmento dati inizializzati (`.data`)',
+    ],
     'Il codice eseguibile sta nel segmento di testo, di norma in sola lettura ed eseguibile.',
   ],
   [
@@ -307,7 +336,7 @@ const ROWS: Row[] = [
     1,
     'Dove risiede una variabile locale automatica di `main`?',
     'Sullo stack',
-    ["Sull'heap", 'Nel segmento `.data`', 'Nel segmento `.text`'],
+    ["Sull'heap", 'Nel segmento `.data`', 'Nel segmento `.text`', 'Nel segmento BSS'],
     'Le locali sono parte dello stack frame della funzione.',
   ],
   [
@@ -315,7 +344,12 @@ const ROWS: Row[] = [
     1,
     'Dove si trova il blocco restituito da `malloc`?',
     "Sull'heap",
-    ['Sullo stack', 'Nel segmento BSS', 'Nel segmento `.text`'],
+    [
+      'Sullo stack',
+      'Nel segmento BSS',
+      'Nel segmento `.text`',
+      'Nel segmento dati inizializzati (`.data`)',
+    ],
     "La memoria dinamica viene prelevata dall'heap.",
   ],
   [
@@ -323,12 +357,18 @@ const ROWS: Row[] = [
     2,
     'Dove risiede una variabile globale `int g = 7;`?',
     'Nel segmento dati inizializzati (`.data`)',
-    ['Nel segmento BSS, azzerato al momento del caricamento', 'Sullo stack di `main`', "Sull'heap"],
+    [
+      'Nel segmento BSS, azzerato al momento del caricamento',
+      'Sullo stack di `main`',
+      "Sull'heap",
+      'Nel segmento di testo, accanto alle istruzioni',
+    ],
     "Le globali con un valore iniziale esplicito sono nel segmento dati, che nell'eseguibile conserva il valore.",
     [
       'Il BSS è per i dati non inizializzati (o azzerati).',
       'Una globale vive per tutto il programma, non nel frame di `main`.',
       "L'heap è solo per la memoria dinamica.",
+      'Il segmento di testo contiene il codice ed è di sola lettura.',
     ],
   ],
   [
@@ -340,12 +380,14 @@ const ROWS: Row[] = [
       'Nel segmento `.data` con valore casuale',
       'Sullo stack, con valore non determinato',
       "Sull'heap, fino alla prima scrittura",
+      'Nel segmento di testo, come costante zero',
     ],
     "Le globali non inizializzate vanno nel BSS: l'eseguibile ne registra la dimensione e il sistema le azzera.",
     [
       'Valgono zero, non un valore casuale.',
       'Le globali non sono sullo stack.',
       'Non sono allocate dinamicamente.',
+      '`h` è modificabile: non può stare nel codice in sola lettura.',
     ],
   ],
   [
@@ -357,12 +399,14 @@ const ROWS: Row[] = [
       'Nello stack frame di `f`, ricreata a ogni chiamata',
       "Nell'heap, allocata alla prima chiamata",
       'Nel segmento testo, con il codice di `f`',
+      'Nel segmento BSS, perché è `static`',
     ],
     "Una locale `static` ha durata di programma: è memorizzata nell'area dati, con scope limitato alla funzione.",
     [
       'Perderebbe il valore tra le chiamate.',
       'Non viene allocata con `malloc`.',
       'Il testo è in sola lettura.',
+      'Nel BSS vanno le statiche senza valore iniziale; `n` parte da 3 e sta in `.data`.',
     ],
   ],
   [
@@ -374,12 +418,14 @@ const ROWS: Row[] = [
       "Sull'heap, allocato da `malloc`",
       'Nello stack frame della funzione',
       'Nel BSS, insieme alle variabili globali azzerate al caricamento',
+      'Dentro il puntatore `p`, che contiene i caratteri',
     ],
     "I letterali stringa sono dati costanti nell'eseguibile; `p` può stare sullo stack, ma punta a quell'area.",
     [
       'Nessuna chiamata a `malloc` è coinvolta.',
       'Lo stack contiene solo il puntatore.',
       'Il BSS non contiene dati iniziali.',
+      "`p` contiene solo l'indirizzo del primo carattere.",
     ],
   ],
   [
@@ -391,9 +437,15 @@ const ROWS: Row[] = [
       "`buf` sull'heap, il blocco sullo stack",
       "Entrambi sull'heap",
       '`buf` nel BSS, il blocco nel segmento dati',
+      'Entrambi sullo stack, perché `main` è una funzione',
     ],
     "Il puntatore è una variabile locale (stack); l'area che indica è sull'heap.",
-    ['È invertito.', 'Il puntatore è una variabile locale.', 'Nessuno dei due è in quelle aree.'],
+    [
+      'È invertito.',
+      'Il puntatore è una variabile locale.',
+      'Nessuno dei due è in quelle aree.',
+      "Solo `buf` è una variabile locale; `malloc` prende il blocco dall'heap.",
+    ],
   ],
   [
     S,
@@ -404,12 +456,14 @@ const ROWS: Row[] = [
       'Una variabile globale e una locale automatica',
       'Una locale automatica e un blocco `malloc` già liberato',
       'Il parametro di una funzione e una locale `static`',
+      'Una locale automatica di `main` e il parametro di una funzione',
     ],
     "Globali e statiche sono allocate per tutta l'esecuzione; automatiche e parametri vivono quanto la chiamata.",
     [
       'Le locali automatiche muoiono al ritorno.',
       'Un blocco liberato non è più valido.',
       'I parametri vivono solo nella chiamata.',
+      'Entrambi vivono in un frame: finiscono con la funzione che li contiene.',
     ],
   ],
   [
@@ -417,9 +471,14 @@ const ROWS: Row[] = [
     2,
     "In una macchina con spazio di indirizzi tradizionale, quale coppia di aree cresce durante l'esecuzione?",
     'Heap e stack',
-    ['Testo e dati', 'BSS e testo', 'Dati e BSS'],
+    ['Testo e dati', 'BSS e testo', 'Dati e BSS', 'Stack e BSS'],
     'Heap e stack hanno dimensione variabile; testo, dati e BSS hanno dimensione fissata al caricamento.',
-    ['Il testo ha dimensione fissa.', 'Né BSS né testo crescono.', 'Dati e BSS sono fissi.'],
+    [
+      'Il testo ha dimensione fissa.',
+      'Né BSS né testo crescono.',
+      'Dati e BSS sono fissi.',
+      'Il BSS ha dimensione fissa, decisa alla compilazione.',
+    ],
   ],
   [
     S,
@@ -430,10 +489,68 @@ const ROWS: Row[] = [
       'Una variabile globale inizializzata',
       'Un blocco restituito da `malloc`',
       'Il codice di una funzione',
+      'Una variabile locale dichiarata `static`',
     ],
     'Globali, blocchi dinamici e codice stanno rispettivamente in dati, heap e testo.',
     undefined,
-    { fixedOrder: true, answerPos: 3 },
+    { fixedOrder: true, answerPos: 4 },
+  ],
+  [
+    'c2.teoria',
+    1,
+    'Un header contiene queste righe.\n\n```c\n#ifndef CODA_H\n#define CODA_H\n/* dichiarazioni */\n#endif\n```\n\nA che cosa servono?',
+    'A evitare che il contenuto venga incluso due volte nello stesso file',
+    [
+      'A impedire che altri file includano questo header',
+      "A includere l'header solo quando si compila per un certo sistema",
+      "A nascondere al linker le funzioni dichiarate nell'header",
+      'A rendere più veloce il programma compilato',
+    ],
+    'Alla seconda inclusione `CODA_H` è già definita e il preprocessore salta tutto: così non ci sono tipi definiti due volte.',
+    [
+      'Tutti possono includerlo: la protezione vale file per file.',
+      'Si potrebbe fare con una macro di piattaforma, non con questa.',
+      'Il linker lavora sui file oggetto e non vede gli header.',
+      'Il codice prodotto non cambia: cambia solo ciò che il compilatore legge.',
+    ],
+  ],
+  [
+    'c2.teoria',
+    2,
+    "La compilazione termina con il messaggio seguente.\n\n```text\nundefined reference to `calcola'\n```\n\nChe cosa significa?",
+    'La funzione è usata, ma nessun file passato al linker la definisce',
+    [
+      'La funzione è definita in due file diversi',
+      'Manca il prototipo e il compilatore non riconosce il nome',
+      'La funzione contiene un errore di sintassi',
+      'Il programma ha chiamato la funzione con un puntatore non valido',
+    ],
+    'È un errore del linker: il file oggetto contiene un riferimento a `calcola` che nessun altro file oggetto e nessuna libreria soddisfa.',
+    [
+      'In quel caso il linker segnala una definizione multipla.',
+      'Sarebbe un avviso o un errore del compilatore, prima del linking.',
+      'Un errore di sintassi ferma il compilatore, che non produce il file oggetto.',
+      "È un problema di esecuzione, e qui l'eseguibile non esiste ancora.",
+    ],
+  ],
+  [
+    'c2.teoria',
+    3,
+    'Un header con le include guard contiene la **definizione** di una funzione non `static`. Due file `.c` lo includono e vengono collegati insieme. Che cosa succede?',
+    'Il linker segnala una definizione multipla',
+    [
+      'Tutto funziona: le include guard tengono una sola copia',
+      'Il preprocessore scarta la seconda inclusione nel secondo file',
+      'Il compilatore si ferma sul secondo file con un errore di sintassi',
+      "Vince la versione del primo file e l'altra viene ignorata in silenzio",
+    ],
+    'Le include guard valgono dentro un singolo file `.c`. Ogni file oggetto contiene la sua copia della funzione, e il linker ne trova due con lo stesso nome.',
+    [
+      "La protezione non passa da un file `.c` all'altro.",
+      'Ogni file viene elaborato da capo, con `CODA_H` non ancora definita.',
+      'Presi da soli i due file sono corretti: il conflitto emerge al linking.',
+      "Per le funzioni il linker non sceglie: segnala l'errore.",
+    ],
   ],
 ];
 
@@ -468,6 +585,9 @@ const REFS: string[] = [
   'segmenti',
   'segmenti',
   'dove-sta',
+  'preprocessore',
+  'linking',
+  'linking',
 ];
 
 export const BANK: BankItem[] = ROWS.map(

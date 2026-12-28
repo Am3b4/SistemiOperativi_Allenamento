@@ -1,14 +1,14 @@
 // Banca di teoria, Lez. 4.3: memoria flash NAND, FTL, garbage collection, wear leveling, scheduler di I/O di Linux.
 
-import type { BankItem, Difficulty } from '../../src/engine/question';
+import type { BankItem, Difficulty, Distractors, Notes } from '../../src/engine/question';
 
 type Row = [
   Difficulty,
   string,
   string,
-  [string, string, string],
+  Distractors,
   string,
-  [string, string, string],
+  Notes,
   Pick<BankItem, 'fixedOrder' | 'answerPos'>?,
 ];
 
@@ -21,12 +21,14 @@ const ROWS: Row[] = [
       'Ha sempre una banda sequenziale inferiore a quella di un hard disk in ogni condizione di carico',
       'Non usa alcuna memoria persistente',
       'Richiede uno scheduler FCFS per funzionare',
+      'Perde i dati quando manca l’alimentazione, come la RAM',
     ],
     'La memoria flash è accessibile elettronicamente: l’accesso casuale è molto più rapido che nei dischi magnetici.',
     [
       'Gli SSD sono in genere molto più veloci anche in sequenziale.',
       'Usa memoria flash, che è persistente.',
       'Non è richiesto un particolare scheduler.',
+      'La flash è persistente: conserva i dati anche senza corrente.',
     ],
   ],
   [
@@ -37,12 +39,14 @@ const ROWS: Row[] = [
       'Si legge per blocco e si scrive per pagina; si cancella per pagina, indipendentemente dal blocco',
       'Si legge, si scrive e si cancella per pagina',
       'Si legge per byte, si scrive per pagina e si cancella per byte',
+      'Si legge, si scrive e si cancella sempre un blocco intero',
     ],
     'La cancellazione opera su un blocco intero, composto da molte pagine: è all’origine della complessità dell’FTL.',
     [
       'La cancellazione non è per pagina.',
       'La cancellazione richiede il blocco.',
       'Non si accede per singoli byte.',
+      'Leggere e scrivere si fa per pagina: solo la cancellazione è per blocco.',
     ],
   ],
   [
@@ -53,24 +57,32 @@ const ROWS: Row[] = [
       'La pagina deve essere stata letta almeno una volta',
       'Il blocco che la contiene deve essere sempre pieno',
       'La pagina può essere riscritta liberamente un numero illimitato di volte senza cancellare nulla',
+      'La pagina deve trovarsi accanto a una già scritta con lo stesso contenuto',
     ],
     'Per riscrivere dati occorre prima cancellare l’intero blocco, oppure scrivere in una pagina libera e invalidare la vecchia.',
     [
       'La lettura non è un requisito.',
       'Non è vincolato dal riempimento.',
       'La riscrittura sul posto non è possibile.',
+      'Il contenuto delle pagine vicine non conta: conta lo stato cancellato.',
     ],
   ],
   [
     2,
     'Quale operazione flash è tipicamente la più lenta?',
     'La cancellazione di un blocco',
-    ['La lettura di una pagina', 'La scrittura di una pagina', 'L’accesso al registro di status'],
+    [
+      'La lettura di una pagina',
+      'La scrittura di una pagina',
+      'L’accesso al registro di status',
+      'La consultazione della mapping table in RAM',
+    ],
     'In ordine crescente di costo: lettura, programmazione, cancellazione.',
     [
       'La lettura è la più rapida.',
       'La scrittura è più lenta della lettura ma più rapida della cancellazione.',
       'Non è un’operazione sul supporto.',
+      'È un accesso in memoria, ordini di grandezza più rapido.',
     ],
   ],
   [
@@ -81,12 +93,14 @@ const ROWS: Row[] = [
       'Un ciclo di lettura continua di una pagina',
       'Un giro completo dei piatti dell’SSD',
       'Una pausa tra due accessi consecutivi al bus',
+      'Il tempo tra l’accensione dell’SSD e la prima lettura',
     ],
     'Ogni cancellazione degrada le celle; superato il limite di cicli il blocco non è più affidabile.',
     [
       'La lettura non usura in modo significativo.',
       'Gli SSD non hanno piatti.',
       'Non riguarda il bus.',
+      'Il ciclo P/E riguarda l’usura delle celle, non l’avvio.',
     ],
   ],
   [
@@ -96,13 +110,15 @@ const ROWS: Row[] = [
     [
       'TLC è il più duraturo perché usa più livelli di tensione',
       'SLC ha più bit per cella ed è il meno costoso per capacità',
-      'Tutte le celle hanno la stessa durata, cambia solo la capacità ma anche il più veloce da leggere e da scrivere',
+      'Tutte le celle hanno la stessa durata, cambiano solo la capacità e il prezzo',
+      'MLC non è riscrivibile, mentre SLC e TLC lo sono',
     ],
     'Più bit per cella aumentano la densità e riducono il costo, ma peggiorano velocità e numero di cicli P/E sopportabili.',
     [
       'Più livelli significano margini più stretti e minore durata.',
       'SLC memorizza un solo bit.',
       'La durata cala con il numero di bit per cella.',
+      'Tutte e tre si possono cancellare e riscrivere, con un numero diverso di cicli.',
     ],
   ],
   [
@@ -113,12 +129,14 @@ const ROWS: Row[] = [
       'Un algoritmo di scheduling delle richieste nel kernel',
       'Il file system con cui si formatta l’SSD',
       'Una cache del processore dedicata ai dati flash',
+      'Il connettore fisico tra l’SSD e la scheda madre',
     ],
     'L’FTL fa apparire la flash come un normale dispositivo a blocchi, nascondendo le regole di scrittura e cancellazione.',
     [
       'L’FTL sta nel dispositivo, non nel kernel.',
       'Non è un file system.',
       'Non è una cache della CPU.',
+      'L’FTL è software interno al dispositivo, non un componente elettrico.',
     ],
   ],
   [
@@ -129,12 +147,14 @@ const ROWS: Row[] = [
       'Non permetterebbe alcuna lettura casuale',
       'Richiederebbe di spegnere l’SSD a ogni scrittura',
       'Consumerebbe i blocchi molto più lentamente, perché distribuirebbe le scritture su molte pagine diverse',
+      'Avrebbe bisogno di una mapping table troppo grande per la RAM',
     ],
     'La scrittura in loco comporta copia, cancellazione e riscrittura di molte pagine, con alta amplificazione e usura concentrata.',
     [
       'La lettura casuale sarebbe possibile.',
       'Non occorre alcuno spegnimento.',
       'L’usura aumenterebbe, non diminuirebbe.',
+      'La mappatura fissa non richiede tabelle: il costo sta nelle riscritture.',
     ],
   ],
   [
@@ -145,12 +165,14 @@ const ROWS: Row[] = [
       'Ogni pagina viene sempre riscritta nella stessa posizione fisica',
       'Si registra un file di log sul disco rigido collegato',
       'Si cancella il blocco prima di ogni lettura',
+      'Le scritture restano in RAM e arrivano alla flash solo allo spegnimento',
     ],
     'Scrivere in sequenza su pagine già cancellate evita di cancellare a ogni scrittura; la mapping table indica dove sta la versione corrente.',
     [
       'Sarebbe la mappatura fissa.',
       'Non esiste alcun disco rigido.',
       'La lettura non richiede cancellazione.',
+      'I dati si scrivono subito su pagine libere, senza aspettare.',
     ],
   ],
   [
@@ -161,12 +183,14 @@ const ROWS: Row[] = [
       'A registrare l’ordine di arrivo delle richieste',
       'A conservare il contenuto dei blocchi cancellati fino al successivo ciclo di programmazione della stessa pagina',
       'A contare il numero di processi che usano l’SSD',
+      'A elencare i file presenti sull’SSD con i loro permessi',
     ],
     'Senza la tabella non si saprebbe dove si trovano i dati dopo ogni riscrittura in una nuova posizione.',
     [
       'Non è la coda dello scheduler.',
       'Un blocco cancellato non conserva dati.',
       'Non riguarda i processi.',
+      'File e permessi li conosce il file system, non l’FTL.',
     ],
   ],
   [
@@ -177,12 +201,14 @@ const ROWS: Row[] = [
       'Una mappatura per blocco è più flessibile e richiede più memoria',
       'Non c’è differenza di memoria tra le due soluzioni',
       'La mappatura per pagina non permette di usare il log-structuring',
+      'Una mappatura per pagina obbliga a cancellare una pagina per volta',
     ],
     'Più fine è la granularità, più voci servono nella tabella; una mappatura grossolana costringe a copie più ampie per piccoli aggiornamenti.',
     [
       'La mappatura per blocco è la meno flessibile.',
       'Il numero di voci cambia molto.',
       'La mappatura per pagina è tipica del log-structuring.',
+      'La cancellazione resta per blocco, con qualunque mappatura.',
     ],
   ],
   [
@@ -193,12 +219,14 @@ const ROWS: Row[] = [
       'La cancellazione dei file temporanei da parte del SO',
       'Il recupero della memoria del kernel non più usata',
       'La rimozione dei settori difettosi dalla superficie magnetica',
+      'La riscrittura periodica di tutte le pagine per rinfrescarne la carica',
     ],
     'Dato che le pagine non si sovrascrivono, si accumulano copie obsolete; la garbage collection libera interi blocchi.',
     [
       'Riguarda il firmware dell’SSD, non i file.',
       'Non riguarda la memoria del kernel.',
       'Gli SSD non hanno superfici magnetiche.',
+      'Si copiano solo le pagine valide dei blocchi da recuperare.',
     ],
   ],
   [
@@ -209,12 +237,14 @@ const ROWS: Row[] = [
       'Nessun costo, perché avviene in background',
       'Solo un aumento della memoria cache del SO',
       'Solo il tempo di cancellazione delle pagine valide',
+      'La perdita delle pagine valide del blocco ripulito',
     ],
     'Copiare pagine valide e cancellare blocchi consuma banda interna e cicli P/E, e può interferire con le richieste dell’host.',
     [
       'Il lavoro in background sottrae comunque risorse.',
       'Non riguarda la cache del SO.',
       'Occorre anche copiare le pagine valide.',
+      'Le pagine valide vengono prima copiate altrove.',
     ],
   ],
   [
@@ -225,12 +255,14 @@ const ROWS: Row[] = [
       'Il rapporto tra dati letti e dati scritti dall’applicazione',
       'L’aumento di tensione necessario per scrivere una cella',
       'La compressione dei dati prima della scrittura',
+      'Il rapporto tra la capacità fisica dell’SSD e quella visibile all’utente',
     ],
     'La garbage collection e la riorganizzazione interna fanno scrivere sulla flash più dati di quelli inviati dall’host.',
     [
       'Non è un rapporto lettura/scrittura.',
       'Non riguarda la tensione elettrica.',
       'La compressione ridurrebbe le scritture.',
+      'Quello misura l’over-provisioning.',
     ],
   ],
   [
@@ -241,12 +273,14 @@ const ROWS: Row[] = [
       'Disporre di molto spazio libero inutilizzato',
       'Scrivere solo in modo rigorosamente sequenziale e con TRIM attivo e con molto spazio riservato',
       'Usare celle SLC invece di TLC',
+      'Leggere molte volte gli stessi file',
     ],
     'Se i blocchi da ripulire contengono molti dati validi, bisogna copiarne molti per ogni blocco liberato.',
     [
       'Più spazio libero riduce la copia.',
       'Il pattern sequenziale tende a ridurla.',
       'Il tipo di cella non determina il rapporto di copia.',
+      'Le letture non generano copie interne dovute alla garbage collection.',
     ],
   ],
   [
@@ -257,9 +291,15 @@ const ROWS: Row[] = [
       'La riduzione della temperatura di funzionamento dell’SSD',
       'L’ordinamento delle richieste in base alla posizione della testina e ridurre così il tempo di spostamento del braccio',
       'La compressione dei dati per risparmiare spazio',
+      'La scelta di scrivere sempre nello stesso blocco finché non si guasta',
     ],
     'Poiché ogni blocco sopporta un numero limitato di cicli P/E, l’FTL sposta le scritture sui blocchi meno usurati.',
-    ['Non riguarda la temperatura.', 'Gli SSD non hanno testine.', 'Non comprime i dati.'],
+    [
+      'Non riguarda la temperatura.',
+      'Gli SSD non hanno testine.',
+      'Non comprime i dati.',
+      'È esattamente ciò che il wear leveling evita.',
+    ],
   ],
   [
     2,
@@ -269,12 +309,14 @@ const ROWS: Row[] = [
       'Perché i dati statici sono più soggetti a errori di lettura',
       'Perché il TRIM funziona solo su dati modificati',
       'Perché i blocchi statici non possono essere letti',
+      'Perché i dati statici occupano più pagine di quelli dinamici',
     ],
     'Spostando i dati statici su blocchi più usurati si rimettono in circolazione i blocchi poco consumati.',
     [
       'Il motivo è l’uniformità dell’usura.',
       'TRIM non ha questo vincolo.',
       'I dati statici si leggono normalmente.',
+      'La dimensione non dipende da quanto spesso cambia un dato.',
     ],
   ],
   [
@@ -285,12 +327,14 @@ const ROWS: Row[] = [
       'A cancellare immediatamente e fisicamente tutto il contenuto del disco per prepararlo a un nuovo utilizzo da parte del SO',
       'A ridurre la dimensione di un file sul file system',
       'A ordinare le richieste in coda per ridurre il seek',
+      'A chiedere all’SSD di scrivere subito i dati rimasti in cache',
     ],
     'Dopo la cancellazione di un file, il file system non avvisa il dispositivo; TRIM colma questa lacuna e riduce l’amplificazione.',
     [
       'Non cancella tutto il disco.',
       'Non modifica la dimensione dei file.',
       'Non ha a che fare con lo scheduling.',
+      'Per quello c’è il comando di flush, usato da `fsync`.',
     ],
   ],
   [
@@ -301,12 +345,14 @@ const ROWS: Row[] = [
       'Perché la mapping table viene azzerata a ogni cancellazione e l’intero contenuto va ricostruito da zero ogni volta',
       'Perché le celle perdono il contenuto dopo un certo tempo',
       'Perché il SO è costretto a usare lo scheduler FCFS',
+      'Perché l’SSD smette di distribuire l’usura tra i blocchi',
     ],
     'Il firmware non sa che i dati non servono più: li tratta come validi, restringendo lo spazio recuperabile.',
     [
       'La tabella non si azzera.',
       'Non è un problema di ritenzione.',
       'Lo scheduler non è collegato.',
+      'Il wear leveling continua: aumenta però il numero di pagine da spostare.',
     ],
   ],
   [
@@ -317,12 +363,14 @@ const ROWS: Row[] = [
       'L’assegnazione di più processi di quanti l’SSD riesca a gestire',
       'La copia di ogni scrittura su due SSD diversi',
       'L’allocazione di una cache di grandi dimensioni nella RAM del SO per velocizzare le scritture dell’SSD',
+      'La promessa di più spazio di quello realmente installato',
     ],
     'Più spazio di riserva significa più blocchi liberi disponibili, quindi minore write amplification e prestazioni più stabili.',
     [
       'Non riguarda i processi.',
       'Quello è il mirroring.',
       'Si tratta di capacità interna, non di RAM.',
+      'Qui la flash installata è più di quella dichiarata, non meno.',
     ],
   ],
   [
@@ -333,12 +381,14 @@ const ROWS: Row[] = [
       'Aumenta la capacità visibile e la write amplification in modo significativo, per via della tabella più grande',
       'Non ha effetti, perché la flash non si consuma',
       'Aumenta la durata ma peggiora la latenza di lettura',
+      'Elimina la necessità di cancellare i blocchi',
     ],
     'Con più spazio libero la garbage collection trova blocchi con poche pagine valide, copiando meno.',
     [
       'La capacità visibile non cresce.',
       'La flash si consuma con i cicli P/E.',
       'Non peggiora la latenza di lettura.',
+      'Le cancellazioni restano, ma diventano meno frequenti.',
     ],
   ],
   [
@@ -349,12 +399,14 @@ const ROWS: Row[] = [
       'Perché gli SSD non possono avere una coda di richieste',
       'Perché l’ordinamento delle richieste riduce il tempo di cancellazione dei blocchi e quindi il consumo energetico',
       'Perché gli SSD richiedono scheduler che massimizzano la distanza dei blocchi',
+      'Perché negli SSD tutte le richieste hanno la stessa dimensione',
     ],
     'Per SSD e NVMe contano parallelismo e bassa latenza; ordinare per posizione è inutile e può solo aggiungere overhead.',
     [
       'Hanno anzi code multiple.',
       'L’ordinamento non cambia il costo di cancellazione.',
       'Nessuno scheduler cerca di massimizzare le distanze.',
+      'Le dimensioni variano: a mancare è la distanza meccanica.',
     ],
   ],
   [
@@ -365,9 +417,15 @@ const ROWS: Row[] = [
       'Ordina le richieste per minimizzare lo spostamento della testina',
       'Garantisce a ogni processo una quota di banda proporzionale',
       'Assegna ad ogni richiesta una scadenza e la serve entro quel termine stabilito dal driver per ogni processo',
+      'Scarta le richieste quando il dispositivo è occupato',
     ],
     'Con dispositivi veloci e con molte code, come NVMe, è la scelta con minor overhead.',
-    ['Quello descrive un algoritmo di tipo elevatore.', 'Quello è BFQ.', 'Quello è mq-deadline.'],
+    [
+      'Quello descrive un algoritmo di tipo elevatore.',
+      'Quello è BFQ.',
+      'Quello è mq-deadline.',
+      'Nessuna richiesta viene scartata: si inoltrano quasi così come arrivano.',
+    ],
   ],
   [
     2,
@@ -377,9 +435,15 @@ const ROWS: Row[] = [
       'Serve ogni processo in modo proporzionale al suo peso di banda',
       'Non riordina nulla e passa tutto al dispositivo',
       'Regola dinamicamente la profondità di coda in base alla latenza misurata',
+      'Ogni processo ha un tempo massimo di vita, oltre il quale viene terminato',
     ],
     'Le letture hanno scadenze più brevi delle scritture: la scadenza limita l’attesa massima di ogni richiesta.',
-    ['Quello è BFQ.', 'Quello è none.', 'Quello è Kyber.'],
+    [
+      'Quello è BFQ.',
+      'Quello è none.',
+      'Quello è Kyber.',
+      'La scadenza riguarda la singola richiesta di I/O.',
+    ],
   ],
   [
     2,
@@ -389,12 +453,14 @@ const ROWS: Row[] = [
       'Massimizzare l’uso dell’SSD ignorando le priorità dei processi',
       'Disattivare l’ordinamento delle richieste per dispositivi flash',
       'Tentare di raggiungere la minima distanza della testina in ogni caso anche a scapito dei processi interattivi',
+      'Servire le richieste nell’ordine dei numeri di blocco, senza eccezioni',
     ],
     'BFQ ha più overhead, ma offre buona reattività su dischi lenti e su desktop con carichi misti.',
     [
       'L’equità tra processi è proprio il suo scopo.',
       'Quella è la logica di none.',
       'La distanza della testina non è l’obiettivo principale.',
+      'L’ordine può aiutare, ma l’obiettivo è dividere la banda in modo equo.',
     ],
   ],
   [
@@ -402,12 +468,18 @@ const ROWS: Row[] = [
     'Quale idea caratterizza lo scheduler Kyber?',
     'Limita la profondità delle code per tipo di richiesta in modo da rispettare obiettivi di latenza su dispositivi veloci',
     [
-      'Ordina le richieste in base a un’ascensore bidirezionale',
+      'Ordina le richieste in base a un ascensore bidirezionale',
       'Assegna un budget di settori a ogni processo',
       'Serve le richieste in ordine strettamente FCFS e senza controlli',
+      'Rimanda tutte le scritture finché non ci sono più letture in coda',
     ],
     'Kyber è leggero e pensato per SSD veloci: regola il numero di richieste in volo per rispettare latenze obiettivo.',
-    ['Non è un algoritmo a elevatore.', 'Quello è BFQ.', 'Non è un semplice FCFS.'],
+    [
+      'Non è un algoritmo a elevatore.',
+      'Quello è BFQ.',
+      'Non è un semplice FCFS.',
+      'Le scritture hanno un loro obiettivo di latenza, non restano ferme.',
+    ],
   ],
   [
     3,
@@ -417,12 +489,14 @@ const ROWS: Row[] = [
       'BFQ, perché ottimizza i movimenti della testina',
       'Un elevatore con C-SCAN, perché riduce i tempi di seek meccanici tra le pagine flash',
       'FCFS con coda singola per evitare il parallelismo',
+      'SSTF, perché accorcia la distanza tra i blocchi richiesti',
     ],
     'Con NVMe, che offre più code, l’overhead dello scheduler diventa un collo di bottiglia: meglio non riordinare o farlo molto poco.',
     [
       'BFQ è più pesante e non guarda alle testine.',
       'Non esistono seek in un SSD.',
       'Il parallelismo è un vantaggio da sfruttare.',
+      'Su un SSD la distanza tra blocchi non costa tempo.',
     ],
   ],
   [
@@ -433,12 +507,14 @@ const ROWS: Row[] = [
       'none, perché i dischi riordinano da soli ogni richiesta con precisione e non serve altro',
       'Nessuno, perché l’ordine non influisce mai sui tempi di un hard disk',
       'Kyber, perché i dischi magnetici hanno code parallele molto profonde',
+      'FCFS, perché l’ordine di arrivo riduce al minimo il movimento del braccio',
     ],
     'Su dischi lenti l’ordinamento riduce i seek e l’equità evita che un processo monopolizzi l’accesso.',
     [
       'Il disco non può sostituire del tutto lo scheduler.',
       'Nel disco l’ordine ha grande influenza sul seek.',
       'Kyber è pensato per dispositivi veloci.',
+      'L’ordine di arrivo fa di solito muovere il braccio di più.',
     ],
   ],
   [
@@ -449,12 +525,14 @@ const ROWS: Row[] = [
       'Perché gli SSD non accettano richieste dal kernel',
       'Perché le richieste non possono più essere ordinate',
       'Perché la memoria virtuale non funziona con la flash',
+      'Perché gli SSD hanno bisogno di seek più lunghi',
     ],
     'Le code per CPU e per dispositivo (blk-mq) riducono la contesa e consentono di sfruttare il parallelismo.',
     [
       'Il kernel invia normalmente richieste all’SSD.',
       'Possono ancora essere ordinate, ma non è utile.',
       'Non c’è relazione con la memoria virtuale.',
+      'Gli SSD non hanno seek: il limite era la coda unica nel kernel.',
     ],
   ],
   [
@@ -465,12 +543,14 @@ const ROWS: Row[] = [
       'Elimina la necessità del TRIM',
       'Rende inutile la mapping table',
       'Evita completamente la cancellazione dei blocchi e ne azzera il consumo di cicli P/E nel tempo',
+      'Raddoppia la capacità disponibile per l’utente',
     ],
     'Meno richieste significa meno overhead di gestione e comandi più grandi, più adatti alla flash.',
     [
       'TRIM ha scopo diverso.',
       'La mapping table serve comunque.',
       'Le cancellazioni restano necessarie.',
+      'Unire richieste non cambia lo spazio: riduce i comandi inviati.',
     ],
   ],
 ];

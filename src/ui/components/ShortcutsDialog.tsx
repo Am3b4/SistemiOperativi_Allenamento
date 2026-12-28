@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'preact/hooks';
 
 const SHORTCUTS: { keys: string; desc: string }[] = [
   {
-    keys: '1–4 / A–D',
+    keys: '1–5 / A–E',
     desc: 'Seleziona l’opzione di risposta (Allenamento, Ripasso, Sprint, Simulazione)',
   },
   {

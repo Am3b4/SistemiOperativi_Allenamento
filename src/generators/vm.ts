@@ -1,7 +1,7 @@
 // Generatori della famiglia 'vm' (Lez. 2.7): algoritmi di rimpiazzo delle pagine e tempo di
 // accesso effettivo con page fault. Risposte e distrattori sono calcolati da `engine/replacement`.
 
-import type { Difficulty, Generator, QuestionData } from '../engine/question';
+import type { Difficulty, Distractors, Generator, Notes, QuestionData } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import {
   eat,
@@ -147,8 +147,8 @@ function renderRepl(spec: ReplSpec, r: Rng, d: Difficulty): QuestionData {
   const table = trace(res);
   let stem: string;
   let answer: string;
-  let distractors: [string, string, string];
-  let notes: [string?, string?, string?];
+  let distractors: Distractors;
+  let notes: Notes;
   let summary: string;
 
   if (metric === 'faults') {
@@ -217,7 +217,10 @@ function renderRepl(spec: ReplSpec, r: Rng, d: Difficulty): QuestionData {
       note: 'Sono le ultime pagine riferite (come in LRU), non quelle residenti con questa politica.',
     });
     const all = [...new Set(refs)].sort((a, b) => a - b);
-    const fallbacks = subsets(all, res.finalSet.length).map(setText);
+    const fallbacks = [
+      ...subsets(all, res.finalSet.length),
+      ...(all.length < res.finalSet.length + 2 ? subsets(all, res.finalSet.length - 1) : []),
+    ].map(setText);
     distractors = pickDistractors(
       answer,
       cands.map((c) => c.v),
@@ -247,6 +250,9 @@ function renderRepl(spec: ReplSpec, r: Rng, d: Difficulty): QuestionData {
       v: String(st.page),
       note: 'È la pagina appena richiesta: viene caricata, non sfrattata.',
     });
+    const free = 'Nessuna: c’è ancora un frame libero';
+    if (new Set(refs).size < 5)
+      cands.push({ v: free, note: 'I frame sono già tutti occupati: serve una vittima.' });
     const fallbacks = [...new Set(refs)].map(String);
     distractors = pickDistractors(
       answer,
@@ -372,7 +378,7 @@ function genEat(r: Rng, d: Difficulty): QuestionData {
     stem,
     answer: o.answer,
     distractors: o.distractors,
-    notes: o.values.map((v) => noteFor(cands, v, (a, b) => a === b)) as [string?, string?, string?],
+    notes: o.values.map((v) => noteFor(cands, v, (a, b) => a === b)) as Notes,
     explanation,
     sourceRef: 'Lez. 2.7',
   };

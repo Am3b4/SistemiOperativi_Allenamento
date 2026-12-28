@@ -36,6 +36,7 @@ import {
   ptGeometry,
   simulateArray,
 } from '../../src/engine/tlb';
+import { pow2Bytes } from '../../src/generators/brevi';
 import {
   REPL_POLICIES,
   eat,
@@ -409,5 +410,15 @@ describe('guida rimpiazzo', () => {
     expect(md).toContain('4 fault invece di 7');
     expect(pct(1 - fifo!.hitRate)).toBe('58.3');
     expect(md).toContain('41.7 % e 58.3 %');
+  });
+});
+
+describe('guida.tlb: copertura', () => {
+  it('numeri dell’esempio', () => {
+    expect(tlb).toContain(`128 · 4 KiB = **${pow2Bytes(7 + 12)}**`);
+    expect(tlb).toContain(`128 · 2 MiB = **${pow2Bytes(7 + 21)}**`);
+    expect(tlb).toMatch(new RegExp(`\\| ${(3 * 1024) / 4} +\\| non basta`));
+    expect(tlb).toMatch(new RegExp(`\\| ${Math.ceil(3 / 2)} +\\| basta`));
+    expect(tlb).toContain(`0.5 + 32 = **${((128 * 4) / 1024 + 16 * 2).toFixed(2)} MiB**`);
   });
 });

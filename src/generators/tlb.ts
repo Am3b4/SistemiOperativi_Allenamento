@@ -1,7 +1,7 @@
 // Generatori Lez. 2.6: EMAT con TLB, page table multilivello, hit/miss TLB su un array.
 // Risposte dal motore (`src/engine/tlb.ts`); distrattori da errori tipici con nota.
 
-import type { Difficulty, Generator } from '../engine/question';
+import type { Difficulty, Distractors, Generator, Notes } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import {
   emat,
@@ -16,7 +16,6 @@ import {
 } from '../engine/tlb';
 import { fmt, numericOptions, pickDistractors } from './util';
 
-type Notes = [string?, string?, string?];
 interface Cand {
   v: number;
   note: string;
@@ -26,19 +25,23 @@ interface TCand {
   note: string;
 }
 
+const GENERIC_NOTE = 'Valore vicino ma non ottenuto applicando le convenzioni date.';
+
 function numWithNotes(
   answer: number,
   cands: Cand[],
   r: Rng,
   opts: { decimals?: number; unit?: string } = {},
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const o = numericOptions(
     answer,
     cands.map((c) => c.v),
     r,
     opts,
   );
-  const notes = o.values.map((v) => cands.find((c) => Math.abs(c.v - v) < 1e-9)?.note) as Notes;
+  const notes = o.values.map(
+    (v) => cands.find((c) => Math.abs(c.v - v) < 1e-9)?.note ?? GENERIC_NOTE,
+  ) as Notes;
   return { answer: o.answer, distractors: o.distractors, notes };
 }
 
@@ -47,14 +50,14 @@ function textWithNotes(
   cands: TCand[],
   fallbacks: string[],
   r: Rng,
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const ds = pickDistractors(
     answer,
     cands.map((c) => c.v),
     fallbacks,
     r,
   );
-  const notes = ds.map((d) => cands.find((c) => c.v === d)?.note) as Notes;
+  const notes = ds.map((d) => cands.find((c) => c.v === d)?.note ?? GENERIC_NOTE) as Notes;
   return { answer, distractors: ds, notes };
 }
 

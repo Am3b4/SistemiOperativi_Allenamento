@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import * as F from '../../src/engine/filesystem';
 import * as S from '../../src/engine/storage-dev';
+import { pow2Bytes } from '../../src/generators/brevi';
 import { fmtBin } from '../../src/generators/fs';
 import disco from './guida.disco.md?raw';
 import fs from './guida.fs.md?raw';
@@ -308,5 +309,17 @@ describe('guida.fs', () => {
     expect(fs).toContain(
       `Data journaling: creat = ${jd}; write = 2 · 4 + 2 = ${wd}; totale **${jd + wd}**`,
     );
+  });
+});
+
+describe('guida.fs: limiti dati dai bit', () => {
+  it('volume, bitmap ed extent', () => {
+    expect(fs).toContain(`**${pow2Bytes(30 + 11)}**`);
+    expect(pow2Bytes(36)).toBe('64 GiB');
+    expect(fs).toContain(`**${36 - 12} bit**`);
+    expect(fs).toContain(`**${pow2Bytes(2 * 12 + 3)}**`);
+    expect(fs).toContain(`**${pow2Bytes(2 + 15 + 12)}**`);
+    expect(fs).toContain(`= **${pow2Bytes(32 + 12)}**`);
+    expect(fs).toContain(`= **${pow2Bytes(48 + 12)}**`);
   });
 });

@@ -1,14 +1,14 @@
 // Banca di teoria, Lez. 4.2: geometria del disco, tempo d'accesso, cache, scheduling (concetti).
 
-import type { BankItem, Difficulty } from '../../src/engine/question';
+import type { BankItem, Difficulty, Distractors, Notes } from '../../src/engine/question';
 
 type Row = [
   Difficulty,
   string,
   string,
-  [string, string, string],
+  Distractors,
   string,
-  [string, string, string],
+  Notes,
   Pick<BankItem, 'fixedOrder' | 'answerPos'>?,
 ];
 
@@ -21,12 +21,14 @@ const ROWS: Row[] = [
       'L’insieme di tutte le tracce alla stessa distanza dal centro',
       'Una faccia magnetizzata di un piatto',
       'Il braccio che regge la testina',
+      'Una pagina di memoria virtuale salvata nell’area di swap',
     ],
     'Ogni traccia è divisa in settori; il disco si presenta al SO come un array di settori (blocchi) indirizzabili.',
     [
       'Quello è un cilindro (considerando tutte le superfici).',
       'Quella è una superficie.',
       'Il braccio è parte meccanica, non un’unità di dati.',
+      'La pagina è un’unità della memoria virtuale: il disco lavora a settori.',
     ],
   ],
   [
@@ -37,12 +39,14 @@ const ROWS: Row[] = [
       'L’insieme dei settori con lo stesso numero su tutti i piatti, raggiungibili dal braccio',
       'Una singola testina che legge i dati',
       'Un blocco di dati nella cache del disco',
+      'Il percorso del braccio dal bordo del disco fino al centro',
     ],
     'Le tracce sono circonferenze concentriche attorno al mandrino su cui i dati sono registrati.',
     [
       'Non è un cilindro né un insieme trasversale.',
       'La testina è un componente meccanico.',
       'La cache non ha a che fare con la geometria.',
+      'Il movimento del braccio è il seek, non una traccia.',
     ],
   ],
   [
@@ -53,12 +57,14 @@ const ROWS: Row[] = [
       'Una singola traccia con il maggior numero di settori',
       'L’insieme dei settori di una singola traccia',
       'Il volume totale fisico dei piatti del disco',
+      'Il gruppo di settori che il file system riserva alle bitmap',
     ],
     'Le testine si muovono insieme: tutte le tracce di un cilindro sono accessibili con un solo posizionamento del braccio.',
     [
       'Non è una traccia singola.',
       'Quello è l’insieme dei settori di una traccia.',
       'Non è una misura di volume.',
+      'Il cilindro è una nozione fisica del disco, non del file system.',
     ],
   ],
   [
@@ -69,12 +75,14 @@ const ROWS: Row[] = [
       'Seek, interrupt e scheduling',
       'Latenza rotazionale, polling e accesso alla cache',
       'Seek, DMA e trasferimento',
+      'Trasferimento, cancellazione del blocco e latenza rotazionale',
     ],
     'Il tempo di I/O somma il posizionamento del braccio sulla traccia (seek), l’attesa del settore sotto la testina (rotazione) e il trasferimento dei dati.',
     [
       'Interrupt e scheduling non sono componenti fisiche del disco.',
       'Polling e cache non sono componenti del tempo di accesso.',
       'Il DMA riguarda il bus, non il disco.',
+      'La cancellazione a blocchi riguarda la memoria flash.',
     ],
   ],
   [
@@ -85,12 +93,14 @@ const ROWS: Row[] = [
       'L’attesa che il settore desiderato ruoti sotto la testina',
       'La lettura dei dati dalla superficie verso il buffer',
       'La verifica del checksum dopo il trasferimento',
+      'La scelta della prossima richiesta da servire nella coda',
     ],
     'Il seek è una componente meccanica spesso molto costosa; l’assestamento (settling) garantisce di essere centrati sulla traccia.',
     [
       'Quella è la latenza rotazionale.',
       'Quello è il trasferimento.',
       'Non fa parte del tempo meccanico di posizionamento.',
+      'È compito dello scheduler del disco, prima ancora di muovere il braccio.',
     ],
   ],
   [
@@ -101,12 +111,14 @@ const ROWS: Row[] = [
       'Il tempo di spostamento del braccio da una traccia all’altra, comprese accelerazione e assestamento',
       'Il tempo di invio dei dati dal buffer del disco al bus',
       'Il tempo di avvio del motore all’accensione',
+      'Il tempo che la richiesta passa in coda prima di essere servita',
     ],
     'Dopo il seek la testina deve attendere la rotazione del piatto; in media circa mezzo giro.',
     [
       'Quello è il seek.',
       'Quello fa parte del trasferimento.',
       'Il motore è già in rotazione durante le operazioni.',
+      'È l’attesa in coda, che dipende dal carico e non dalla rotazione.',
     ],
   ],
   [
@@ -117,12 +129,14 @@ const ROWS: Row[] = [
       'Esattamente un giro completo',
       'Circa un quarto di giro',
       'Zero, se i settori sono contigui sulla stessa traccia',
+      'Due giri, uno per cercare il settore e uno per leggerlo',
     ],
     'Il settore richiesto può trovarsi in qualunque posizione: in media si attende mezzo giro.',
     [
       'Un giro intero è il caso peggiore.',
       'Un quarto non è la media per posizioni uniformi.',
       'Zero vale solo in casi fortunati, non in media.',
+      'Il settore si legge appena passa: nel caso peggiore si aspetta un giro.',
     ],
   ],
   [
@@ -133,12 +147,14 @@ const ROWS: Row[] = [
       'Il trasferimento dei dati, che richiede sempre più tempo di ogni attesa',
       'Il tempo di esecuzione del driver nella CPU',
       'La verifica della cache del disco',
+      'L’aggiornamento della page table del processo',
     ],
     'Per blocchi piccoli, il trasferimento dura pochissimo rispetto ai movimenti meccanici di braccio e piatto.',
     [
       'Per blocchi piccoli il trasferimento è la parte minore.',
       'Il tempo di CPU è molto più piccolo dei tempi meccanici.',
       'Il controllo della cache è rapido.',
+      'Avviene in memoria, in un tempo trascurabile rispetto alla meccanica.',
     ],
   ],
   [
@@ -149,12 +165,14 @@ const ROWS: Row[] = [
       'Perché la testina del disco funziona più velocemente nelle letture sequenziali rispetto a quelle casuali',
       'Perché la cache del disco è maggiore per i dati sequenziali',
       'Perché il trasferimento sequenziale non passa dal bus',
+      'Perché le letture sequenziali vengono compresse dal controller',
     ],
     'Una volta posizionata la testina, i dati contigui scorrono sotto di essa senza nuovi spostamenti.',
     [
       'La velocità del trasferimento è la stessa; cambiano le attese.',
       'La differenza principale non dipende dalla dimensione della cache.',
       'Tutti i dati passano dal bus.',
+      'I dati non cambiano: si risparmiano i movimenti meccanici.',
     ],
   ],
   [
@@ -165,12 +183,14 @@ const ROWS: Row[] = [
       'Aree riservate del disco in cui sono memorizzati i settori difettosi e usate per rimpiazzarli in caso di errore',
       'Porzioni del disco assegnate a partizioni distinte del file system',
       'Gruppi di dischi che formano un array RAID',
+      'Porzioni di traccia lasciate vuote per separare un settore dall’altro',
     ],
     'Le tracce esterne hanno più spazio fisico e quindi più settori; a velocità angolare costante il trasferimento è più rapido all’esterno.',
     [
       'Quelle sono aree di remapping.',
       'Le partizioni sono una scelta logica del SO.',
       'RAID non è una proprietà della geometria.',
+      'Quelli sono spazi tra i settori, presenti in tutte le tracce.',
     ],
   ],
   [
@@ -181,12 +201,14 @@ const ROWS: Row[] = [
       'Nelle tracce interne, perché sono più vicine al mandrino',
       'È uguale in tutte le zone, poiché la rotazione è costante',
       'Nella traccia centrale, dove il braccio si muove meno',
+      'Nelle tracce usate più spesso, perché il disco le ricorda',
     ],
     'Con la stessa velocità di rotazione, più settori per giro significano più dati letti nell’unità di tempo.',
     [
       'Le interne hanno meno settori per giro.',
       'Il numero di settori per giro cambia con la zona.',
       'La posizione del braccio influisce sul seek, non sul trasferimento.',
+      'La cache può aiutare, ma il tasso di trasferimento dipende dai settori per giro.',
     ],
   ],
   [
@@ -197,12 +219,14 @@ const ROWS: Row[] = [
       'A distribuire uniformemente le scritture per evitare l’usura del disco',
       'A ridurre il numero di tracce necessarie per un file',
       'A ordinare le richieste in base alla vicinanza della testina',
+      'A numerare i settori al contrario sulle tracce dispari',
     ],
     'Il passaggio alla traccia vicina richiede tempo; senza sfasamento il settore atteso sarebbe già passato e servirebbe quasi un giro in più.',
     [
       'L’usura distribuita riguarda gli SSD.',
       'Non cambia il numero di tracce.',
       'Quello è lo scheduling.',
+      'La numerazione prosegue: i settori sono solo spostati di qualche posizione.',
     ],
   ],
   [
@@ -213,12 +237,14 @@ const ROWS: Row[] = [
       'La tabella dei blocchi liberi del file system',
       'L’elenco ordinato delle richieste in attesa nella coda del SO',
       'Il codice del driver del dispositivo',
+      'Una copia di tutti gli inode del volume',
     ],
     'La cache del disco riduce i tempi di accesso ripetuti e consente di accettare scritture prima che siano sul supporto.',
     [
       'Il file system non risiede nella cache interna del disco.',
       'La coda del SO è nella memoria principale.',
       'Il driver sta nel kernel.',
+      'Il disco non conosce gli inode: tiene in cache settori.',
     ],
   ],
   [
@@ -229,12 +255,14 @@ const ROWS: Row[] = [
       'Il write-through segnala il completamento quando i dati sono in cache; il write-back dopo la scrittura sul supporto magnetico',
       'Entrambe attendono la scrittura sul supporto ma differiscono per la dimensione della cache',
       'Il write-back non scrive mai i dati sul supporto',
+      'Il write-back usa la cache in lettura, il write-through soltanto in scrittura',
     ],
     'Il write-back è più rapido ma, se manca l’alimentazione, i dati non ancora scritti si perdono; il write-through è più sicuro e più lento.',
     [
       'Le definizioni sono invertite.',
       'La differenza riguarda il momento della conferma.',
       'I dati vengono comunque scritti, in un secondo momento.',
+      'Entrambe riguardano le scritture: cambia il momento della conferma.',
     ],
   ],
   [
@@ -245,12 +273,14 @@ const ROWS: Row[] = [
       'Le letture successive restituiscono sempre dati obsoleti',
       'Il disco non può più eseguire scritture sequenziali',
       'La testina rischia di danneggiare la superficie del piatto',
+      'Il disco finisce per servire soltanto letture',
     ],
     'Il SO crede che i dati siano persistenti, ma sono ancora in memoria volatile: servono flush o barriere per garantire l’ordine e la durabilità.',
     [
       'Le letture sono servite correttamente dalla cache.',
       'Le scritture sequenziali non sono impedite.',
       'Non c’è alcun rischio fisico per la testina.',
+      'Le scritture proseguono, ma l’ordine e la durabilità non sono più garantiti.',
     ],
   ],
   [
@@ -261,9 +291,15 @@ const ROWS: Row[] = [
       'Si serve sempre la richiesta più vicina alla testina',
       'La testina scorre da un estremo all’altro servendo le richieste incontrate lungo la sua direzione di marcia',
       'Si serve per prima la richiesta con il minor tempo di rotazione',
+      'Le richieste vengono unite e servite tutte alla fine della giornata',
     ],
     'FCFS è equo ma ignora la geometria, con molti spostamenti inutili del braccio.',
-    ['Quello è SSTF.', 'Quello è SCAN.', 'Quello è SPTF.'],
+    [
+      'Quello è SSTF.',
+      'Quello è SCAN.',
+      'Quello è SPTF.',
+      'FCFS non rimanda né unisce: segue l’ordine di arrivo.',
+    ],
   ],
   [
     1,
@@ -273,9 +309,15 @@ const ROWS: Row[] = [
       'Sceglie la richiesta arrivata per prima',
       'Sceglie la richiesta con il minor numero di settori da leggere tra quelle pendenti',
       'Sceglie in modo casuale tra le richieste pendenti',
+      'Sceglie la richiesta con la scadenza più vicina',
     ],
     'SSTF riduce il movimento del braccio, ma può privilegiare alcune richieste a scapito di altre.',
-    ['Quello è FCFS.', 'La dimensione della richiesta non è il criterio.', 'Non è casuale.'],
+    [
+      'Quello è FCFS.',
+      'La dimensione della richiesta non è il criterio.',
+      'Non è casuale.',
+      'È il criterio degli scheduler a scadenza, come mq-deadline.',
+    ],
   ],
   [
     2,
@@ -285,12 +327,14 @@ const ROWS: Row[] = [
       'Un movimento maggiore del braccio rispetto a FCFS',
       'L’impossibilità di essere implementato dal SO',
       'Il deadlock tra richieste di lettura e di scrittura',
+      'La perdita delle richieste quando la coda supera una certa lunghezza',
     ],
     'Se arrivano sempre richieste vicine alla posizione corrente, quelle remote non vengono mai scelte.',
     [
       'SSTF riduce il movimento rispetto a FCFS.',
       'È implementabile, conoscendo la traccia delle richieste.',
       'Non c’è relazione con il deadlock.',
+      'Nessuna richiesta va persa: alcune aspettano troppo.',
     ],
   ],
   [
@@ -301,9 +345,15 @@ const ROWS: Row[] = [
       'La testina serve sempre la richiesta più vicina, a prescindere dalla direzione',
       'La testina serve in una sola direzione e al termine ritorna all’inizio senza servire nulla e riparte da capo ogni ciclo',
       'La testina serve le richieste nell’ordine di arrivo',
+      'La testina resta al centro del disco e si sposta solo per le richieste urgenti',
     ],
     'SCAN evita la starvation perché ogni richiesta è raggiunta entro un ciclo di andata e ritorno.',
-    ['Quello è SSTF.', 'Quella è C-SCAN.', 'Quello è FCFS.'],
+    [
+      'Quello è SSTF.',
+      'Quella è C-SCAN.',
+      'Quello è FCFS.',
+      'SCAN attraversa il disco da un estremo all’altro.',
+    ],
   ],
   [
     2,
@@ -313,9 +363,15 @@ const ROWS: Row[] = [
       'Serve le richieste in entrambe le direzioni, fermandosi all’ultima richiesta, senza mai tornare indietro a vuoto',
       'Serve la richiesta con minor rotazione prima delle altre',
       'Suddivide il disco in cilindri e li serve a rotazione',
+      'Serve sempre la richiesta sul cilindro con più dati',
     ],
     'C-SCAN (circular SCAN) tratta il disco come una lista circolare, con tempi di attesa più omogenei.',
-    ['Quello è LOOK.', 'Quello è SPTF.', 'Non esiste una suddivisione di questo tipo.'],
+    [
+      'Quello è LOOK.',
+      'Quello è SPTF.',
+      'Non esiste una suddivisione di questo tipo.',
+      'La quantità di dati non conta: si segue la posizione.',
+    ],
   ],
   [
     3,
@@ -325,12 +381,14 @@ const ROWS: Row[] = [
       'Perché riduce a zero il tempo di seek totale',
       'Perché serve sempre le richieste in ordine di arrivo',
       'Perché evita la latenza rotazionale usando il track skew',
+      'Perché assegna a ogni processo lo stesso numero di richieste',
     ],
     'In SCAN le tracce intermedie sono attraversate due volte per ciclo, quelle estreme una; C-SCAN ha un periodo uguale per tutte.',
     [
       'Il seek non si annulla.',
       'Non rispetta l’ordine di arrivo.',
       'Il track skew è una proprietà della geometria.',
+      'L’equità è tra posizioni sul disco, non tra processi.',
     ],
   ],
   [
@@ -341,12 +399,14 @@ const ROWS: Row[] = [
       'LOOK serve le richieste in ordine di arrivo',
       'LOOK serve solo le richieste di lettura',
       'LOOK è identico a SCAN salvo che usa due testine',
+      'LOOK torna all’inizio senza servire, mentre SCAN inverte la direzione',
     ],
     'LOOK evita spostamenti inutili fino al bordo quando oltre non ci sono richieste; C-LOOK è la variante circolare.',
     [
       'Non segue l’ordine di arrivo.',
       'Non distingue letture e scritture.',
       'Il numero di testine non c’entra.',
+      'Il ritorno a vuoto è di C-SCAN e C-LOOK.',
     ],
   ],
   [
@@ -357,12 +417,14 @@ const ROWS: Row[] = [
       'Non possono essere usati per richieste di scrittura',
       'Richiedono di conoscere in anticipo tutte le richieste future prima di poter scegliere quale servire',
       'Funzionano solo su dischi con una sola traccia',
+      'Considerano solo il trasferimento e ignorano il seek',
     ],
     'Il tempo di rotazione, comparabile al seek, richiede di sapere dove si trova il settore: l’idea di SPTF.',
     [
       'Si applicano a letture e scritture.',
       'Operano sulle richieste già presenti, non future.',
       'Non c’è tale restrizione.',
+      'È il contrario: guardano proprio la distanza in tracce.',
     ],
   ],
   [
@@ -373,9 +435,15 @@ const ROWS: Row[] = [
       'Solo la distanza in tracce dalla testina',
       'Solo la dimensione dei dati da trasferire',
       'L’ordine di arrivo delle richieste',
+      'La somma dei tempi di attesa di tutti i processi pronti',
     ],
     'SPTF (o SATF) considera anche la rotazione, ma richiede di conoscere la geometria interna del disco.',
-    ['Quello è SSTF.', 'Non ottimizza il trasferimento.', 'Quello è FCFS.'],
+    [
+      'Quello è SSTF.',
+      'Non ottimizza il trasferimento.',
+      'Quello è FCFS.',
+      'SPTF ordina richieste di disco, non processi.',
+    ],
   ],
   [
     2,
@@ -385,12 +453,14 @@ const ROWS: Row[] = [
       'Perché il SO non può ordinare le richieste di I/O',
       'Perché il disco è molto più veloce della CPU',
       'Perché il SO ha accesso solo alle richieste di scrittura, mentre il disco gestisce da solo le letture',
+      'Perché il disco conosce i processi che hanno fatto le richieste',
     ],
     'Il SO vede il disco come un array di blocchi; il disco sa quale settore è sotto la testina e può scegliere con precisione.',
     [
       'Il SO può ordinare, e infatti lo fa in parte.',
       'Non è questa la ragione.',
       'Il SO vede tutte le richieste.',
+      'Il disco vede solo numeri di blocco: i processi li conosce il SO.',
     ],
   ],
   [
@@ -401,12 +471,14 @@ const ROWS: Row[] = [
       'Unire due dischi in un unico volume logico',
       'Eseguire insieme le richieste dei diversi processi in un solo trasferimento',
       'Copiare le richieste nella cache del disco',
+      'Rimandare le scritture finché il disco non è inattivo',
     ],
     'Meno richieste significa meno overhead; per esempio due letture di blocchi consecutivi diventano un’unica lettura.',
     [
       'Quello è un volume logico.',
       'Si uniscono richieste adiacenti, non tutte.',
       'Non c’entra la cache.',
+      'Rimandare aiuta a trovare richieste vicine, ma l’unione è un’altra cosa.',
     ],
   ],
   [
@@ -417,12 +489,14 @@ const ROWS: Row[] = [
       'Si rilegge in anticipo l’intero disco nella cache',
       'Si scrivono i dati prima che il processo li abbia prodotti',
       'Si sposta la testina verso la prossima richiesta prima della fine della precedente per anticipare il tempo di rotazione e risparmiare un giro',
+      'Si assegna una priorità più alta ai processi che leggono di meno',
     ],
     'Evita la falsa inattività (deceptive idleness): processi con letture dipendenti sembrano inattivi tra una richiesta e l’altra, e lo scheduler li penalizza spostandosi altrove.',
     [
       'Non è prefetching dell’intero disco.',
       'Non scrive dati non prodotti.',
       'La testina non si sposta prima di aver finito.',
+      'Conta il tempo di attesa prima di muovere la testina, non la priorità.',
     ],
   ],
   [
@@ -433,12 +507,14 @@ const ROWS: Row[] = [
       'SCAN, perché serve le richieste in un solo verso',
       'C-SCAN, perché lascia a lungo senza servizio le tracce all’inizio',
       'FCFS, perché serve le richieste vicine prima delle lontane',
+      'LOOK, perché non arriva mai fino alle tracce esterne',
     ],
     'SSTF è l’unico dei quattro che può causare starvation; gli altri garantiscono un limite al ritardo.',
     [
       'SCAN visita ogni traccia a ogni passata.',
       'In C-SCAN ogni traccia è servita a ogni ciclo.',
       'FCFS non guarda la posizione.',
+      'LOOK arriva fino all’ultima richiesta pendente, quindi serve anche quelle.',
     ],
   ],
   [
@@ -449,12 +525,14 @@ const ROWS: Row[] = [
       'Più lento, perché richiede più seek',
       'Equivalente, perché il trasferimento domina sempre in entrambi i casi',
       'Possibile solo con la cache disattivata',
+      'Più veloce solo se i dati sono già compressi',
     ],
     'La banda sequenziale di un disco è di ordini di grandezza superiore a quella casuale.',
     [
       'Il sequenziale riduce i seek.',
       'Nel casuale dominano seek e rotazione.',
       'La cache non vieta il sequenziale.',
+      'La compressione non c’entra: si evitano seek e rotazioni.',
     ],
   ],
 ];

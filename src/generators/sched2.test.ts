@@ -40,7 +40,7 @@ describe('sched2: proprietà generali', () => {
           expect(validateItem({ ...a, kind })).toEqual([]);
           expect(a.difficulty).toBe(d);
           expect(a.sourceRef).toBe('Lez. 2.3');
-          expect(a.notes).toHaveLength(3);
+          expect(a.notes).toHaveLength(4);
         }
     });
   }

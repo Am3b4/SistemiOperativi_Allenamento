@@ -16,6 +16,7 @@ import {
   type TicketEvent,
   type Vec,
 } from '../../src/engine/concurrency';
+import { semCount } from '../../src/generators/brevi';
 import conc from './guida.concorrenza.md?raw';
 import dead from './guida.deadlock.md?raw';
 
@@ -212,5 +213,25 @@ describe('guida.deadlock: rilevamento', () => {
   it('errore tipico: nessuna restituzione', () => {
     const d = detectDeadlock(alloc, req, avail, { noRelease: true });
     expect(dead).toContain(`sembrerebbero in deadlock ${d.deadlocked.map(P).join(', ')}`);
+  });
+});
+
+describe('guida.concorrenza: valore di un semaforo', () => {
+  it('semaforo a 4, 7 wait, 2 post: stessi numeri del simulatore', () => {
+    const waits: SemOp[] = Array.from({ length: 7 }, (_, i) => ({ thread: i + 1, op: 'wait' }));
+    const posts: SemOp[] = [1, 2].map((thread) => ({ thread, op: 'post' }));
+    const row = (label: string, ops: SemOp[], bold: string) => {
+      const px = semRun(4, ops, { model: 'posix' });
+      const dj = semRun(4, ops, { model: 'dijkstra' });
+      expect(dj.blocked).toEqual(px.blocked);
+      const dv = dj.value < 0 ? `−${-dj.value}` : `${dj.value}`;
+      const k = px.blocked.length;
+      expect(conc).toContain(
+        `| ${label} | ${7 - k} | ${k} | ${bold}${px.value}${bold} | ${bold}${dv}${bold} |`,
+      );
+      expect(semCount(4, 7, ops.length - 7)).toMatchObject({ blocked: k, value: px.value });
+    };
+    row('dopo le 7 `wait`', waits, '');
+    row('dopo le 2 `post`', [...waits, ...posts], '**');
   });
 });

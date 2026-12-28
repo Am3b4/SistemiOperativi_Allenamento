@@ -19,7 +19,7 @@ const CARDS: { route: RouteId; params?: string[]; title: string; text: string }[
   {
     route: 'simulazione',
     title: 'Simulazione',
-    text: '48 domande in 30 minuti, +2 / 0 / −1, voto come all’appello.',
+    text: '48 domande a 5 opzioni in 50 minuti, +2 / 0 / −1, voto come all’appello.',
   },
   {
     route: 'ripasso',

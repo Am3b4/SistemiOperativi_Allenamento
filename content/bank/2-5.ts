@@ -72,12 +72,14 @@ export const BANK: BankItem[] = [
       'Dividere la memoria fisica in blocchi tutti della stessa dimensione fissa',
       'Usare un’unica coppia base/bounds per l’intero processo, qualunque sia la sua struttura',
       'Suddividere il processo in thread, ciascuno con un proprio scheduler',
+      'Tenere in RAM solo i segmenti usati nell’ultimo secondo',
     ],
     'Ogni segmento può stare in un punto diverso della RAM, quindi lo spazio inutilizzato tra heap e stack non occupa memoria fisica.',
     [
       'La divisione in blocchi di dimensione fissa è la paginazione, non la segmentazione.',
       'Un’unica coppia base/bounds per l’intero processo corrisponde alla rilocazione semplice.',
       'I thread condividono lo spazio di indirizzamento, non corrispondono ai segmenti logici.',
+      'La segmentazione divide lo spazio in parti logiche: non decide che cosa resta in RAM.',
     ],
   ),
   q(
@@ -89,12 +91,14 @@ export const BANK: BankItem[] = [
       'Elimina completamente la frammentazione esterna',
       'Elimina la necessità del bit di protezione sulle regioni di memoria',
       'Rende inutile la MMU, dato che gli indirizzi diventano fisici',
+      'Permette a un processo di usare più memoria di quella fisica',
     ],
     'Con più segmenti indipendenti si alloca solo ciò che serve a ciascuno; però segmenti di dimensione variabile continuano a produrre frammentazione esterna.',
     [
       'I segmenti hanno dimensioni variabili, quindi la frammentazione esterna resta.',
       'La protezione per segmento (r/w/x) resta essenziale, per esempio per condividere il codice in sola lettura.',
       'La MMU continua a tradurre gli indirizzi virtuali sommando la base del segmento.',
+      'Per questo serve lo swap, non la divisione in segmenti.',
     ],
   ),
   q(
@@ -106,12 +110,14 @@ export const BANK: BankItem[] = [
       'Interna, perché ogni segmento occupa sempre una pagina intera',
       'Nessuna, perché ogni segmento è allocato in modo esattamente proporzionato',
       'Soltanto sul disco, mai in RAM',
+      'Interna, perché l’heap è allocato molto più grande del necessario',
     ],
     'Blocchi di dimensione variabile allocati e liberati lasciano buchi sparsi.',
     [
       'Nella segmentazione pura non ci sono pagine di taglia fissa.',
       'Anche allocando esattamente la taglia richiesta, liberazioni successive lasciano buchi non contigui in RAM.',
       'La frammentazione esterna si verifica nella RAM fisica tra segmenti allocati.',
+      'Ogni segmento ha la dimensione richiesta: lo spreco sta nei buchi tra i segmenti.',
     ],
   ),
   q(
@@ -123,12 +129,14 @@ export const BANK: BankItem[] = [
       'Con l’indirizzo fisico base che è già memorizzato nel PCB',
       'Tramite i bit meno significativi, mentre i più significativi servono come offset',
       'Con una ricerca in una lista collegata di tutti i segmenti, effettuata dal SO a ogni accesso',
+      'Con il numero del processo, che indica quale segmento usare',
     ],
     'Per esempio con 2 bit alti si distinguono quattro segmenti; l’offset va confrontato col limite del segmento.',
     [
       'La base fisica serve per calcolare l’indirizzo fisico dopo aver già scelto il segmento.',
       'Invertire bit alti e bassi spezzerebbe la contiguità dell’offset nel segmento.',
       'La traduzione a ogni accesso è svolta direttamente dall’hardware, non scorrendo una lista in software.',
+      'Il PID sceglie la tabella dei segmenti, non il segmento dell’indirizzo.',
     ],
   ),
   q(
@@ -140,12 +148,14 @@ export const BANK: BankItem[] = [
       'Un accesso ugualmente eseguito sul segmento successivo',
       'Un page fault gestito caricando una pagina dal disco',
       'Una compattazione automatica della memoria da parte della MMU',
+      'Un allargamento automatico del segmento fino a comprendere l’indirizzo',
     ],
     'Il controllo sul limite protegge i segmenti confinanti; l’origine storica del termine «segmentation fault» è proprio questa.',
     [
       'Sconfinare sul segmento adiacente violerebbe la protezione della memoria.',
       'Il page fault riguarda pagine mancanti in RAM (present = 0), non lo sforamento di un limite di segmento.',
       'La MMU non compatta la memoria in autonomia: segnala l’eccezione al SO.',
+      'L’hardware segnala l’errore; far crescere un segmento è una scelta esplicita del SO.',
     ],
   ),
   q(
@@ -157,12 +167,14 @@ export const BANK: BankItem[] = [
       'Perché lo stack è l’unico segmento ad avere permessi di scrittura',
       'Perché lo stack non può essere rilocato come gli altri segmenti',
       'Perché lo stack è sempre condiviso tra processi diversi',
+      'Perché lo stack cambia segmento a ogni chiamata di funzione',
     ],
     'Con crescita verso il basso, la traduzione usa base + (offset − dimensione massima) invece della semplice somma.',
     [
       'Anche heap e dati sono scrivibili, pur crescendo verso indirizzi alti.',
       'Lo stack è rilocato normalmente tramite la propria base.',
       'Ogni processo ha il proprio stack privato (non condiviso).',
+      'Il segmento resta lo stesso: ne cambia solo la parte usata.',
     ],
   ),
   q(
@@ -174,12 +186,14 @@ export const BANK: BankItem[] = [
       'Far condividere a tutti i processi lo stesso stack, per risparmiare memoria',
       'Dare a ogni processo il permesso di scrivere sul codice degli altri',
       'Eliminare i registri base e limite di ogni segmento',
+      'Tenere una copia del codice per ciascun processo, sempre aggiornata',
     ],
     'Il codice è immutabile, quindi più processi possono mapparlo sullo stesso segmento fisico senza interferire.',
     [
       'Ogni processo ha chiamate e variabili locali proprie: lo stack non si può condividere.',
       'Il codice condiviso deve restare in sola lettura per evitare modifiche arbitrarie.',
       'Base, limite e bit di protezione restano necessari per ciascun segmento.',
+      'Condividere significa avere una sola copia fisica.',
     ],
   ),
   q(
@@ -191,12 +205,14 @@ export const BANK: BankItem[] = [
       'Dividere lo spazio virtuale in segmenti logici di dimensione variabile',
       'Allocare ogni processo in un unico blocco contiguo di RAM',
       'Salvare periodicamente le pagine del disco nella cache della CPU',
+      'Dividere la RAM in tante partizioni quanti sono i processi',
     ],
     'Pagine e frame hanno la stessa dimensione: una pagina può stare in qualsiasi frame libero.',
     [
       'Quella è la segmentazione, non la paginazione.',
       'La paginazione permette di collocare le pagine del processo in frame non contigui.',
       'La paginazione mappa lo spazio virtuale sui frame di RAM, non è un backup su cache CPU.',
+      'Le partizioni fisse sono un’altra tecnica, senza pagine né page table.',
     ],
   ),
   q(
@@ -204,12 +220,13 @@ export const BANK: BankItem[] = [
     1,
     'Come si chiamano le unità della memoria fisica nella paginazione?',
     'Frame (page frame)',
-    ['Pagine virtuali', 'Segmenti', 'Buchi'],
+    ['Pagine virtuali', 'Segmenti', 'Buchi', 'Settori'],
     'Le pagine appartengono allo spazio virtuale, i frame alla RAM fisica.',
     [
       'Le pagine appartengono allo spazio di indirizzamento virtuale.',
       'I segmenti sono regioni logiche di dimensione variabile della segmentazione.',
       'I buchi sono aree libere variabili dell’allocazione contigua.',
+      'I settori sono le unità del disco.',
     ],
   ),
   q(
@@ -221,12 +238,14 @@ export const BANK: BankItem[] = [
       'Nel registro base, che contiene l’indirizzo della prima pagina',
       'Nel file eseguibile del programma, sul disco',
       'Nella coda dei processi pronti dello scheduler',
+      'Nella TLB, che contiene tutte le traduzioni del processo',
     ],
     'Ogni processo ha la propria page table, il cui contenuto è gestito dal SO e usato dall’hardware.',
     [
       'Un solo registro base non può mappare pagine sparse in frame non contigui.',
       'Il file eseguibile non conosce in quali frame fisici verrà caricato a run time.',
       'La coda dei pronti gestisce l’assegnazione della CPU, non la mappatura delle pagine.',
+      'La TLB ne conserva solo alcune, le più recenti.',
     ],
   ),
   q(
@@ -234,12 +253,13 @@ export const BANK: BankItem[] = [
     1,
     'Un indirizzo virtuale paginato si divide in…',
     'VPN (numero di pagina) e offset',
-    ['Base e bounds', 'Segmento e frame', 'PFN (numero di frame) e bit di validità'],
+    ['Base e bounds', 'Segmento e frame', 'PFN (numero di frame) e bit di validità', 'PID e VPN'],
     'La VPN indicizza la page table; l’offset è invariato nella traduzione.',
     [
       'Base e bounds sono registri della rilocazione contigua, non parti dell’indirizzo virtuale.',
       'Il frame (PFN) si ottiene dalla page table e appartiene all’indirizzo fisico.',
       'PFN e bit di validità stanno nella PTE della page table, non nell’indirizzo virtuale.',
+      'Il PID distingue i processi ma non fa parte dell’indirizzo.',
     ],
   ),
   q(
@@ -251,12 +271,14 @@ export const BANK: BankItem[] = [
       'Viene sommato alla base del processo',
       'Viene sostituito con l’offset del frame nella tabella',
       'Viene moltiplicato per la dimensione della pagina',
+      'Viene confrontato con il bounds della pagina',
     ],
     'Pagina e frame hanno la stessa dimensione, quindi la posizione dentro la pagina non cambia.',
     [
       'Nella paginazione non c’è un unico registro base del processo: si sostituisce la VPN con il PFN.',
       'La page table memorizza il PFN (e bit di controllo), non un diverso offset.',
       'Moltiplicando l’offset per la dimensione della pagina si uscirebbe dal frame.',
+      'Le pagine hanno tutte la stessa dimensione: non c’è un limite da controllare.',
     ],
   ),
   q(
@@ -268,12 +290,14 @@ export const BANK: BankItem[] = [
       'Elimina qualsiasi tipo di frammentazione, esterna e interna',
       'Non richiede alcuna struttura dati per tradurre gli indirizzi',
       'Garantisce che ogni accesso a memoria costi un solo accesso fisico',
+      'Riduce la memoria occupata dalle tabelle di traduzione',
     ],
     'Dimensioni fisse ⇒ nessun buco inutilizzabile; resta però la frammentazione interna.',
     [
       'La frammentazione interna rimane nell’ultima pagina.',
       'La page table è necessaria e occupa memoria.',
       'Senza TLB servono accessi extra per la tabella.',
+      'È il contrario: una page table occupa più di pochi registri base e limite.',
     ],
   ),
   q(
@@ -285,12 +309,14 @@ export const BANK: BankItem[] = [
       'Frame liberi non contigui, troppo piccoli per ospitare un intero processo',
       'Pagine che il processo non ha mai richiesto e che il SO elimina subito',
       'Spazio del disco occupato dalle pagine spostate dalla RAM',
+      'Spazio perso tra due processi allocati in blocchi contigui',
     ],
     'Si alloca per pagine intere: lo spreco medio è circa mezza pagina per processo (per regione).',
     [
       'La presenza di buchi non contigui è frammentazione esterna (tipica della segmentazione, non del paging).',
       'Le pagine non allocate non occupano frame di RAM.',
       'Lo spazio di swap su disco non è la definizione di frammentazione interna.',
+      'È frammentazione esterna, che la paginazione elimina.',
     ],
   ),
   q(
@@ -302,12 +328,14 @@ export const BANK: BankItem[] = [
       'Una page table più grande e meno frammentazione interna',
       'Più frammentazione esterna e meno interna',
       'Nessun cambiamento nelle dimensioni della tabella e nella frammentazione',
+      'Un numero maggiore di voci di TLB per coprire la stessa memoria',
     ],
     'Meno pagine ⇒ meno PTE; ma l’ultima pagina sprecherà in media più spazio.',
     [
       'Pagine più grandi riducono il numero di voci della tabella e aumentano lo spreco medio dell’ultima pagina.',
       'La paginazione non soffre di frammentazione esterna.',
       'La dimensione della pagina determina direttamente sia il numero di PTE sia lo spreco medio (~½ pagina).',
+      'Con pagine più grandi ne bastano meno.',
     ],
   ),
   q(
@@ -319,12 +347,14 @@ export const BANK: BankItem[] = [
       '2 pagine, nessuno spreco',
       '3 pagine, circa 4 096 byte sprecati',
       '2 pagine, circa 2 288 byte sprecati',
+      '3 pagine, circa 1 808 byte sprecati',
     ],
     'ceil(10000/4096) = 3 pagine = 12 288 byte; 12 288 − 10 000 = 2 288.',
     [
       '2 pagine contengono solo 8 192 byte, insufficienti per 10 000 byte.',
       '4 096 byte sarebbe un’intera pagina vuota, non la parte inutilizzata della terza pagina.',
       'Con 2 pagine non basterebbe lo spazio; lo spreco di 2 288 byte corrisponde a 3 pagine.',
+      '1 808 sono i byte usati nell’ultima pagina, non quelli sprecati.',
     ],
   ),
   q(
@@ -336,12 +366,14 @@ export const BANK: BankItem[] = [
       'Un puntatore all’heap del processo',
       'Un’istruzione privilegiata della CPU per tradurre indirizzi',
       'Una pagina di memoria condivisa fra più processi',
+      'Il registro che contiene l’indirizzo iniziale della page table',
     ],
     'La PTE contiene il PFN e bit come valid, protection, present, dirty e reference.',
     [
       'Una PTE descrive una pagina virtuale e il suo frame fisico, non punta all’heap.',
       'La PTE è un dato in memoria nella page table, non un’istruzione CPU.',
       'Una PTE è la voce della tabella di mappatura, non la pagina condivisa stessa.',
+      'È il page table base register: indica la tabella, non una sua voce.',
     ],
   ),
   q(
@@ -353,12 +385,14 @@ export const BANK: BankItem[] = [
       'Indica se la pagina è stata modificata dopo il caricamento',
       'Indica se la pagina è stata usata di recente dal processo',
       'Indica se la pagina si trova attualmente in un frame in RAM',
+      'Indica se la pagina può essere eseguita come codice',
     ],
     'Le pagine non usate (per esempio fra heap e stack) sono marcate invalid; accedervi causa un’eccezione e il processo viene terminato.',
     [
       'Il bit dirty indica la modifica.',
       'Il bit reference indica l’uso recente.',
       'Il bit present indica se è in RAM.',
+      'Lo dicono i bit di protezione.',
     ],
   ),
   q(
@@ -370,12 +404,14 @@ export const BANK: BankItem[] = [
       'A segnalare che la pagina è stata spostata su disco',
       'A segnalare che la pagina è stata caricata più di recente delle altre',
       'A cifrare il contenuto della pagina nel frame fisico',
+      'A impedire che la pagina venga scelta come vittima',
     ],
     'Un accesso non conforme ai permessi (es. scrivere su una pagina di sola lettura) genera un’eccezione verso il SO.',
     [
       'Lo spostamento su disco (swap) è segnalato dal bit present = 0.',
       'Il caricamento/accesso recente riguarda i bit reference o le strutture di rimpiazzo.',
       'I bit di protezione controllano i permessi di accesso, non cifrano i dati.',
+      'Il rimpiazzo guarda reference e dirty, non i permessi.',
     ],
   ),
   q(
@@ -387,12 +423,14 @@ export const BANK: BankItem[] = [
       'Che la pagina appartiene allo spazio di indirizzamento del processo',
       'Che la pagina può essere scritta dal processo',
       'Che la pagina è stata modificata e va riscritta su disco',
+      'Che la traduzione della pagina si trova nella TLB',
     ],
     'Se present = 0 l’accesso provoca un page fault e il SO carica la pagina dal disco.',
     [
       'L’appartenenza allo spazio valido è indicata dal bit valid.',
       'I permessi di scrittura sono nei bit di protezione.',
       'La modifica della pagina è segnalata dal bit dirty.',
+      'La TLB è una cache a parte: il bit present parla della RAM.',
     ],
   ),
   q(
@@ -404,12 +442,14 @@ export const BANK: BankItem[] = [
       'Quando la pagina viene letta per la prima volta',
       'Quando la pagina viene espulsa dalla RAM',
       'Quando il processo termina e libera le sue pagine',
+      'Quando il SO sposta la pagina in un altro frame',
     ],
     'Il bit dirty permette di riscrivere su disco solo le pagine cambiate al momento della sostituzione.',
     [
       'Una semplice lettura imposta il bit reference, non il bit dirty.',
       'Al momento dello sfratto si controlla il bit dirty già impostato dalle scritture precedenti.',
       'Alla terminazione le pagine vengono liberate senza dover marcare dirty.',
+      'Cambiare frame aggiorna il PFN, non il bit dirty.',
     ],
   ),
   q(
@@ -421,12 +461,14 @@ export const BANK: BankItem[] = [
       'A indicare che la pagina è condivisa da più processi',
       'A indicare che la pagina contiene codice eseguibile',
       'A contare quante volte la pagina è stata scritta in totale',
+      'A indicare che la pagina ha un frame riservato per sempre',
     ],
     'L’hardware lo imposta a ogni accesso; il SO lo usa per approssimare LRU (per esempio con l’algoritmo clock).',
     [
       'La condivisione non è rappresentata dal bit reference.',
       'Il permesso di esecuzione sta nei bit di protezione.',
       'È un singolo bit (0/1) azzerato periodicamente dal SO, non un contatore di scritture.',
+      'Le pagine bloccate in RAM hanno un contrassegno diverso.',
     ],
   ),
   q(
@@ -438,12 +480,14 @@ export const BANK: BankItem[] = [
       'Va comunque riscritta su disco prima di liberare il frame',
       'Non può essere scelta come vittima finché non viene modificata',
       'Deve essere conservata nella cache della CPU fino al termine del processo',
+      'Va azzerata prima di essere scartata, altrimenti la copia su disco si perde',
     ],
     'Se la pagina non è stata modificata, il contenuto su disco coincide con quello in RAM, e si risparmia una scrittura.',
     [
       'La scrittura su swap serve solo se dirty = 1 (pagina modificata in RAM).',
       'Le pagine pulite (dirty = 0) sono anzi vittime meno costose da sfrattare.',
       'Non si sposta la pagina nella cache della CPU per liberare un frame.',
+      'La copia su disco è già valida e non viene toccata.',
     ],
   ),
   q(
@@ -455,12 +499,14 @@ export const BANK: BankItem[] = [
       'Perché ha una PTE solo per ogni frame fisico occupato da altri processi',
       'Perché contiene una copia di ogni pagina del processo',
       'Perché deve contenere la lista di tutti i processi presenti nel sistema',
+      'Perché ogni voce contiene l’intero indirizzo virtuale della pagina',
     ],
     'Il numero di PTE è 2^(bit di VPN): con spazi a 32/64 bit la tabella è enorme anche se il processo usa poco.',
     [
       'Una voce per frame fisico è la inverted page table (unica di sistema), non la page table lineare.',
       'La page table contiene solo metadati (PFN e bit), non i dati delle pagine.',
       'Ogni processo ha la propria tabella delle sole pagine virtuali proprie.',
+      'La VPN fa da indice e non si memorizza: pesa il numero di voci.',
     ],
   ),
   q(
@@ -472,12 +518,14 @@ export const BANK: BankItem[] = [
       'Nei registri della CPU; il costo extra è nullo',
       'Su disco; il costo extra dipende dal tempo di seek',
       'Nella cache L1, con costo extra sempre nullo',
+      'Nella TLB; il costo extra si paga a ogni cambio di contesto',
     ],
     'Il registro dedicato (PTBR) contiene l’indirizzo di partenza della tabella; senza TLB ogni riferimento costa due accessi.',
     [
       'È troppo grande per stare interamente nei registri della CPU (vi sta solo il puntatore PTBR).',
       'Le page table attive risiedono in RAM per essere lette dall’hardware a ogni traduzione.',
       'La cache L1 può velocizzarne la lettura ma non è il luogo di residenza garantito con costo sempre nullo.',
+      'La TLB contiene solo alcune traduzioni; la tabella completa sta in RAM.',
     ],
   ),
   q(
@@ -485,12 +533,18 @@ export const BANK: BankItem[] = [
     2,
     'Quale struttura hardware riduce il costo della traduzione memorizzando le traduzioni recenti?',
     'La TLB (translation lookaside buffer)',
-    ['Il registro bounds', 'Il program counter', 'Il buffer del disco'],
+    [
+      'Il registro bounds',
+      'Il program counter',
+      'Il buffer del disco',
+      'Il registro istruzioni (IR)',
+    ],
     'La TLB è una piccola cache di PTE nella MMU; un hit evita l’accesso alla page table.',
     [
       'Il registro bounds controlla il limite nella rilocazione contigua.',
       'Il program counter (PC) punta alla prossima istruzione da prelevare.',
       'Il buffer del disco memorizza blocchi I/O, non traduzioni VPN → PFN.',
+      'Contiene l’istruzione in corso, non traduzioni.',
     ],
   ),
   q(
@@ -498,12 +552,13 @@ export const BANK: BankItem[] = [
     2,
     'Con pagine da 1 KiB e offset su 10 bit, quale numero di pagina virtuale ha l’indirizzo 3000?',
     '2',
-    ['1', '3', '2000'],
+    ['1', '3', '2000', '952'],
     '3000 / 1024 = 2 con resto 952: la VPN è 2 e l’offset 952.',
     [
       'La pagina 1 copre gli indirizzi da 1024 a 2047.',
       'La pagina 3 inizia a 3 · 1024 = 3072, quindi 3000 è ancora nella pagina 2.',
       '2000 confonde la divisione per 1024 con una sottrazione.',
+      'È l’offset: 3000 − 2 · 1024 = 952.',
     ],
   ),
   q(
@@ -515,12 +570,14 @@ export const BANK: BankItem[] = [
       'Produce frammentazione esterna crescente nel tempo',
       'Non può proteggere i processi tra loro',
       'Impone che il processo sia tutto contiguo in memoria fisica',
+      'Obbliga tutti i processi ad avere la stessa dimensione',
     ],
     'Con molte pagine piccole la page table cresce; la segmentazione ha poche entry per processo.',
     [
       'È la segmentazione a produrre frammentazione esterna, non la paginazione.',
       'Ogni processo ha la propria page table con bit valid e di protezione.',
       'Al contrario, la paginazione consente di allocare le pagine in frame non contigui.',
+      'I processi possono avere un numero qualunque di pagine.',
     ],
   ),
   q(
@@ -532,12 +589,14 @@ export const BANK: BankItem[] = [
       'La paginazione elimina quella interna ma introduce quella esterna',
       'La segmentazione pura elimina entrambe, perché i segmenti sono esatti',
       'La paginazione elimina entrambe, perché i frame sono uniformi',
+      'La segmentazione pura introduce quella interna ma elimina quella esterna',
     ],
     'Pagine fisse ⇒ nessun buco esterno, ma l’ultima pagina è mediamente mezza vuota.',
     [
       'È l’esatto contrario: i frame uguali eliminano i buchi esterni ma lasciano spazio inutilizzato nell’ultima pagina.',
       'La segmentazione pura genera frammentazione esterna a causa delle taglie variabili.',
       'L’uniformità dei frame elimina quella esterna ma lascia la frammentazione interna.',
+      'I segmenti hanno dimensione variabile: lasciano buchi, cioè frammentazione esterna.',
     ],
   ),
   q(
@@ -549,12 +608,14 @@ export const BANK: BankItem[] = [
       'Il SO carica la pagina dal disco e riprende il processo, come per un page fault ordinario',
       'L’accesso prosegue su un frame scelto a caso dalla MMU',
       'Il processo viene sospeso e rimesso in coda nello scheduler per riprovare',
+      'L’hardware imposta il bit a 1 e assegna il primo frame libero',
     ],
     'Invalid significa pagina non appartenente allo spazio del processo; diverso da present = 0, che è un page fault recuperabile.',
     [
       'Quello è il caso present = 0, non valid = 0.',
       'La MMU non sceglie frame.',
       'Riprovare non risolve un indirizzo illegale.',
+      'L’assegnazione dei frame spetta al SO, non all’hardware.',
     ],
   ),
 ];

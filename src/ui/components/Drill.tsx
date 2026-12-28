@@ -8,7 +8,7 @@ import type { AttemptMode } from '../../storage/attempts';
 import { recordAnswers } from '../../storage/review';
 import { BookmarkButton } from './BookmarkButton';
 import { Md } from './Md';
-import { LETTERS, QuestionView } from './QuestionView';
+import { LETTERS, optionOfKey, QuestionView } from './QuestionView';
 import { TheoryDrawer, targetOfRef, type DrawerTarget } from './TheoryDrawer';
 
 /** Quesito mostrato in una sessione (Allenamento, Ripasso, Sprint, Preferiti). */
@@ -37,7 +37,7 @@ export interface DrillProps {
 
 /**
  * Sessione a domande singole: correzione immediata, spiegazione, teoria/guida, preferiti, tastiera
- * (`1–4`/`A–D`, `Invio`, `Ctrl+Invio`, `Alt+→`). Registra tentativo e carta Leitner.
+ * (`1–5`/`A–E`, `Invio`, `Ctrl+Invio`, `Alt+→`). Registra tentativo e carta Leitner.
  */
 export function Drill(props: DrillProps) {
   const [announce, setAnnounce] = useState('');
@@ -135,10 +135,9 @@ function DrillCard(
       if (tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable) return;
       if (tag === 'INPUT' && (el as HTMLInputElement).type !== 'radio') return;
       if (document.querySelector('dialog[open]')) return;
-      const k = e.key.toLowerCase();
-      const idx = ['1', '2', '3', '4'].indexOf(k) >= 0 ? Number(k) - 1 : 'abcd'.indexOf(k);
+      const idx = optionOfKey(e.key);
       const l = live.current;
-      if (idx >= 0 && k.length === 1 && l.status === 'answering') {
+      if (idx >= 0 && l.status === 'answering') {
         e.preventDefault();
         setSelected(idx);
         return;
@@ -258,7 +257,7 @@ function DrillCard(
         <BookmarkButton q={q} />
       </div>
       <p class="hint">
-        Tasti: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> per scegliere, <kbd>Invio</kbd>{' '}
+        Tasti: <kbd>1</kbd>–<kbd>5</kbd> o <kbd>A</kbd>–<kbd>E</kbd> per scegliere, <kbd>Invio</kbd>{' '}
         per correggere e poi passare alla successiva. <span class="mono">{q.id}</span>
       </p>
     </article>

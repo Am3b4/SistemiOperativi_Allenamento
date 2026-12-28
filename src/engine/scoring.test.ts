@@ -71,8 +71,8 @@ describe('summarize e DSA', () => {
   });
 
   it('tempo extra', () => {
-    expect(examDurationMs()).toBe(1_800_000);
-    expect(examDurationMs(30)).toBe(2_340_000);
-    expect(examDurationMs(-10)).toBe(1_800_000);
+    expect(examDurationMs()).toBe(3_000_000);
+    expect(examDurationMs(30)).toBe(3_900_000);
+    expect(examDurationMs(-10)).toBe(3_000_000);
   });
 });

@@ -22,7 +22,7 @@ describe('famiglia storage', () => {
           expect(a.difficulty).toBe(d);
           const errs = validateItem({ ...a, kind });
           expect(errs, `${kind} seed ${seed}: ${errs.join(', ')}`).toEqual([]);
-          expect(a.notes?.length).toBe(3);
+          expect(a.notes?.length).toBe(4);
           expect(a.stem).not.toMatch(/\d,\d/);
         }
       });

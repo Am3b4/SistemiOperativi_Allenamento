@@ -1,14 +1,14 @@
 // Banca di teoria, Lez. 4.1: dispositivi di I/O, polling, interrupt, DMA, driver, bus.
 
-import type { BankItem, Difficulty } from '../../src/engine/question';
+import type { BankItem, Difficulty, Distractors, Notes } from '../../src/engine/question';
 
 type Row = [
   Difficulty,
   string,
   string,
-  [string, string, string],
+  Distractors,
   string,
-  [string, string, string],
+  Notes,
   Pick<BankItem, 'fixedOrder' | 'answerPos'>?,
 ];
 
@@ -21,12 +21,14 @@ const ROWS: Row[] = [
       'Il driver e il file system, che collaborano per esporre il dispositivo ai processi utente, attraverso le chiamate di sistema',
       'La cache e il bus, che trasferiscono i dati tra CPU e memoria principale',
       'Il kernel e lo scheduler, che decidono quando attivare il dispositivo',
+      'La memoria principale e i registri generali della CPU',
     ],
     'Il dispositivo canonico offre un’interfaccia di registri e nasconde una struttura interna (microcontrollore, memoria, chip specifici).',
     [
       'Driver e file system sono software del SO, non parti del dispositivo.',
       'Cache e bus non descrivono il dispositivo.',
       'Kernel e scheduler sono componenti del SO.',
+      'Appartengono al calcolatore, non al dispositivo.',
     ],
   ],
   [
@@ -37,12 +39,14 @@ const ROWS: Row[] = [
       'A contenere i dati da trasferire verso il dispositivo',
       'A ricevere il comando che il SO vuole far eseguire',
       'A indicare l’indirizzo di memoria dove trasferire i dati via DMA prima dell’inizio del trasferimento stesso',
+      'A contare quanti interrupt sono stati generati dall’avvio',
     ],
     'Lo status è letto dal SO per conoscere lo stato; il comando si scrive nel registro command e i dati passano dal registro data.',
     [
       'Questo è il ruolo del registro data.',
       'Questo è il ruolo del registro command.',
       'L’indirizzo del buffer non è un registro canonico di status.',
+      'Il conteggio, se serve, lo tiene il kernel.',
     ],
   ],
   [
@@ -53,12 +57,14 @@ const ROWS: Row[] = [
       'Si sospende e attende che il dispositivo la risvegli con un’interruzione, lasciando la CPU ad altri processi',
       'Esegue altri processi mentre il dispositivo lavora',
       'Copia i dati nel buffer del disco tramite un controllore DMA',
+      'Riduce la propria frequenza fino alla fine dell’operazione',
     ],
     'Il polling è attesa attiva: la CPU spreca cicli a controllare lo stato.',
     [
       'Questo descrive l’approccio a interrupt.',
       'Con polling puro la CPU resta occupata a controllare.',
       'Il DMA è un meccanismo diverso dal polling.',
+      'La CPU non rallenta: consuma cicli nel controllo.',
     ],
   ],
   [
@@ -69,12 +75,14 @@ const ROWS: Row[] = [
       'Elimina del tutto il costo dei cambi di contesto',
       'Garantisce latenza minore anche per i dispositivi velocissimi e per qualunque tipo di carico di lavoro',
       'Evita di dover scrivere un driver per il dispositivo',
+      'Rende superflui i registri del dispositivo',
     ],
     'Con gli interrupt il processo richiedente viene messo in attesa e la CPU passa a un altro; al termine l’interrupt riattiva il processo.',
     [
       'L’interrupt comporta invece un cambio di contesto e la gestione dell’handler.',
       'Per dispositivi molto veloci l’interrupt può costare più del polling.',
       'Il driver serve comunque.',
+      'I registri servono comunque per dare i comandi e leggere l’esito.',
     ],
   ],
   [
@@ -85,12 +93,14 @@ const ROWS: Row[] = [
       'Quando il dispositivo è lento e la CPU ha molti altri processi da eseguire',
       'Quando il dispositivo genera richieste con tempi del tutto imprevedibili e lunghi',
       'Quando si vuole massimizzare il numero di processi in esecuzione',
+      'Quando il trasferimento avviene tramite DMA',
     ],
     'Se l’operazione dura meno del costo di sospendere il processo e gestire l’interrupt, conviene attendere attivamente.',
     [
       'Con dispositivi lenti il polling spreca molta CPU.',
       'Con attese lunghe il polling è dispendioso.',
       'Il polling non aumenta l’utilizzo della CPU per altri processi.',
+      'Con il DMA conviene l’interrupt: la CPU è libera durante la copia.',
     ],
   ],
   [
@@ -101,12 +111,14 @@ const ROWS: Row[] = [
       'Un blocco circolare in cui due processi attendono ciascuno una risorsa dell’altro, senza che nessuno dei due possa procedere',
       'La perdita di un interrupt perché il dispositivo ne genera due contemporaneamente',
       'L’attesa infinita di un processo che non viene mai scelto dallo scheduler',
+      'Un ciclo in cui il gestore di interrupt genera un page fault a ogni esecuzione',
     ],
     'Con un flusso molto intenso di interrupt (per esempio pacchetti di rete) la CPU è saturata dagli handler: un approccio ibrido o il polling aiuta.',
     [
       'Questo è un deadlock.',
       'Non è una perdita di interrupt, ma un sovraccarico dovuto a troppi interrupt.',
       'Questa è starvation.',
+      'Il problema è la quantità di interrupt, non un errore nel gestore.',
     ],
   ],
   [
@@ -117,12 +129,14 @@ const ROWS: Row[] = [
       'Usare il DMA per i dati e il polling per i comandi in modo permanente',
       'Alternare un interrupt e una richiesta di polling a ogni singolo byte',
       'Usare interrupt per i dispositivi di input e polling per quelli di output, scegliendo in base alla direzione dei dati',
+      'Dividere il driver in due parti, una in kernel e una nel dispositivo',
     ],
     'Se la richiesta è veloce il polling evita il costo dell’interrupt; se si protrae si cede la CPU e si aspetta l’interrupt.',
     [
       'Non è una combinazione fissa di DMA e polling.',
       'Non si alternano le due tecniche byte per byte.',
       'La scelta non dipende dalla direzione dei dati.',
+      'L’ibrido riguarda il modo di attendere, non la struttura del driver.',
     ],
   ],
   [
@@ -133,12 +147,14 @@ const ROWS: Row[] = [
       'La CPU unisce più processi in uno solo per ridurre i cambi di contesto',
       'Il driver fonde i registri di status e command in un unico registro',
       'Il DMA unisce più trasferimenti piccoli in un unico trasferimento in memoria, riducendo il numero di richieste al bus',
+      'Il SO disabilita gli interrupt finché la coda delle richieste non è vuota',
     ],
     'Il coalescing riduce il numero di interrupt (e il loro costo) a prezzo di una latenza leggermente maggiore per ogni richiesta.',
     [
       'Riguarda le notifiche, non i processi.',
       'Non modifica i registri del dispositivo.',
       'Non riguarda il trasferimento dati.',
+      'Non vengono disabilitati: ne arriva uno per più completamenti.',
     ],
   ],
   [
@@ -149,12 +165,14 @@ const ROWS: Row[] = [
       'Aumenta il numero di interrupt per ogni richiesta',
       'Impedisce l’uso del DMA',
       'Rende necessario il polling continuo del registro di status, annullando il vantaggio dell’interrupt',
+      'Rischia di far perdere i completamenti raggruppati',
     ],
     'Aspettare di raggruppare più eventi riduce il costo medio ma ritarda il primo evento.',
     [
       'Lo scopo è ridurre gli interrupt, non aumentarli.',
       'È compatibile con il DMA.',
       'Non richiede polling.',
+      'Vengono notificati tutti, soltanto un po’ più tardi.',
     ],
   ],
   [
@@ -165,12 +183,14 @@ const ROWS: Row[] = [
       'Un controllore DMA, senza coinvolgere la CPU',
       'Il disco, che accede direttamente alla memoria del processo senza passare dal kernel',
       'Lo scheduler di I/O, che gestisce le copie',
+      'Il file system, durante la scrittura dei metadati',
     ],
     'Con PIO la CPU esegue il trasferimento parola per parola, sprecando tempo per operazioni banali.',
     [
       'Questo è il DMA.',
       'Il dispositivo non accede da solo alla memoria senza DMA.',
       'Lo scheduler ordina le richieste, non copia i dati.',
+      'Il file system decide che cosa scrivere, non copia le parole nei registri.',
     ],
   ],
   [
@@ -181,12 +201,14 @@ const ROWS: Row[] = [
       'Il dispositivo non riesce a ricevere dati',
       'La memoria virtuale viene disabilitata durante il trasferimento e i processi si bloccano',
       'È necessario un driver diverso per ogni singolo byte',
+      'Ogni parola trasferita provoca un cambio di contesto',
     ],
     'Il costo del trasferimento ricade interamente sulla CPU: il DMA nasce per sollevarla da questo compito.',
     [
       'Il dispositivo li riceve, ma a spese della CPU.',
       'La memoria virtuale non è coinvolta.',
       'Non c’è alcun driver per byte.',
+      'Il ciclo di copia non cambia processo: tiene semplicemente occupata la CPU.',
     ],
   ],
   [
@@ -197,12 +219,14 @@ const ROWS: Row[] = [
       'Una tecnica per leggere più velocemente il registro di status, riducendo i cicli sprecati dal driver',
       'Un tipo di memoria cache integrata nel disco',
       'Un algoritmo di scheduling per le richieste di disco',
+      'Il permesso dato a un processo di leggere la memoria degli altri',
     ],
     'Il SO indica al DMA dove sono i dati e quanti sono; il controllore esegue la copia e avvisa con un interrupt a fine trasferimento.',
     [
       'Il DMA non riguarda il polling dello status.',
       'Non è una cache.',
       'Non è un algoritmo di scheduling.',
+      'L’accesso «diretto» è del dispositivo alla RAM, non tra processi.',
     ],
   ],
   [
@@ -213,12 +237,14 @@ const ROWS: Row[] = [
       'Con un segnale inviato dal processo utente al kernel',
       'Il SO interroga la memoria finché non cambia il valore del buffer',
       'Con una chiamata di sistema eseguita dal dispositivo',
+      'Con la scadenza del timer usato dallo scheduler',
     ],
     'Il DMA lavora in autonomia e, al termine, segnala il completamento con un interrupt; la CPU intanto esegue altro.',
     [
       'Il processo utente è sospeso, non può avvisare nessuno.',
       'Non esiste un controllo di questo tipo sul buffer.',
       'I dispositivi non effettuano system call.',
+      'Il timer serve alla prelazione e non sa nulla del trasferimento.',
     ],
   ],
   [
@@ -229,12 +255,14 @@ const ROWS: Row[] = [
       'Il processo copia i dati dal disco, poi il DMA avvisa il driver con un polling, quindi il kernel riattiva il processo in attesa',
       'Il DMA copia i dati e la CPU li legge parola per parola per verificarli',
       'Il driver attende in polling la fine, poi avvia il DMA che copia i dati',
+      'L’interrupt arriva prima della copia e avvia il DMA al posto del driver',
     ],
     'Durante la copia la CPU è libera di eseguire altri processi; il completamento è segnalato dall’interrupt.',
     [
       'L’ordine dei ruoli è invertito.',
       'La CPU non rilegge i dati: sarebbe di nuovo PIO.',
       'Il DMA va programmato prima che il trasferimento possa avvenire.',
+      'Il DMA lo avvia il driver; l’interrupt arriva a copia finita.',
     ],
   ],
   [
@@ -245,12 +273,14 @@ const ROWS: Row[] = [
       'Ogni dispositivo ha una propria memoria virtuale privata nel kernel',
       'I dati del dispositivo sono sempre copiati in un file su disco',
       'I registri sono accessibili solo tramite chiamate di sistema dedicate, eseguite sempre in modalità kernel dal SO',
+      'La memoria del processo viene salvata nei registri del dispositivo',
     ],
     'Con l’I/O mappato in memoria non servono istruzioni speciali: le stesse istruzioni di accesso alla memoria raggiungono i registri.',
     [
       'Non riguarda la memoria virtuale.',
       'Non si creano file.',
       'Si usano normali istruzioni di accesso, non system call.',
+      'Sono i registri a comparire tra gli indirizzi, non il contrario.',
     ],
   ],
   [
@@ -261,12 +291,14 @@ const ROWS: Row[] = [
       'La CPU usa istruzioni di load e store verso indirizzi speciali della memoria, senza istruzioni dedicate',
       'Il SO copia i registri in un buffer usando il DMA',
       'Il dispositivo esegue le istruzioni al posto della CPU',
+      'Il processo utente scrive il comando in un file speciale senza passare dal kernel',
     ],
     'Le istruzioni esplicite fanno riferimento a uno spazio di indirizzi di porte distinto e sono privilegiate, quindi eseguibili solo dal kernel.',
     [
       'Questo è l’I/O memory-mapped.',
       'Il DMA non c’entra con l’accesso ai registri.',
       'Il dispositivo non esegue istruzioni della CPU.',
+      'Anche i file speciali passano dal kernel, e poi dal driver.',
     ],
   ],
   [
@@ -277,12 +309,14 @@ const ROWS: Row[] = [
       'Perché sono troppo lente per essere usate in modalità utente',
       'Perché la memoria virtuale non permette di raggiungere le porte',
       'Perché i dispositivi accettano solo comandi dal bootloader',
+      'Perché consumano più energia delle altre istruzioni',
     ],
     'Il controllo dei dispositivi è riservato al kernel per protezione e isolamento tra processi.',
     [
       'Il motivo è la protezione, non la velocità.',
       'Non è un limite della memoria virtuale.',
       'Il bootloader non c’entra.',
+      'Il motivo è la protezione, non il consumo.',
     ],
   ],
   [
@@ -293,12 +327,14 @@ const ROWS: Row[] = [
       'Eseguire i programmi utente in modalità protetta',
       'Gestire la memoria virtuale dei processi che usano il dispositivo e proteggerne gli spazi di indirizzi',
       'Sostituire il file system nell’organizzazione dei dati su disco',
+      'Decidere quale processo pronto riceve la CPU dopo un’operazione di I/O',
     ],
     'Il driver è software del kernel che conosce i registri e il protocollo del dispositivo, così che i livelli superiori restano indipendenti dall’hardware.',
     [
       'Non è il suo compito.',
       'Non gestisce la memoria virtuale.',
       'Il file system lavora sopra il driver, non al suo posto.',
+      'È compito dello scheduler.',
     ],
   ],
   [
@@ -309,12 +345,14 @@ const ROWS: Row[] = [
       'Il file system può accedere direttamente ai registri di ogni disco per ottenere prestazioni migliori',
       'Il file system diventa indipendente dal kernel',
       'Il file system non ha più bisogno di buffer o cache',
+      'Il file system può scegliere in quale stato mettere i processi in attesa',
     ],
     'Lo stack di I/O stratifica applicazione, file system, livello a blocchi generico, driver e hardware; i livelli alti usano un’interfaccia uniforme.',
     [
       'Se accedesse direttamente ai registri non ci sarebbe astrazione.',
       'Il file system rimane parte del kernel.',
       'Le cache restano utili.',
+      'Gli stati dei processi li gestisce lo scheduler, con qualunque driver.',
     ],
   ],
   [
@@ -325,12 +363,14 @@ const ROWS: Row[] = [
       'Ogni dispositivo richiede un kernel diverso',
       'Le operazioni di I/O diventano sempre sincrone',
       'Il dispositivo non può più usare interrupt',
+      'Il driver va riscritto per ogni programma che usa il dispositivo',
     ],
     'Un’interfaccia generica nasconde i dettagli, ma può anche nascondere capacità specifiche; per questo esistono canali di controllo dedicati.',
     [
       'Il kernel resta unico.',
       'Non cambia la modalità sincrona o asincrona.',
       'Gli interrupt restano utilizzabili.',
+      'L’interfaccia generica serve proprio a evitarlo.',
     ],
   ],
   [
@@ -341,12 +381,14 @@ const ROWS: Row[] = [
       'Perché devono essere ricompilati a ogni avvio del sistema',
       'Perché i dispositivi non hanno specifiche documentate e il loro uso è impossibile',
       'Perché il codice dei driver gira solo in modalità utente',
+      'Perché vengono scritti direttamente in linguaggio macchina',
     ],
     'Un bug in un driver eseguito in modalità kernel può compromettere l’intero sistema.',
     [
       'Non è necessario ricompilarli ad ogni avvio.',
       'Le specifiche esistono; il problema è la quantità di codice.',
       'Gran parte dei driver è in modalità kernel.',
+      'Sono quasi sempre in C: pesano numero, autori diversi e privilegi.',
     ],
   ],
   [
@@ -357,12 +399,14 @@ const ROWS: Row[] = [
       'Perché un solo bus non potrebbe trasportare indirizzi e dati',
       'Perché ogni dispositivo usa un protocollo identico ma una frequenza diversa',
       'Perché la CPU non può essere collegata a più di un dispositivo per volta',
+      'Perché ogni processo deve avere un bus riservato',
     ],
     'Velocità, lunghezza fisica e costo sono in conflitto: memoria e grafica stanno su bus rapidi, i dispositivi periferici su bus più lenti.',
     [
       'Un bus trasporta entrambi.',
       'I protocolli dei bus sono diversi.',
       'Più dispositivi possono essere collegati tramite i bridge.',
+      'I bus collegano componenti hardware, non processi.',
     ],
   ],
   [
@@ -373,12 +417,14 @@ const ROWS: Row[] = [
       'I dischi sullo stesso bus della memoria e la CPU su un bus periferico',
       'I dispositivi USB direttamente sul bus di memoria',
       'Tutti i dispositivi su un unico bus con la stessa banda',
+      'La cache L1 su un bus periferico insieme alla tastiera',
     ],
     'Il bus di memoria è il più veloce; i dispositivi di I/O sono collegati tramite bus a velocità decrescente.',
     [
       'La CPU è collegata al bus più veloce.',
       'I dispositivi USB sono lenti e stanno sui bus periferici.',
       'Un bus unico non rispetta la differenza di requisiti.',
+      'La cache sta dentro la CPU, il più vicino possibile ai core.',
     ],
   ],
   [
@@ -389,12 +435,14 @@ const ROWS: Row[] = [
       'Disattivare il DMA, così la CPU controlla ogni pacchetto',
       'Aumentare la priorità dell’handler per terminare prima ogni interrupt',
       'Passare a istruzioni di I/O esplicite al posto del memory-mapped',
+      'Creare un processo utente per ogni pacchetto ricevuto',
     ],
     'Il problema è il numero di interrupt: ridurlo (coalescing o polling) restituisce tempo ai processi utente.',
     [
       'Senza DMA la CPU lavora ancora di più.',
       'Un handler più prioritario peggiora la sottrazione di CPU ai processi utente.',
       'Il metodo di accesso ai registri non cambia il numero di interrupt.',
+      'Aggiungerebbe altro lavoro alla CPU, già satura.',
     ],
   ],
   [
@@ -405,12 +453,14 @@ const ROWS: Row[] = [
       'DMA con interrupt, perché è sempre la soluzione più efficiente',
       'DMA con polling su ogni singolo byte trasferito',
       'Interrupt coalescing con ritardo di diversi millisecondi',
+      'Un interrupt per ogni byte, così la CPU può sospendere il processo ogni volta',
     ],
     'Il DMA ha un costo fisso di programmazione e di gestione dell’interrupt: conviene per trasferimenti grandi, non per pochi byte.',
     [
       '«Sempre» è falso: il costo fisso conta.',
       'Il polling per byte non è utile con DMA.',
       'Un ritardo lungo penalizzerebbe la latenza.',
+      'Il costo di tanti interrupt supera di molto quello della copia.',
     ],
   ],
   [
@@ -421,12 +471,14 @@ const ROWS: Row[] = [
       'Il DMA rende superflui gli interrupt, perché il controllore avvisa il processo direttamente',
       'Con DMA la CPU deve comunque copiare ogni parola, ma lo fa più velocemente',
       'Il DMA funziona solo per dispositivi che usano il polling',
+      'Il DMA genera un interrupt per ogni parola copiata',
     ],
     'Il DMA elimina la copia da parte della CPU, ma la notifica del completamento avviene normalmente tramite interrupt.',
     [
       'Il controllore avvisa la CPU con un interrupt, non il processo.',
       'La copia non è fatta dalla CPU.',
       'Non c’è questa restrizione.',
+      'Ne genera uno alla fine del trasferimento, non uno per parola.',
     ],
   ],
   [
@@ -437,12 +489,50 @@ const ROWS: Row[] = [
       'Uno che trasferisce un flusso di byte in ordine sequenziale, come una tastiera',
       'Uno che non può usare il DMA',
       'Uno che richiede sempre il polling',
+      'Uno che esiste solo in memoria e non corrisponde a hardware reale',
     ],
     'I dischi sono dispositivi a blocchi con accesso diretto; le tastiere e le porte seriali sono a caratteri.',
     [
       'Questo descrive un dispositivo a caratteri.',
       'Il DMA è usato proprio dai dispositivi a blocchi.',
       'Anche i dispositivi a blocchi usano interrupt.',
+      'Quelli sono dispositivi virtuali, che possono essere a blocchi o a caratteri.',
+    ],
+  ],
+  [
+    2,
+    'Perché di solito i driver vengono eseguiti in modalità kernel?',
+    'Devono usare istruzioni e registri privilegiati e gestire gli interrupt',
+    [
+      'In modalità utente non avrebbero abbastanza memoria',
+      'Devono poter essere scritti in un linguaggio diverso dal C',
+      'Così un loro errore non può danneggiare il resto del sistema',
+      'Il file system non può chiamare codice che gira in kernel',
+    ],
+    'Il controllo diretto dell’hardware è riservato al kernel; per questo un driver difettoso può bloccare l’intero sistema.',
+    [
+      'La memoria disponibile non dipende dalla modalità.',
+      'Il linguaggio non c’entra: di solito è proprio il C.',
+      'È il contrario: in kernel un errore può fermare tutto.',
+      'Il file system è anch’esso nel kernel e chiama i driver.',
+    ],
+  ],
+  [
+    2,
+    'Perché il kernel programma il controllore DMA con indirizzi fisici e non virtuali?',
+    'Il controllore lavora sul bus e non passa dalla page table del processo',
+    [
+      'Gli indirizzi virtuali sono troppo lunghi per i registri del controllore',
+      'Gli indirizzi fisici non cambiano da un calcolatore all’altro',
+      'Il DMA può scrivere soltanto nella memoria del kernel',
+      'Così il trasferimento aggiorna anche le voci della TLB',
+    ],
+    'La traduzione da virtuale a fisico la fa la MMU per gli accessi della CPU; un controllore DMA semplice mette sul bus gli indirizzi così come li riceve.',
+    [
+      'La lunghezza non è il problema: manca chi li traduce.',
+      'Cambiano da macchina a macchina e anche tra due esecuzioni.',
+      'Può scrivere anche in un buffer di un processo, se il kernel gliene dà l’indirizzo.',
+      'La TLB riguarda la CPU, non il trasferimento.',
     ],
   ],
 ];
@@ -475,6 +565,8 @@ const REFS = [
   '4-1#polling-vs-interrupt',
   '4-1#dma',
   '4-1#tipi-dispositivi',
+  '4-1#driver',
+  '4-1#dma-indirizzi',
 ];
 
 export const BANK: BankItem[] = ROWS.map(

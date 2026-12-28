@@ -1,6 +1,6 @@
 # Guida: interleaving, ticket lock e semafori
 
-Tre tipi di esercizio a trace: si segue una sequenza di istruzioni passo dopo passo, aggiornando poche variabili, e si legge la risposta in fondo.
+Tre tipi di esercizio a trace, in cui si segue una sequenza di istruzioni passo dopo passo aggiornando poche variabili, e un conto rapido sul [valore di un semaforo](#/guide/concorrenza/sem-valore).
 
 ## Quando serve {#quando}
 
@@ -114,3 +114,35 @@ Risultato POSIX: valore **0**, un thread bloccato (**T2**), risvegli nell'ordine
 - Mescolare i due modelli: con valori negativi il valore è −(numero di bloccati), in POSIX resta 0.
 - Far eseguire operazioni a un thread che è bloccato.
 - Perdere il conto dei risvegli: la domanda sull'ordine riguarda solo le `post` che svegliano qualcuno.
+
+## Valore di un semaforo: conto rapido {#sem-valore}
+
+Quando il testo dà solo il valore iniziale e **quante** `wait` e `post` ci sono, non serve la tabella: basta un conto.
+
+### Procedura
+
+1. Leggi la semantica. Se il testo **non dice nulla** vale **POSIX**: il valore non è mai negativo. Si usa il modello di Dijkstra solo se la domanda lo nomina (o parla di P e V con valori negativi).
+2. Prima le `wait`: con valore iniziale v e w thread, ne passano min(v, w); gli altri w − v dormono.
+3. Poi le `post`: ognuna sveglia un thread addormentato; quelle che non trovano nessuno aumentano il valore di 1.
+4. Valore finale:
+   - **POSIX**: max(0, v − w + p), con p = numero di `post`;
+   - **Dijkstra**: v − w + p; se è negativo, il suo opposto è il numero di thread sospesi.
+5. I thread ancora sospesi sono max(0, w − v − p), **uguali** nei due modelli.
+
+### Esempio svolto
+
+Semaforo a 4, sette thread eseguono `sem_wait`, poi altri thread eseguono due `sem_post`.
+
+| Momento | Passati | Sospesi | Valore POSIX | Valore Dijkstra |
+| --- | --- | --- | --- | --- |
+| dopo le 7 `wait` | 4 | 3 | 0 | −3 |
+| dopo le 2 `post` | 6 | 1 | **0** | **−1** |
+
+Controllo con le formule: v − w + p = 4 − 7 + 2 = −1, quindi 0 in POSIX e un thread sospeso in entrambi i modelli.
+
+### Errori tipici
+
+- Rispondere con un valore negativo quando il testo non nomina Dijkstra.
+- Aumentare il valore a ogni `post`, anche quando la `post` sveglia qualcuno.
+- Pensare che nei due modelli passi un numero diverso di thread: cambia solo il numero scritto nel semaforo.
+- Contare tra i sospesi anche i thread già svegliati.

@@ -4,6 +4,7 @@
 import { buildQuestion, type Difficulty, type Generator, type Question } from '../engine/question';
 import { rng } from '../engine/rng';
 import { GENERATORS as BASICS } from './basics';
+import { GENERATORS as BREVI } from './brevi';
 import { GENERATORS as CONCURRENCY } from './concurrency';
 import { GENERATORS as FS } from './fs';
 import { GENERATORS as MEMORY } from './memory';
@@ -15,6 +16,7 @@ import { GENERATORS as VM } from './vm';
 
 export const GENERATORS: Readonly<Record<string, Generator>> = {
   ...BASICS,
+  ...BREVI,
   ...SCHED,
   ...SCHED2,
   ...MEMORY,

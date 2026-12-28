@@ -39,6 +39,7 @@ const REF: Record<number, string> = {
   30: '3-3#broadcast',
   31: '3-3#wait-e-mutex',
   32: '3-3#stato-condiviso',
+  33: '3-3#broadcast',
 };
 
 function q(
@@ -86,12 +87,14 @@ export const BANK: BankItem[] = [
       'Una variabile intera che memorizza se una certa condizione è vera o falsa',
       'Un lock speciale che consente l’accesso a più thread contemporaneamente',
       'Un contatore atomico che registra quanti thread hanno terminato il lavoro',
+      'Un segnale UNIX inviato a tutti i thread di un processo',
     ],
     'La variabile di condizione non contiene alcuno stato: è solo il punto di attesa. La condizione vera e propria è memorizzata in altre variabili, protette dal mutex.',
     [
       'Non memorizza valori: lo stato sta altrove.',
       'La mutua esclusione resta compito del mutex.',
       'Non conta nulla: è una coda.',
+      'I segnali UNIX sono un altro meccanismo, tra processi e kernel.',
     ],
   ),
   q(
@@ -104,12 +107,14 @@ export const BANK: BankItem[] = [
       'Risveglia uno dei thread in attesa sulla stessa identica variabile di condizione',
       'Acquisisce il mutex e lo mantiene fino alla fine del programma',
       'Elimina la variabile di condizione dopo avere atteso un tempo fisso',
+      'Controlla se la condizione è vera e restituisce 0 oppure 1',
     ],
     'Il thread passa in stato bloccato nella coda associata alla variabile, senza consumare CPU.',
     [
       'Quello è il compito di signal.',
       'Il mutex viene rilasciato, non mantenuto, durante l’attesa.',
       'La variabile non viene distrutta.',
+      '`wait` non conosce la condizione: la verifica spetta al programma.',
     ],
   ),
   q(
@@ -122,12 +127,14 @@ export const BANK: BankItem[] = [
       'Sospende il thread chiamante finché la condizione non diventa vera per lui',
       'Risveglia tutti i thread in attesa, in ordine di priorità',
       'Memorizza il segnale, così il primo wait successivo non si blocca',
+      'Rilascia il mutex e lo consegna al thread svegliato',
     ],
     'signal ne sveglia al più uno. Se nessuno attende, l’effetto è nullo: il segnale non viene ricordato.',
     [
       'Quello è wait.',
       'Questo descrive broadcast, senza ordine garantito.',
       'Le variabili di condizione non hanno memoria dei segnali.',
+      'Il mutex resta a chi segnala finché non fa `unlock`.',
     ],
   ),
   q(
@@ -140,12 +147,14 @@ export const BANK: BankItem[] = [
       'Con un file descriptor, per scrivere lo stato su disco',
       'Con una seconda variabile di condizione, per segnalare in modo reciproco',
       'Con un thread di sistema dedicato che controlla periodicamente la condizione',
+      'Con un semaforo binario, che conta i segnali ricevuti',
     ],
     'Il mutex garantisce che il controllo e la modifica dello stato avvengano in modo atomico rispetto a wait e signal.',
     [
       'Non c’entra con il disco.',
       'Una sola variabile di condizione può bastare.',
       'Nessun controllore: ci pensano wait e signal.',
+      'I segnali non si contano: lo stato sta in una variabile protetta dal mutex.',
     ],
   ),
   q(
@@ -158,12 +167,14 @@ export const BANK: BankItem[] = [
       'Lo mantiene acquisito per tutta l’attesa, in modo da proteggere la condizione',
       'Lo rilascia e lo lascia libero anche dopo il risveglio del thread',
       'Lo distrugge e ne crea uno nuovo al risveglio del thread',
+      'Lo ignora: serve solo a identificare il chiamante',
     ],
     'Rilasciare il mutex permette ad altri di modificare lo stato; riacquisirlo al ritorno ripristina la protezione per il controllo successivo.',
     [
       'Così nessuno potrebbe mai cambiare la condizione.',
       'Al ritorno il thread riprende con il mutex acquisito.',
       'Il mutex non viene distrutto.',
+      'Il mutex va rilasciato durante l’attesa, altrimenti nessuno cambia lo stato.',
     ],
   ),
   q(
@@ -176,12 +187,14 @@ export const BANK: BankItem[] = [
       'Per impedire che due thread chiamino wait nello stesso momento sulla stessa variabile',
       'Per fare sì che il mutex risulti acquisito anche mentre il thread dorme',
       'Per ridurre il tempo di CPU richiesto dal cambio di contesto del thread',
+      'Per garantire che i thread si sveglino nell’ordine di arrivo',
     ],
     'Senza atomicità esisterebbe una finestra in cui il signaler non trova nessuno in attesa; il thread dormirebbe poi senza più risvegli.',
     [
       'Più thread possono attendere sulla stessa variabile.',
       'Durante il sonno il mutex è libero.',
       'Non è una questione di prestazioni.',
+      'L’atomicità non decide l’ordine di risveglio.',
     ],
   ),
   q(
@@ -194,12 +207,14 @@ export const BANK: BankItem[] = [
       'Perché il thread svegliato viene eseguito sempre prima del thread che ha segnalato',
       'Perché wait restituisce subito il controllo e occorre ripetere la chiamata finché non ritorna davvero',
       'Perché il mutex viene rilasciato definitivamente dopo il primo ritorno da wait',
+      'Perché il primo ritorno da wait segnala sempre un errore',
     ],
     'Nella semantica di Mesa, signal è solo un suggerimento: fra il signal e la ripresa del thread un altro può avere cambiato lo stato.',
     [
       'È il comportamento di Hoare, non di Mesa.',
       'wait si blocca davvero.',
       'Il mutex è riacquisito al ritorno.',
+      'Un ritorno normale vale 0: si ricontrolla lo stato, non un errore.',
     ],
   ),
   q(
@@ -212,12 +227,14 @@ export const BANK: BankItem[] = [
       'Il thread svegliato prende subito la CPU e il signaler viene sospeso',
       'Il thread svegliato acquisisce il mutex prima di ogni altro thread in coda sul sistema',
       'Il segnale viene conservato fino a quando qualcuno chiamerà wait',
+      'Il signaler attende che il thread svegliato finisca la sezione critica',
     ],
     'Senza garanzie di esecuzione immediata, la condizione può cambiare prima che il thread riparta: da qui il ricontrollo in un while.',
     [
       'Questa è la semantica di Hoare.',
       'Il mutex va comunque riacquisito in competizione.',
       'Nessun segnale viene memorizzato.',
+      'Questa è la semantica di Hoare.',
     ],
   ),
   q(
@@ -230,12 +247,14 @@ export const BANK: BankItem[] = [
       'Che il thread svegliato venga eseguito solo dopo tutti gli altri thread pronti del sistema',
       'Che signal sia ignorato se non ci sono thread in attesa, senza effetti',
       'Che ogni signal sveglia tutti i thread in attesa sulla variabile',
+      'Che il signaler continui fino alla fine senza cedere il monitor',
     ],
     'Con Hoare un if basterebbe, perché lo stato non cambia fra signal e ripresa. I sistemi reali adottano Mesa, più semplice da realizzare.',
     [
       'Non c’è alcuna attesa in coda.',
       'Questo vale in entrambe le semantiche.',
       'Quello è broadcast.',
+      'È la semantica di Mesa.',
     ],
   ),
   q(
@@ -248,12 +267,14 @@ export const BANK: BankItem[] = [
       'Il segnale viene accodato, e il primo wait successivo ritorna subito',
       'Il thread che ha segnalato viene sospeso fino all’arrivo di un waiter',
       'Il sistema segnala un errore e termina il programma in corso',
+      'Il segnale passa alla prima variabile di condizione con thread in attesa',
     ],
     'Per questo la condizione deve stare in una variabile di stato: chi arriva dopo la controlla e decide se attendere.',
     [
       'Questo comportamento appartiene ai semafori.',
       'Il signaler non si ferma.',
       'Non è un errore.',
+      'Ogni variabile ha la sua coda: i segnali non si spostano.',
     ],
   ),
   q(
@@ -266,12 +287,14 @@ export const BANK: BankItem[] = [
       'Perché la variabile di condizione può contenere solo valori booleani',
       'Perché lo stato serve per scegliere quale thread deve essere risvegliato',
       'Perché il compilatore richiede una variabile per ogni chiamata a wait',
+      'Perché il mutex non può proteggere la variabile di condizione',
     ],
     'Senza stato, un thread arrivato dopo il signal non saprebbe che l’evento è già avvenuto e aspetterebbe all’infinito.',
     [
       'Non contiene alcun valore.',
       'La scelta dipende dal SO, non dallo stato.',
       'Non è un requisito di compilazione.',
+      'Il mutex protegge benissimo: a mancare è la memoria dell’evento.',
     ],
   ),
   q(
@@ -284,12 +307,14 @@ export const BANK: BankItem[] = [
       'Per assegnare a ogni produttore e consumatore una variabile personale',
       'Per evitare di dover usare il mutex sulle operazioni di inserimento e prelievo dal buffer circolare',
       'Per poter svegliare insieme tutti i thread con un unico signal',
+      'Per consentire a produttore e consumatore di entrare insieme nel buffer',
     ],
     'Il produttore segnala i consumatori dopo aver inserito e il consumatore segnala i produttori dopo aver prelevato: ciascuno sveglia la categoria giusta.',
     [
       'Non è una per thread, ma per condizione.',
       'Il mutex serve comunque.',
       'Un signal sveglia un solo thread.',
+      'La mutua esclusione resta: cambia solo chi viene svegliato.',
     ],
   ),
   q(
@@ -302,12 +327,14 @@ export const BANK: BankItem[] = [
       'Quando il buffer è vuoto, finché un consumatore non ne preleva tutto il contenuto',
       'Quando c’è più di un consumatore in attesa sulla stessa variabile',
       'Sempre, dopo ogni inserimento, per lasciare spazio agli altri produttori',
+      'Quando nessun consumatore è ancora stato creato',
     ],
     'Il produttore ricontrolla in un while il numero di elementi e attende sulla variabile di condizione «non pieno».',
     [
       'Con buffer vuoto i produttori possono inserire.',
       'Il numero di consumatori non è rilevante.',
       'Non c’è motivo di attendere se c’è posto.',
+      'Può produrre lo stesso, finché c’è posto nel buffer.',
     ],
   ),
   q(
@@ -320,12 +347,14 @@ export const BANK: BankItem[] = [
       'Un produttore segnala e sveglia sempre il consumatore che ha atteso di più',
       'Il mutex viene rilasciato due volte e un thread resta incastrato in wait',
       'I thread si risvegliano tutti insieme e il buffer supera la sua capacità',
+      'Due produttori inseriscono nello stesso posto e un dato va perso',
     ],
     'Il signal non sa chi sveglia: se capita il thread sbagliato, nessuno rimette in moto la coppia e tutti dormono. Due variabili separate evitano il problema.',
     [
       'Svegliare il consumatore giusto non è un guasto.',
       'Un doppio rilascio è un altro tipo di errore.',
       'Con un while il buffer non si riempie oltre il limite.',
+      'Il mutex lo impedisce, e comunque non bloccherebbe i thread.',
     ],
   ),
   q(
@@ -338,12 +367,14 @@ export const BANK: BankItem[] = [
       'Risveglia un solo thread, scelto fra quelli con priorità più alta',
       'Risveglia tutti i thread e li esegue subito, in parallelo, senza alcun bisogno del mutex',
       'Memorizza il segnale per un numero prefissato di futuri wait',
+      'Risveglia i thread in attesa su tutte le variabili di condizione del processo',
     ],
     'I thread svegliati ricontrollano la condizione nel while: chi la trova falsa torna ad attendere.',
     [
       'Quello è signal, e la priorità non c’entra.',
       'Dovranno comunque riacquisire il mutex uno alla volta.',
       'Nessun segnale viene ricordato.',
+      'Vale solo per la variabile indicata.',
     ],
   ),
   q(
@@ -356,12 +387,14 @@ export const BANK: BankItem[] = [
       'Una condizione che copre tutte le variabili di stato con un solo mutex',
       'Una condizione che il compilatore garantisce vera dopo ogni signal',
       'Una condizione che sveglia i thread nello stesso ordine in cui si sono sospesi',
+      'Una condizione che resta sempre vera dopo la prima verifica',
     ],
     'È il caso in cui i waiter attendono per ragioni diverse (ad esempio quantità richieste differenti): si svegliano tutti e ciascuno verifica se può continuare.',
     [
       'Non si tratta di coprire variabili.',
       'Nessun compilatore garantisce la condizione.',
       'Non c’è garanzia di ordine.',
+      'Può tornare falsa: per questo i thread la ricontrollano.',
     ],
   ),
   q(
@@ -374,12 +407,14 @@ export const BANK: BankItem[] = [
       'No, wait ritorna soltanto dopo un signal o un broadcast esplicito di un altro thread',
       'No, ma solo se il mutex viene mantenuto durante l’attesa',
       'Sì, ma solo quando il thread ha la priorità più alta',
+      'Sì, ma in quel caso wait restituisce un errore da gestire',
     ],
     'La specifica consente risvegli spuri: il ciclo while rende il codice corretto anche in questo caso.',
     [
       'Lo standard non lo garantisce.',
       'Il mutex è rilasciato durante la wait.',
       'La priorità non c’entra.',
+      'Un risveglio spurio non si distingue dagli altri: ritorna 0.',
     ],
   ),
   q(
@@ -392,12 +427,14 @@ export const BANK: BankItem[] = [
       'Il signal verrebbe consegnato più volte allo stesso thread in attesa',
       'Il thread verrebbe svegliato subito, prima di qualunque signal',
       'Il sistema creerebbe automaticamente una seconda copia del mutex',
+      'La wait fallirebbe subito con un codice di errore',
     ],
     'Chi deve cambiare la condizione deve prendere lo stesso mutex: se resta bloccato dal thread che dorme, si ha uno stallo.',
     [
       'Ogni signal è consegnato al più una volta.',
       'Non c’è risveglio autonomo.',
       'I mutex non si duplicano.',
+      'Il thread si addormenterebbe tenendo il mutex: nessun errore, solo blocco.',
     ],
   ),
   q(
@@ -410,12 +447,14 @@ export const BANK: BankItem[] = [
       'La variabile di condizione e il numero massimo di millisecondi da attendere',
       'Il mutex e il thread che dovrà inviare il segnale',
       'La variabile di stato e il valore atteso da confrontare',
+      'Soltanto la variabile di condizione',
     ],
     'Il mutex serve perché wait possa rilasciarlo e riacquisirlo; il controllo della condizione resta a carico del programmatore.',
     [
       'Non esiste un tempo fra gli argomenti.',
       'Il segnalatore non è indicato.',
       'Non confronta valori: lo fa il while.',
+      'Serve anche il mutex, che va rilasciato e poi ripreso.',
     ],
   ),
   q(
@@ -428,12 +467,14 @@ export const BANK: BankItem[] = [
       'Perché elimina del tutto la necessità di un mutex sulle variabili condivise',
       'Perché garantisce che l’evento si verifichi prima della fine dell’attesa',
       'Perché permette di leggere le variabili senza rischi di race condition',
+      'Perché il thread in attesa riceve priorità massima al risveglio',
     ],
     'Con la CV l’attesa è passiva; il mutex resta necessario per proteggere lo stato.',
     [
       'Il mutex serve sempre.',
       'La CV non fa avvenire l’evento.',
       'Le race si evitano con il mutex.',
+      'Il risveglio lo rende solo pronto, senza priorità speciale.',
     ],
   ),
   q(
@@ -446,12 +487,14 @@ export const BANK: BankItem[] = [
       'Perché if non può essere usato all’interno di una sezione critica protetta',
       'Perché wait non restituisce mai il controllo, quindi il test successivo non esiste',
       'Perché il thread svegliato non riacquisisce il mutex e deve richiederlo',
+      'Perché il compilatore elimina gli if prima di una chiamata bloccante',
     ],
     'Il thread svegliato deve ancora riacquisire il mutex, e nel frattempo altri possono entrare e cambiare lo stato.',
     [
       'if è lecito ovunque.',
       'wait ritorna, dopo il risveglio.',
       'wait riacquisisce il mutex prima di ritornare.',
+      'Nessuna ottimizzazione del genere: conta ciò che succede dopo il risveglio.',
     ],
   ),
   q(
@@ -464,12 +507,14 @@ export const BANK: BankItem[] = [
       'Fa perdere tutti i segnali successivi, finché il mutex non viene distrutto',
       'Viola la mutua esclusione, perché più thread tornano da wait insieme',
       'Impedisce ai thread svegliati di ricontrollare la condizione',
+      'Costringe a usare una variabile di condizione per ogni thread',
     ],
     'Il costo è lo spreco di lavoro; la correttezza resta salva perché i thread rientrano uno alla volta con il mutex e ricontrollano.',
     [
       'I segnali successivi non sono toccati.',
       'Il mutex serializza i rientri.',
       'Il while li fa ricontrollare.',
+      'Ne basta una: è proprio il caso in cui si usa broadcast.',
     ],
   ),
   q(
@@ -482,12 +527,14 @@ export const BANK: BankItem[] = [
       'Un secondo signal, da inviare subito dopo il primo',
       'Il rilascio del mutex prima di controllare la condizione',
       'La distruzione della variabile di condizione dopo il primo signal',
+      'Un broadcast al posto del signal',
     ],
     'Il signal passato non è ricordato: serve un ciclo while (stato non soddisfatto) wait, con lo stato modificato sotto mutex.',
     [
       'Un signal in più non basta: andrebbe perso come il primo.',
       'Il controllo va fatto con il mutex acquisito.',
       'Non si distrugge la variabile.',
+      'Anche broadcast va perso se nessuno sta ancora aspettando.',
     ],
   ),
   q(
@@ -509,12 +556,14 @@ export const BANK: BankItem[] = [
       'L’operatore tiene il mutex durante tutta l’attesa e il sistema non può accodare altre chiamate',
       'Il contatore in_attesa diventa sempre negativo, perché la wait lo decrementa da sola al risveglio',
       'La chiamata viene tolta prima del decremento del contatore, e questo rende l’accesso non atomico',
+      'La signal inviata da chi accoda la chiamata viene conservata due volte',
     ],
     'Con la semantica di Mesa il risveglio non garantisce che la condizione sia ancora vera: il test va ripetuto con while (in_attesa == 0).',
     [
       'La wait rilascia il mutex mentre l’operatore dorme.',
       'La wait non modifica il contatore.',
       'Lettura e decremento sono entrambi dentro la sezione critica.',
+      'I segnali non si conservano: il difetto è il controllo fatto una volta sola.',
     ],
   ),
   q(
@@ -539,12 +588,14 @@ export const BANK: BankItem[] = [
       'Il thread in attesa non riesce mai a leggere il valore di fatto, perché è protetto',
       'La variabile c viene distrutta dal signal e le wait successive falliscono',
       'Il while termina sempre al primo controllo, perché fatto è condivisa',
+      'Il secondo thread resta bloccato nella signal finché il primo non si sveglia',
     ],
     'Modifica dello stato e signal devono avvenire con il mutex acquisito, in modo che il controllo e l’attesa dell’altro thread siano atomici rispetto a essi.',
     [
       'Il valore è leggibile; manca la protezione su una delle due parti.',
       'La variabile non viene distrutta.',
       'Il while controlla il valore reale, e non termina sempre.',
+      '`signal` non blocca mai chi la chiama.',
     ],
   ),
   q(
@@ -569,12 +620,14 @@ export const BANK: BankItem[] = [
       'L’operatore elabora una richiesta mai presentata, perché il while viene saltato dal suo thread',
       'I due clienti occupano lo sportello insieme, perché il controllo del while non è atomico',
       'Il signal del primo cliente viene ricordato e porta l’operatore a elaborare due richieste',
+      'L’operatore e il cliente si svegliano insieme e azzerano due volte la richiesta',
     ],
     'Una sola variabile serve due condizioni diverse e signal non sceglie chi svegliare: servono due variabili, una per i clienti e una per l’operatore.',
     [
       'Il while ricontrolla la condizione ad ogni risveglio.',
       'Il controllo avviene con il mutex acquisito.',
       'I segnali non vengono ricordati.',
+      'Il mutex fa procedere un solo thread alla volta.',
     ],
   ),
   q(
@@ -594,12 +647,14 @@ export const BANK: BankItem[] = [
       'Se due thread chiamano wait in successione, il mutex non può essere acquisito dal secondo thread',
       'Se usa_risultato() dura troppo, il signal successivo viene eseguito comunque',
       'Se il mutex è già stato rilasciato da un altro thread prima del lock',
+      'Se il thread viene svegliato due volte, usa_risultato() parte due volte',
     ],
     'Manca una variabile di stato controllata in un while: senza di essa il thread non può sapere che l’evento è già successo.',
     [
       'Il mutex viene rilasciato da wait, quindi non è un problema.',
       'Il signal successivo non è l’origine del blocco.',
       'Il problema non nasce dal mutex.',
+      'Non c’è un ciclo: la funzione viene chiamata una sola volta.',
     ],
   ),
   q(
@@ -614,12 +669,14 @@ export const BANK: BankItem[] = [
       'Il ciclo while va sostituito con un if, perché Mesa richiede un controllo singolo e non ripetuto dopo ogni risveglio',
       'La wait dovrebbe ricevere la variabile count anziché il mutex',
       'Manca la chiamata a broadcast subito dopo la wait',
+      'La funzione prendi() andrebbe chiamata prima del ciclo',
     ],
     'wait richiede il mutex acquisito: senza di esso la lettura di count è in race con chi lo modifica, e il comportamento di wait è indefinito.',
     [
       'Con Mesa si usa while.',
       'Il secondo argomento è il mutex.',
       'broadcast spetta a chi modifica lo stato.',
+      'Prelevare prima di controllare porterebbe a leggere da un buffer vuoto.',
     ],
   ),
   q(
@@ -639,12 +696,14 @@ export const BANK: BankItem[] = [
       'Il consumatore dovrebbe segnalare prima di prelevare, altrimenti il buffer resta pieno',
       'Il consumatore non dovrebbe mai ricontrollare count, perché il produttore lo garantisce',
       'La wait sul mutex m dovrebbe essere sostituita con uno spinning su count',
+      'Manca un broadcast che svegli insieme produttori e consumatori',
     ],
     'Dopo aver liberato un posto, il consumatore deve segnalare non_pieno, cioè la variabile su cui attendono i produttori.',
     [
       'Segnalare prima non cambia chi viene svegliato.',
       'Il controllo in while è necessario.',
       'Lo spinning sprecherebbe CPU e non risolve il segnale sbagliato.',
+      'Con due variabili basta un signal, purché su quella giusta.',
     ],
   ),
   q(
@@ -665,12 +724,14 @@ export const BANK: BankItem[] = [
       'L’editore si blocca nella signal finché un lettore non riacquisisce il mutex',
       'Tutti e tre i lettori ripartono insieme e leggono una revisione non ancora pronta',
       'Il signal va perso perché nessun lettore ha ancora acquisito il mutex in quel momento',
+      'La revisione viene incrementata due volte, una per ogni lettore svegliato',
     ],
     'Ogni lettore attende una condizione diversa sulla stessa variabile: un signal sveglia un thread qualsiasi, magari quello per cui la condizione è ancora falsa. Serve pthread_cond_broadcast (covering condition): tutti ricontrollano nel while e solo chi è soddisfatto prosegue.',
     [
       'pthread_cond_signal non blocca mai il chiamante.',
       'Il signal sveglia al più un thread, e il while impedisce di proseguire troppo presto.',
       'I lettori sono già in wait: il signal li trova in coda e non va perso.',
+      'La incrementa solo l’editore, una volta per pubblicazione.',
     ],
   ),
   q(
@@ -693,12 +754,14 @@ export const BANK: BankItem[] = [
       'Il ciclo while esegue la wait una sola volta, e non ricontrolla count',
       'Manca un secondo mutex da bloccare prima di prelevare dal buffer',
       'La condizione count == 0 va verificata dopo aver prelevato un elemento',
+      'La variabile count va decrementata prima di uscire dal ciclo',
     ],
     'Il rilascio e il sonno devono essere atomici: li compie la wait stessa. Rilasciare prima apre una finestra in cui il segnale non trova nessuno.',
     [
       'Il while ricontrolla count ad ogni risveglio.',
       'Un mutex basta.',
       'Il controllo va fatto prima del prelievo.',
+      'Si decrementa dopo il prelievo, com’è scritto: l’errore è nell’attesa.',
     ],
   ),
   q(
@@ -719,12 +782,34 @@ export const BANK: BankItem[] = [
       'La wait rilascia il mutex due volte, causando un errore a runtime',
       'Il ciclo non termina mai, perché count è sempre letto con valore zero',
       'La signal del produttore viene ricevuta più volte dallo stesso thread',
+      'Il mutex resta acquisito alla fine del ciclo e nessuno può più usarlo',
     ],
     'Il controllo della condizione e l’attesa devono stare nella stessa sezione critica: altrimenti si perdono i risvegli.',
     [
       'Wait rilascia il mutex una volta.',
       'count cambia se i produttori inseriscono.',
       'Ogni signal è consegnato a un solo thread.',
+      'Dopo la wait il mutex viene rilasciato con `unlock` a ogni giro.',
+    ],
+  ),
+  q(
+    33,
+    'cv.teoria',
+    3,
+    'In un lock lettori-scrittori fatto con due variabili di condizione, perché chi finisce di scrivere usa broadcast verso i lettori e signal verso gli scrittori?',
+    'I lettori possono entrare tutti insieme, gli scrittori solo uno per volta',
+    [
+      'I lettori sono sempre in numero maggiore degli scrittori',
+      'Un signal verso i lettori non rilascerebbe il mutex',
+      'Gli scrittori non possono attendere su una variabile di condizione',
+      'Il broadcast consegna i dati aggiornati ai lettori',
+    ],
+    'Svegliare un solo lettore terrebbe fermi gli altri senza motivo; svegliare più scrittori produrrebbe risvegli inutili, perché uno solo può entrare.',
+    [
+      'Il numero può essere qualunque: conta chi può stare dentro insieme.',
+      'Né signal né broadcast rilasciano il mutex.',
+      'Attendono anche loro, sulla propria variabile.',
+      'Le variabili di condizione non trasportano dati.',
     ],
   ),
 ];

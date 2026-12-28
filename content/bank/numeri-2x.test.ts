@@ -14,7 +14,12 @@ describe('numeri banca 2.3', () => {
     expect(item.stem).toContain('A con 30 ticket e B con 90 ticket');
     const pct = (t: number) => `${fmt(t * 100, 1)}%`;
     expect(item.answer).toBe(pct(30 / (30 + 90)));
-    expect(item.distractors).toEqual([pct(30 / 100), pct(30 / 90), pct(90 / (30 + 90))]);
+    expect(item.distractors).toEqual([
+      pct(30 / 100),
+      pct(30 / 90),
+      pct(90 / (30 + 90)),
+      pct(1 / 2),
+    ]);
   });
 });
 

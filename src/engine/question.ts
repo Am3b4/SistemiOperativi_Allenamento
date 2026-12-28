@@ -7,23 +7,30 @@ import { rng, type Rng } from './rng';
 export type Difficulty = 1 | 2 | 3;
 export const DIFFICULTIES: Difficulty[] = [1, 2, 3];
 
+/** Opzioni sbagliate per quesito: con la risposta fanno le 5 opzioni (A–E) dell'esame. */
+export const DISTRACTORS = 4;
+export type Distractors = [string, string, string, string];
+/** Perché ciascun distrattore è sbagliato (stesso ordine dei distrattori). */
+export type Notes = [string?, string?, string?, string?];
+export type OptionIndex = 0 | 1 | 2 | 3 | 4;
+
 /** Contenuto di un quesito, comune a banca e generatori. */
 export interface QuestionData {
   difficulty: Difficulty;
   /** Markdown leggero (codice, `<sup>`/`<sub>`, tabelle). */
   stem: string;
   answer: string;
-  distractors: [string, string, string];
+  distractors: Distractors;
   /** Perché la risposta è giusta (+ passaggi). */
   explanation: string;
   /** Perché ciascun distrattore è sbagliato (stesso ordine di `distractors`). */
-  notes?: [string?, string?, string?];
+  notes?: Notes;
   /**
    * Opzioni non mescolate (es. «Tutte le precedenti»): l'ordine è quello di `distractors`
-   * con la risposta inserita in posizione `answerPos` (default 3, ultima).
+   * con la risposta inserita in posizione `answerPos` (default 4, ultima).
    */
   fixedOrder?: boolean;
-  answerPos?: 0 | 1 | 2 | 3;
+  answerPos?: OptionIndex;
   /** 'scheda#ancora' (Fase 4). */
   theoryRef?: string;
   /** Riferimento sintetico al materiale, es. 'Lez. 2.2'. */
@@ -48,8 +55,8 @@ export interface Question {
   topic: string;
   difficulty: Difficulty;
   stem: string;
-  options: [string, string, string, string];
-  correct: 0 | 1 | 2 | 3;
+  options: [string, string, string, string, string];
+  correct: OptionIndex;
   explanation: string;
   /** Nota per ciascuna opzione (undefined per la corretta o se assente). */
   notes: (string | undefined)[];
@@ -60,7 +67,8 @@ export interface Question {
   generated: boolean;
 }
 
-const BAD_TOKENS = /\b(NaN|Infinity|undefined)\b|\[object /;
+/** Valori sfuggiti a un calcolo. `undefined reference` è ammesso: è un messaggio del linker. */
+const BAD_TOKENS = /\b(NaN|Infinity|undefined(?! reference))\b|\[object /;
 
 /** Controlla un `QuestionData` (e, se presenti, id e kind). Restituisce l'elenco degli errori. */
 export function validateItem(item: QuestionData & { id?: string; kind?: string }): string[] {
@@ -69,14 +77,15 @@ export function validateItem(item: QuestionData & { id?: string; kind?: string }
   if (![1, 2, 3].includes(item.difficulty)) errs.push('difficoltà non valida');
   if (!item.stem?.trim()) errs.push('stem vuoto');
   if (!item.explanation?.trim()) errs.push('spiegazione vuota');
-  if (item.distractors?.length !== 3) errs.push('servono esattamente 3 distrattori');
+  if (item.distractors?.length !== DISTRACTORS)
+    errs.push(`servono esattamente ${DISTRACTORS} distrattori`);
   if (opts.some((o) => typeof o !== 'string' || !o.trim())) errs.push('opzione vuota');
   const norm = opts.map((o) => String(o).trim().toLowerCase());
   if (new Set(norm).size !== norm.length) errs.push('opzioni non distinte');
   const texts = [item.stem, item.explanation, ...opts, ...(item.notes ?? [])];
   if (texts.some((t) => typeof t === 'string' && BAD_TOKENS.test(t)))
     errs.push('testo con NaN/Infinity/undefined');
-  if (item.notes && item.notes.length > 3) errs.push('troppe note');
+  if (item.notes && item.notes.length > DISTRACTORS) errs.push('troppe note');
   if (item.answerPos !== undefined && !item.fixedOrder) errs.push('answerPos senza fixedOrder');
   if (item.kind !== undefined && !kindById(item.kind)) errs.push(`kind sconosciuto: ${item.kind}`);
   if (item.id !== undefined && !/^b:\d\.\d+b?:\d{3}$/.test(item.id))
@@ -103,14 +112,14 @@ export function buildQuestion(
   const qid = id ?? item.id;
   if (!qid) throw new Error('Quesito senza id');
 
-  // Indici: 0 = risposta, 1..3 = distrattori.
+  // Indici: 0 = risposta, 1..4 = distrattori.
   let order: number[];
   if (item.fixedOrder) {
-    const pos = item.answerPos ?? 3;
-    order = [1, 2, 3];
+    const pos = item.answerPos ?? DISTRACTORS;
+    order = [1, 2, 3, 4];
     order.splice(pos, 0, 0);
   } else {
-    order = rng(orderSeed(seed)).shuffle([0, 1, 2, 3]);
+    order = rng(orderSeed(seed)).shuffle([0, 1, 2, 3, 4]);
   }
   const all = [item.answer, ...item.distractors];
   const notes = [undefined, ...(item.notes ?? [])];

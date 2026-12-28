@@ -1,18 +1,9 @@
 // Banca di teoria, Lez. 1.2: astrazioni, modalità kernel, syscall, interrupt/trap/eccezioni.
 
-import type { BankItem, Difficulty } from '../../src/engine/question';
+import type { BankItem, Difficulty, Distractors, Notes } from '../../src/engine/question';
 import type { KindId } from '../kinds';
 
-type Row = [
-  KindId,
-  Difficulty,
-  string,
-  string,
-  [string, string, string],
-  string,
-  [string?, string?, string?]?,
-  Partial<BankItem>?,
-];
+type Row = [KindId, Difficulty, string, string, Distractors, string, Notes?, Partial<BankItem>?];
 
 const T: KindId = 'intro.teoria';
 const E: KindId = 'intro.eventi';
@@ -23,7 +14,7 @@ const ROWS: Row[] = [
     1,
     'Quale astrazione offre il sistema operativo per rappresentare un programma in esecuzione?',
     'Il processo',
-    ['Il file', 'Il registro IR', 'La pagina'],
+    ['Il file', 'Il registro IR', 'La pagina', 'La chiamata di sistema'],
     "Il processo è l'astrazione di un programma in esecuzione, con il proprio spazio di indirizzamento.",
   ],
   [
@@ -31,7 +22,7 @@ const ROWS: Row[] = [
     1,
     'Quale astrazione usa il sistema operativo per rendere persistenti i dati sul disco?',
     'Il file',
-    ['Il processo', 'Il registro', 'Il thread'],
+    ['Il processo', 'Il registro', 'Il thread', 'Lo spazio di indirizzi'],
     'File e directory nascondono i dettagli fisici del dispositivo e organizzano i dati in modo persistente.',
   ],
   [
@@ -43,6 +34,7 @@ const ROWS: Row[] = [
       'Ogni processo può leggere liberamente la memoria degli altri',
       'La RAM fisica diventa sempre più veloce del disco',
       'Il kernel non deve più gestire la memoria perché la MMU fa tutto da sola',
+      'Ogni processo ottiene una porzione fissa di RAM riservata per sempre',
     ],
     'La memoria virtuale isola i processi e nasconde la memoria fisica disponibile.',
   ],
@@ -55,6 +47,7 @@ const ROWS: Row[] = [
       'Modalità sicura e modalità veloce',
       'Modalità processo e modalità thread',
       'Modalità lettura e modalità scrittura',
+      'Modalità fisica e modalità virtuale',
     ],
     'Il codice utente gira in user mode con privilegi limitati; il kernel gira in kernel mode con accesso completo.',
   ],
@@ -67,6 +60,7 @@ const ROWS: Row[] = [
       'Una funzione della libreria standard eseguita sempre in user mode',
       'Un segnale generato dai dispositivi hardware',
       'Un errore rilevato dalla CPU durante una divisione',
+      'Una chiamata tra due processi che condividono la stessa memoria',
     ],
     'Con una syscall il programma utente chiede al kernel un servizio privilegiato, come aprire un file.',
   ],
@@ -79,6 +73,7 @@ const ROWS: Row[] = [
       'Misurare soltanto la durata delle operazioni di I/O',
       'Aumentare la frequenza della CPU quando serve',
       'Garantire che i programmi utente non possano leggere direttamente dal disco senza il kernel',
+      'Terminare i processi che superano il tempo di CPU acquistato',
     ],
     'Il timer genera interrupt periodici, permettendo al kernel di riprendere il controllo anche se un programma non lo cede.',
   ],
@@ -91,6 +86,7 @@ const ROWS: Row[] = [
       'In entrambe le modalità, ma più lenta in modalità utente',
       'Soltanto in modalità utente',
       'In nessuna modalità: sono istruzioni deprecate',
+      "In modalità utente, purché il processo sia dell'amministratore",
     ],
     'Le istruzioni privilegiate (ad esempio I/O diretto o modifica delle tabelle di memoria) sono rifiutate in user mode.',
   ],
@@ -103,12 +99,14 @@ const ROWS: Row[] = [
       "L'istruzione viene eseguita ma i risultati sono scartati",
       'La CPU passa silenziosamente in modalità kernel',
       "L'istruzione viene ignorata e il programma continua",
+      "L'istruzione viene messa in coda e la esegue il prossimo processo privilegiato",
     ],
     "L'hardware blocca l'esecuzione e solleva un'eccezione; di norma il kernel termina il processo.",
     [
       "Non viene eseguita affatto: l'hardware impedisce l'operazione.",
       'Il cambio di modalità avviene solo attraverso syscall, interrupt o eccezioni gestite dal kernel.',
       "Ignorare l'istruzione comprometterebbe la protezione e nasconderebbe il bug.",
+      "Non esiste una coda del genere: la CPU rifiuta l'istruzione e solleva un'eccezione.",
     ],
   ],
   [
@@ -120,12 +118,14 @@ const ROWS: Row[] = [
       'Usa un diverso formato per i parametri, ma resta in user mode',
       'È sempre implementata come un salto diretto a un indirizzo scelto dal programma chiamante nel kernel',
       'Dipende dal compilatore, che inserisce il codice del kernel',
+      'Crea sempre un nuovo processo che esegue il servizio al posto del chiamante',
     ],
     'La syscall cambia livello di privilegio e può entrare nel kernel solo da indirizzi stabiliti dal sistema operativo.',
     [
       'Il cambio di modalità è proprio la differenza fondamentale.',
       'Un salto libero permetterebbe di entrare nel kernel dove si vuole, violando la protezione.',
       'Il codice del kernel non è incorporato nel programma.',
+      'La syscall la esegue il kernel per conto dello stesso processo: non ne nasce uno nuovo.',
     ],
   ],
   [
@@ -137,12 +137,14 @@ const ROWS: Row[] = [
       "Indica l'indirizzo di memoria del servizio, che il kernel raggiunge con un salto diretto",
       'Indica la priorità con cui il kernel gestirà la richiesta',
       "Rappresenta l'identificatore del processo chiamante",
+      'Indica quanti parametri sono stati messi nei registri dal chiamante',
     ],
     'Il kernel usa il numero come indice in una tabella, così il programma non può scegliere indirizzi arbitrari.',
     [
       'Se fosse un indirizzo, il programma potrebbe saltare ovunque nel kernel.',
       'La priorità è decisa dallo scheduler, non dal numero.',
       "L'identificatore del processo (PID) è un'altra informazione.",
+      'Il numero di parametri dipende dal servizio; il numero di syscall dice quale servizio.',
     ],
   ],
   [
@@ -154,12 +156,14 @@ const ROWS: Row[] = [
       'È una syscall implementata in user mode per motivi di velocità, che passa al kernel solo se serve',
       'Scrive direttamente sullo schermo senza coinvolgere il kernel',
       'È una macro del preprocessore che richiama il disco',
+      'È una syscall, ma del sottosistema grafico e non del kernel',
     ],
     'Le funzioni della libreria C formattano e bufferizzano; la scrittura effettiva richiede una syscall.',
     [
       'Una syscall richiede il passaggio in kernel mode.',
       'Un programma utente non ha accesso diretto ai dispositivi.',
       'Non è una macro che accede al disco.',
+      '`printf` sta nella libreria C; a entrare nel kernel è `write`.',
     ],
   ],
   [
@@ -171,12 +175,14 @@ const ROWS: Row[] = [
       'Rendere la memoria più veloce per i processi critici',
       'Impedire che lo stesso blocco del disco venga letto più volte consecutive da processi diversi',
       'Assegnare più memoria ai processi con priorità alta',
+      'Cifrare il contenuto della RAM perché non si possa leggere',
     ],
     'Senza protezione un errore o un programma ostile potrebbe corrompere altri processi o il kernel.',
     [
       'La protezione riguarda la sicurezza, non la velocità.',
       'La protezione non riguarda le letture del disco.',
       "L'assegnazione della memoria è una politica, non la protezione.",
+      'La protezione limita gli accessi, non cifra i dati.',
     ],
   ],
   [
@@ -188,12 +194,14 @@ const ROWS: Row[] = [
       'Compila e ottimizza i programmi utente prima di ogni esecuzione sulla CPU',
       'Impedisce ai programmi di usare più di una risorsa',
       "Sostituisce l'hardware con software equivalente",
+      'Vende tempo di CPU ai processi in base alla loro dimensione in memoria',
     ],
     "Il kernel arbitra l'uso di risorse limitate in modo equo, protetto ed efficiente.",
     [
       'La compilazione non è compito del kernel.',
       'I programmi usano normalmente più risorse insieme.',
       "Il SO usa l'hardware, non lo sostituisce.",
+      'La CPU si assegna con una politica di scheduling, non in base alla memoria occupata.',
     ],
   ],
   [
@@ -205,12 +213,14 @@ const ROWS: Row[] = [
       'Si evita di avere un kernel',
       'Le politiche possono essere ignorate in produzione',
       'I meccanismi diventano più lenti ma più sicuri',
+      "Le politiche si possono spostare tutte nell'hardware",
     ],
     'I meccanismi dicono come fare qualcosa (es. cambio di contesto), le politiche cosa scegliere (es. chi eseguire).',
     [
       'Il kernel resta necessario.',
       'Le politiche determinano comportamento e vanno applicate.',
       'Non è una questione di velocità e sicurezza.',
+      'Le politiche sono scelte software, fatte per poter cambiare.',
     ],
   ],
   [
@@ -222,12 +232,14 @@ const ROWS: Row[] = [
       'Perderebbe i dati scritti nella cache della CPU',
       'Non potrebbe più usare le variabili locali',
       'Il sistema operativo si fermerebbe per un solo ciclo di clock e poi riprenderebbe regolarmente',
+      'Gli altri processi potrebbero leggere la sua memoria',
     ],
     'Senza interrupt del timer il kernel non può togliere la CPU a un programma che non la cede.',
     [
       'La cache non dipende dalla gestione degli interrupt.',
       'Le variabili locali stanno nello stack e restano utilizzabili.',
       'Il blocco non sarebbe di un solo ciclo: il kernel non riprenderebbe il controllo.',
+      "Gli interrupt non c'entrano con la protezione della memoria, che resta alla MMU.",
     ],
   ],
   [
@@ -239,12 +251,14 @@ const ROWS: Row[] = [
       'Il programma utente viene verificato dal compilatore e firmato prima di poter eseguire la syscall',
       'Il kernel esegue il codice utente in modalità kernel',
       'I parametri sono sempre valori semplici, non puntatori',
+      'Il programma utente può entrare nel kernel solo se è stato avviato da root',
     ],
     "Il kernel convalida argomenti e puntatori; l'ingresso è vincolato a gestori registrati dal sistema.",
     [
       'Il compilatore non è un meccanismo di protezione a runtime.',
       'Eseguire codice utente in modalità kernel annullerebbe la protezione.',
       'Le syscall possono ricevere puntatori, che il kernel deve controllare.',
+      'Tutti i processi usano le syscall; i permessi si controllano dentro il servizio.',
     ],
   ],
   [
@@ -256,12 +270,14 @@ const ROWS: Row[] = [
       'La possibilità di avere più di un processo in memoria nello stesso momento',
       'La capacità di usare le syscall',
       'La possibilità di compilare programmi',
+      'La possibilità di usare la memoria cache della CPU',
     ],
     "Con un solo livello di privilegio ogni programma potrebbe toccare memoria e dispositivi e l'isolamento non sarebbe garantito.",
     [
       'Più processi si possono avere comunque, ma senza isolamento.',
       'Le syscall esisterebbero come semplici chiamate di funzione.',
       'La compilazione è indipendente dalle modalità.',
+      'La cache funziona in ogni modalità: non dipende dai livelli di privilegio.',
     ],
   ],
   [
@@ -273,12 +289,14 @@ const ROWS: Row[] = [
       'Sommare due interi, copiare un registro e saltare',
       'Dichiarare una variabile locale e leggerla',
       'Chiamare una funzione definita dal programmatore e restituire un valore al chiamante',
+      'Chiamare `strlen` su una stringa e confrontare due puntatori',
     ],
     'Le operazioni che coinvolgono risorse condivise o dispositivi richiedono una syscall; il calcolo puro no.',
     [
       'Sono operazioni eseguibili dal codice utente.',
       'Le variabili locali sono gestite sullo stack senza il kernel.',
       'Una funzione utente è una normale chiamata, senza cambio di modalità.',
+      'Sono operazioni in user mode, su memoria già del processo.',
     ],
   ],
   [
@@ -290,6 +308,7 @@ const ROWS: Row[] = [
       "Sincrono, causato dall'istruzione corrente",
       'Sincrono, generato da un errore di divisione',
       'Asincrono, generato esclusivamente dal programma utente tramite una istruzione dedicata',
+      "Sincrono, richiesto dal programma con un'istruzione di trap",
     ],
     "Gli interrupt arrivano in un momento qualsiasi, indipendente dall'istruzione in esecuzione.",
   ],
@@ -298,7 +317,12 @@ const ROWS: Row[] = [
     1,
     "Un programma esegue una divisione intera per zero. Come si classifica l'evento?",
     "Un'eccezione sincrona",
-    ['Un interrupt hardware esterno', 'Una syscall', 'Un interrupt del timer'],
+    [
+      'Un interrupt hardware esterno',
+      'Una syscall',
+      'Un interrupt del timer',
+      'Un segnale asincrono della FPU',
+    ],
     "È causato dall'istruzione stessa, quindi è sincrono, e rappresenta una condizione di errore: è un'eccezione.",
   ],
   [
@@ -306,7 +330,12 @@ const ROWS: Row[] = [
     1,
     "L'arrivo di un pacchetto sulla scheda di rete come viene classificato?",
     'Come un interrupt hardware',
-    ['Come una syscall', "Come un'eccezione del programma", 'Come un trap software'],
+    [
+      'Come una syscall',
+      "Come un'eccezione del programma",
+      'Come un trap software',
+      "Come un'interruzione del timer",
+    ],
     'È un evento esterno e asincrono, generato da un dispositivo.',
   ],
   [
@@ -318,6 +347,7 @@ const ROWS: Row[] = [
       'Un interrupt asincrono dal timer',
       'Un errore della memoria virtuale',
       "Un'eccezione involontaria dovuta a un errore del programma",
+      'Un interrupt hardware generato dal controller del disco',
     ],
     'La syscall è provocata deliberatamente dal programma attraverso una specifica istruzione.',
   ],
@@ -330,12 +360,14 @@ const ROWS: Row[] = [
       'Quando scade il timer del sistema e il kernel riprende la CPU al processo',
       'Quando una tastiera invia un carattere',
       'Quando il disco completa un trasferimento',
+      'Quando la scheda di rete segnala un pacchetto in arrivo',
     ],
     "Un accesso illegale è causato dall'istruzione corrente, quindi l'evento è sincrono; gli altri casi sono interrupt.",
     [
       'Il timer è asincrono.',
       'La tastiera genera un interrupt asincrono.',
       "Il completamento dell'I/O è un interrupt asincrono.",
+      "È un interrupt: arriva da un dispositivo, indipendentemente dall'istruzione in corso.",
     ],
   ],
   [
@@ -347,12 +379,14 @@ const ROWS: Row[] = [
       "Il trap è asincrono, l'eccezione sincrona",
       "Il trap non cambia la modalità, l'eccezione sì",
       "Il trap richiede il disco, l'eccezione no",
+      "Il trap termina sempre il processo, l'eccezione mai",
     ],
     "Entrambi sono sincroni; il trap è voluto (es. syscall), l'eccezione è dovuta a una condizione anomala.",
     [
       'Sono entrambi sincroni.',
       'Entrambi portano in modalità kernel.',
       "Il disco non c'entra nella classificazione.",
+      'È semmai il contrario: dopo un trap il programma continua, dopo un errore può essere terminato.',
     ],
   ],
   [
@@ -364,12 +398,14 @@ const ROWS: Row[] = [
       'Il gestore esegue la routine del dispositivo',
       'Il kernel ripristina il PC del programma interrotto e rilascia la CPU al processo',
       'Il kernel sceglie quale processo eseguire dopo',
+      'Il dispositivo scrive i suoi dati nei registri del processo',
     ],
     "Prima di saltare al gestore l'hardware salva lo stato minimo e cambia modalità; il ripristino avviene alla fine.",
     [
       'Il gestore viene eseguito dopo il salvataggio.',
       'Il ripristino chiude la sequenza.',
       'La scelta del processo è tipica di una fase successiva, se necessaria.',
+      'I registri del processo vanno salvati, non sovrascritti dal dispositivo.',
     ],
   ],
   [
@@ -381,12 +417,14 @@ const ROWS: Row[] = [
       "Legge l'indirizzo dal registro IR del processo",
       "Confronta l'evento con ogni funzione del programma utente",
       'Sceglie casualmente tra i gestori disponibili',
+      "Chiede al processo interrotto l'indirizzo della sua funzione di gestione",
     ],
     'La tabella dei vettori (IDT) mappa numero di evento a indirizzo del gestore, configurata dal kernel.',
     [
       "L'IR contiene l'istruzione corrente, non indirizzi di gestori.",
       'I gestori sono nel kernel, non nel programma.',
       'La scelta è deterministica.',
+      'La CPU non si affida al processo: consulta la tabella preparata dal kernel.',
     ],
   ],
   [
@@ -398,12 +436,14 @@ const ROWS: Row[] = [
       'Una normale `ret` eseguita in modalità utente',
       "Un salto assoluto all'inizio del programma",
       "Un'istruzione di syscall che richiama il kernel",
+      "Un'istruzione che disabilita gli interrupt e azzera il PC",
     ],
     'Una speciale istruzione di ritorno ripristina atomicamente stato e modalità salvati.',
     [
       'Una normale ret non ripristina la modalità.',
       'Il programma deve riprendere da dove era stato interrotto.',
       'Una nuova syscall non riprende il programma interrotto.',
+      'Azzerare il PC farebbe perdere il punto di ritorno, che va invece ripristinato.',
     ],
   ],
   [
@@ -415,12 +455,14 @@ const ROWS: Row[] = [
       'Il processo chiama volontariamente `yield` al termine del ciclo',
       'La CPU termina il processo per la lunghezza del ciclo',
       'Il kernel attende che il ciclo finisca da solo',
+      'Il compilatore ha inserito una chiamata al kernel in ogni ciclo',
     ],
     "L'interrupt asincrono interrompe il programma senza la sua cooperazione e restituisce il controllo al kernel.",
     [
       'Un ciclo infinito non cede mai volontariamente.',
       'La CPU non termina i processi per questo motivo.',
       'Attendere significherebbe lasciare la CPU in ostaggio.',
+      "Il compilatore non aggiunge nulla: interviene l'hardware con il timer.",
     ],
   ],
   [
@@ -432,12 +474,14 @@ const ROWS: Row[] = [
       'Riesegue la stessa istruzione finché va a buon fine',
       'Ignora il problema e prosegue con la successiva',
       "Spegne l'intero sistema",
+      "Riavvia il processo dall'inizio con gli stessi dati",
     ],
     'Per errori irrecuperabili il kernel termina il processo o invia un segnale; non può proseguire come se nulla fosse.',
     [
       'Riprovare con la stessa istruzione darebbe lo stesso errore.',
       'Ignorare significherebbe proseguire con un programma errato.',
       "Un errore di un processo non deve fermare l'intero sistema.",
+      "Il kernel non fa ripartire il programma: segnala l'errore o termina il processo.",
     ],
   ],
   [
@@ -449,19 +493,87 @@ const ROWS: Row[] = [
       'Syscall e interrupt del timer',
       'Interrupt del disco e divisione per zero',
       'Interrupt della rete e interrupt del timer',
+      'Page fault e interrupt della tastiera',
     ],
     "Syscall ed eccezioni dipendono dall'istruzione corrente; gli interrupt hardware sono asincroni.",
-    ['Il timer è asincrono.', 'Il disco è asincrono.', 'Entrambi sono asincroni.'],
+    [
+      'Il timer è asincrono.',
+      'Il disco è asincrono.',
+      'Entrambi sono asincroni.',
+      'Il page fault è sincrono, ma la tastiera genera un interrupt asincrono.',
+    ],
   ],
   [
     E,
     2,
     "Quali di questi eventi possono causare un'eccezione?",
     'Nessuna delle precedenti',
-    ['Interrupt della rete', 'Interrupt del timer', 'Interrupt della tastiera'],
+    [
+      'Interrupt della rete',
+      'Interrupt del timer',
+      'Interrupt della tastiera',
+      'Interrupt di fine trasferimento del disco',
+    ],
     'Sono tutti interrupt asincroni di dispositivi o timer; le eccezioni nascono da istruzioni.',
     undefined,
-    { fixedOrder: true, answerPos: 3 },
+    { fixedOrder: true, answerPos: 4 },
+  ],
+  [
+    'intro.teoria',
+    1,
+    'In che senso il sistema operativo è una «macchina virtuale» (o estesa) per i programmi?',
+    "Offre un'interfaccia astratta e più semplice dell'hardware reale",
+    [
+      'Traduce il codice sorgente dei programmi in linguaggio macchina',
+      'Permette di avviare un secondo sistema operativo dentro il primo',
+      'Decide quale processo pronto riceve la CPU e per quanto tempo',
+      'Sostituisce la memoria fisica con spazio su disco',
+    ],
+    'I programmi vedono processi, file e spazi di indirizzi invece di registri, settori e dispositivi: una macchina più comoda di quella vera.',
+    [
+      'È il lavoro del compilatore.',
+      'Quella è la virtualizzazione di un intero calcolatore, con un hypervisor.',
+      'È la vista del SO come gestore di risorse.',
+      'Lo swap è un dettaglio della memoria virtuale, non il ruolo del SO.',
+    ],
+  ],
+  [
+    'intro.teoria',
+    2,
+    'Quale compito appartiene al SO visto come gestore di risorse, e non come macchina estesa?',
+    'Decidere come dividere la CPU tra i processi pronti',
+    [
+      'Presentare il disco come un insieme di file e directory',
+      'Offrire una chiamata per creare un nuovo processo',
+      'Nascondere le differenze tra modelli di tastiera',
+      'Dare a ogni programma uno spazio di indirizzi che parte da 0',
+    ],
+    'Il gestore di risorse assegna e arbitra; la macchina estesa costruisce astrazioni comode da usare.',
+    [
+      "È un'astrazione: rientra nella macchina estesa.",
+      'Offrire servizi comodi è compito della macchina estesa.',
+      "Nascondere i dettagli dell'hardware è astrazione.",
+      "Lo spazio di indirizzi privato è un'astrazione della memoria.",
+    ],
+  ],
+  [
+    'intro.teoria',
+    2,
+    'In quali modi la CPU può passare dalla modalità utente alla modalità kernel?',
+    "Con una syscall, un'eccezione o un interrupt",
+    [
+      'Con un salto a un indirizzo del kernel scritto nel programma',
+      'Quando il programma imposta il bit di modalità nel registro di stato',
+      "Soltanto con l'interrupt del timer",
+      'Ogni volta che il programma chiama una funzione di libreria',
+    ],
+    "Tutti e tre portano a un gestore scelto dal kernel: l'ingresso è controllato e il programma non decide dove si salta.",
+    [
+      'Il salto fallirebbe: quelle pagine non sono accessibili in modalità utente.',
+      "Modificare quel bit è un'operazione privilegiata.",
+      'Il timer è solo uno degli interrupt, e ci sono anche syscall ed eccezioni.',
+      'Una funzione di libreria gira in modalità utente, salvo che invochi una syscall.',
+    ],
   ],
 ];
 
@@ -497,6 +609,9 @@ const REFS: string[] = [
   'eccezioni',
   'classificazione-eventi',
   'classificazione-eventi',
+  'gestore-risorse',
+  'gestore-risorse',
+  'modalita',
 ];
 
 export const BANK: BankItem[] = ROWS.map(

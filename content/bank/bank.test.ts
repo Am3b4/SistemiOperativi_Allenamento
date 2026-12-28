@@ -1,11 +1,10 @@
-// UAC-8 (struttura degli item di banca) e UAC-9 (≥ 25 quesiti per lezione delle fasi completate).
+// UAC-8 (struttura degli item di banca) e UAC-9 (≥ 25 quesiti per lezione).
 import { describe, expect, it } from 'vitest';
-import { kindById, phaseOfLesson } from '../kinds';
+import { kindById } from '../kinds';
+import { LESSONS } from '../topics';
 import { buildQuestion, validateItem } from '../../src/engine/question';
 import { BANK_LESSONS, loadBank, loadBanks } from './index';
 
-/** Fase corrente del piano: le lezioni fino a questa fase devono avere ≥ 25 quesiti. */
-const CURRENT_PHASE = 3;
 const MIN_PER_LESSON = 25;
 /** Quota massima di item in cui la risposta è strettamente l'opzione più lunga. */
 const MAX_ANSWER_LONGEST = 0.4;
@@ -14,6 +13,10 @@ describe('banca di teoria', () => {
   it('id univoci in tutte le banche', async () => {
     const ids = (await loadBanks()).map((x) => x.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('ogni lezione disponibile ha una banca', () => {
+    expect([...BANK_LESSONS]).toEqual(LESSONS.filter((l) => l.available).map((l) => l.id));
   });
 
   for (const lesson of BANK_LESSONS) {
@@ -39,9 +42,7 @@ describe('banca di teoria', () => {
           MAX_ANSWER_LONGEST,
         );
       }
-      if (phaseOfLesson(lesson) <= CURRENT_PHASE) {
-        expect(bank.length, `Lez. ${lesson}`).toBeGreaterThanOrEqual(MIN_PER_LESSON);
-      }
+      expect(bank.length, `Lez. ${lesson}`).toBeGreaterThanOrEqual(MIN_PER_LESSON);
     });
   }
 });

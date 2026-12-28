@@ -1,7 +1,7 @@
 // Generatori della famiglia 'sched2' (Lez. 2.3): MLFQ, decadimento FreeBSD, lottery, stride, CFS.
 // Risposte calcolate dal motore `sched-advanced`; distrattori da errori tipici.
 
-import type { Difficulty, Generator, QuestionData } from '../engine/question';
+import type { Difficulty, Distractors, Generator, Notes, QuestionData } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import {
   bestPriority,
@@ -32,19 +32,20 @@ import { decimalsFor, fmt, mdTable, numericOptions, pickDistractors } from './ut
 const SOURCE = 'Lez. 2.3';
 const IDS = 'ABCDEFGH';
 
-type Notes = [string, string, string];
 interface Opts {
-  distractors: [string, string, string];
+  distractors: Distractors;
   notes: Notes;
 }
 
 /** Opzioni numeriche: i candidati (valore, spiegazione dell'errore) hanno precedenza. */
 function numOpts(
   answer: number,
-  cands: [number, string][],
+  allCands: [number, string][],
   r: Rng,
   o: { unit?: string; decimals?: number; step?: number; fallbackNote: string },
 ): Opts & { answer: string } {
+  // Una variante può non avere un valore (es. il job non arriva mai in Q2): si scarta.
+  const cands = allCands.filter(([v]) => Number.isFinite(v));
   const unit = o.unit ?? '';
   const suffix = unit === '%' ? '%' : unit ? ` ${unit}` : '';
   const res = numericOptions(
@@ -62,7 +63,7 @@ function numOpts(
   ) as Notes;
   return {
     answer: res.answer + suffix,
-    distractors: res.distractors.map((s) => s + suffix) as [string, string, string],
+    distractors: res.distractors.map((s) => s + suffix) as Distractors,
     notes,
   };
 }
@@ -273,24 +274,36 @@ const mlfq: Generator = (r, d) => {
     const times = Array.from({ length: end }, (_, t) => t).filter(
       (t) => base.runningAt(t) !== null,
     );
-    const lab = (j: string | null) => (j ? `Job ${j}` : 'Nessun job (CPU inattiva)');
+    // Job in esecuzione e coda in cui si trova: «Job A, in Q1».
+    const lab = (res: MlfqResult, tt: number) => {
+      const j = res.runningAt(tt);
+      return j === null ? 'Nessun job: la CPU è inattiva' : `Job ${j}, in Q${res.levelAt(j, tt)}`;
+    };
     const t = pickWhere(
       times,
       (tt) => variants.some(([v]) => v && v.runningAt(tt) !== base.runningAt(tt)),
       r,
     );
-    const answer = lab(base.runningAt(t));
+    const answer = lab(base, t);
     const cands: [string, string][] = [];
-    for (const [v, why] of variants) if (v) cands.push([lab(v.runningAt(t)), why]);
-    const fallbacks = [...jobs.map((j) => lab(j.id)), lab(null)];
+    for (const [v, why] of variants) if (v) cands.push([lab(v, t), why]);
+    for (const j of jobs) {
+      const l = base.levelAt(j.id, t);
+      if (l !== null)
+        cands.push([
+          `Job ${j.id}, in Q${l}`,
+          'La coda è giusta, ma in questo intervallo tocca a un altro job.',
+        ]);
+    }
+    const fallbacks = jobs.flatMap((j) => [0, 1, 2].map((l) => `Job ${j.id}, in Q${l}`));
     const o = txtOpts(
       answer,
       cands,
       fallbacks,
       r,
-      'In questo intervallo ha priorità (o turno RR nella stessa coda) un altro job.',
+      'In questo intervallo il job non è in quella coda oppure ha priorità un altro job.',
     );
-    const q = `Quale job sta eseguendo nell’intervallo di tempo [${t}, ${t + 1}) ms?`;
+    const q = `Quale job sta eseguendo nell’intervallo di tempo [${t}, ${t + 1}) ms, e in quale coda si trova?`;
     return build(
       d,
       mlfqStem(sc, q),
@@ -316,7 +329,7 @@ const mlfq: Generator = (r, d) => {
   const o = txtOpts(
     answer,
     cands,
-    ['Q0', 'Q1', 'Q2', `Il job ${x.id} ha già terminato`],
+    ['Q0', 'Q1', 'Q2', `Il job ${x.id} ha già terminato`, `Il job ${x.id} non è ancora arrivato`],
     r,
     'Dopo gli eventuali spostamenti a inizio intervallo, il job non si trova in quella coda.',
   );
@@ -429,10 +442,18 @@ const decay: Generator = (r, d) => {
   );
   const stem = `${DECAY_RULES}\n\n${table}\n\nSubito dopo il dimezzamento al termine del secondo ${secs}, quale processo viene scelto per primo dallo scheduler? (A parità di P vince il primo in ordine alfabetico.)`;
   const answer = label(w);
-  const cands: [string, string][] = procs.map((p, i) => [
-    label(i),
-    `P(${IDS[i]}) = ${fmt(p.p, decimalsFor([p.p], 2))}: non è il valore minimo.`,
-  ]);
+  const cands: [string, string][] = [
+    ...r.shuffle(
+      procs.map((p, i): [string, string] => [
+        label(i),
+        `P(${IDS[i]}) = ${fmt(p.p, decimalsFor([p.p], 2))}: non è il valore minimo.`,
+      ]),
+    ),
+    [
+      'Quello che ha usato meno CPU, qualunque sia la sua base',
+      'La CPU usata conta solo dimezzata e sommata alla base: decide il minimo di P.',
+    ],
+  ];
   const o = txtOpts(answer, cands, [], r, 'Non ha il valore minimo di P = base + cpu_usage/2.');
   const rows = procs.map((p, i) => {
     const t = decayTrace(p.base, p.u0, p.ran);

@@ -23,7 +23,7 @@ export interface LessonDef {
   id: string;
   title: string;
   area: AreaId;
-  /** false = slide non ancora disponibili (Parte 5). */
+  /** false = lezione annunciata ma senza contenuti nel sito. */
   available: boolean;
 }
 
@@ -60,16 +60,13 @@ export const LESSONS: LessonDef[] = [
     area: 'persistenza',
     available: true,
   },
-  { id: '5.1', title: 'Sicurezza e protezione', area: 'avanzati', available: false },
+  { id: '5.1', title: 'Sicurezza e protezione', area: 'avanzati', available: true },
   {
     id: '5.2',
-    title: 'Virtualizzazione: VM, hypervisor e container',
+    title: 'Sistemi operativi mobili: Android e iOS',
     area: 'avanzati',
-    available: false,
+    available: true,
   },
-  { id: '5.3', title: 'Sistemi distribuiti', area: 'avanzati', available: false },
-  { id: '5.4', title: 'SO mobile: architettura', area: 'avanzati', available: false },
-  { id: '5.5', title: 'SO mobile: casi di studio', area: 'avanzati', available: false },
 ];
 
 export interface TopicDef {
@@ -230,17 +227,5 @@ export const TOPICS: TopicDef[] = [
   },
   // Avanzati (Fase 6, slide non ancora disponibili)
   { id: 'avanzati.sicurezza', label: 'Sicurezza e protezione', area: 'avanzati', lessons: ['5.1'] },
-  {
-    id: 'avanzati.virtualizzazione',
-    label: 'VM, hypervisor e container',
-    area: 'avanzati',
-    lessons: ['5.2'],
-  },
-  { id: 'avanzati.distribuiti', label: 'Sistemi distribuiti', area: 'avanzati', lessons: ['5.3'] },
-  {
-    id: 'avanzati.mobile',
-    label: 'Sistemi operativi mobile',
-    area: 'avanzati',
-    lessons: ['5.4', '5.5'],
-  },
+  { id: 'avanzati.mobile', label: 'SO mobile: Android e iOS', area: 'avanzati', lessons: ['5.2'] },
 ];

@@ -26,7 +26,7 @@ const item = (n: number, difficulty: 1 | 2 | 3): BankItem => ({
   difficulty,
   stem: `Domanda ${n}`,
   answer: 'a',
-  distractors: ['b', 'c', 'd'],
+  distractors: ['b', 'c', 'd', 'e'],
   explanation: 'x',
 });
 

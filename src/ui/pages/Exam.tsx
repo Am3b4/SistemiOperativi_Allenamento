@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { loadBanks } from '../../../content/bank';
-import { EXAM } from '../../../content/exam';
+import {
+  DSA_DEFAULTS,
+  EXAM,
+  EXAM_QUOTAS,
+  EXAM_SECTIONS,
+  sectionOfArea,
+} from '../../../content/exam';
 import { kindById } from '../../../content/kinds';
 import { theoryRefOf } from '../../../content/theory';
 import { AREAS } from '../../../content/topics';
@@ -27,7 +33,7 @@ import { hasGenerator } from '../../generators';
 import { recordAnswers } from '../../storage/review';
 import { getStore } from '../../storage/kv';
 import { BookmarkButton } from '../components/BookmarkButton';
-import { LETTERS, QuestionView } from '../components/QuestionView';
+import { LETTERS, optionOfKey, QuestionView } from '../components/QuestionView';
 import { Md } from '../components/Md';
 import { TheoryDrawer, targetOfRef, type DrawerTarget } from '../components/TheoryDrawer';
 import {
@@ -46,7 +52,14 @@ import { href } from '../router';
 import { copyText } from '../toast';
 
 const CURRENT = 'current';
+/** Lezioni in prova (la Parte 5 non ne fa parte). */
+const EXAM_LESSONS = EXAM_QUOTAS.flatMap((q) => q.lessons);
 
+/** 'Sezione 2 · Virtualizzazione' per la tipologia (vuoto se fuori prova). */
+const sectionLabel = (kind: string): string => {
+  const i = sectionOfArea(kindById(kind)?.examArea);
+  return i < 0 ? '' : `Sezione ${i + 1} · ${EXAM_SECTIONS[i]!.title}`;
+};
 const areaLabel = (id: string) => AREAS.find((a) => a.id === id)?.label ?? id;
 const shareUrl = (seed: number) =>
   `${window.location.origin}${window.location.pathname}${sharedHash(seed)}`;
@@ -92,19 +105,23 @@ export function Exam(props: { params: string[] }) {
   const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
   const [filter, setFilter] = useState<'tutte' | 'errori' | 'vuote'>('tutte');
   const [printing, setPrinting] = useState<{ paper: Question[]; solutions: boolean } | null>(null);
+  /** Prova salvata con il formato precedente (4 opzioni, 30 minuti): non si può riprendere. */
+  const [outdated, setOutdated] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Caricamento: banche (lazy) + eventuale prova salvata.
   useEffect(() => {
     let alive = true;
     void Promise.all([
-      loadBanks(),
+      loadBanks(EXAM_LESSONS),
       getStore().then((st) => st.get<unknown>('exams', CURRENT).catch(() => undefined)),
     ])
       .then(([b, saved]) => {
         if (!alive) return;
         setBank(b);
-        setSession(isExamSession(saved) ? resume(saved, Date.now()) : null);
+        const valid = isExamSession(saved);
+        setOutdated(!!saved && !valid);
+        setSession(valid ? resume(saved, Date.now()) : null);
       })
       .catch(() => alive && setError('Impossibile caricare i quesiti.'));
     return () => {
@@ -181,6 +198,7 @@ export function Exam(props: { params: string[] }) {
       setFilter('tutte');
       setConfirmAction(null);
       setSession(createSession(paper, settings, Date.now()));
+      setOutdated(false);
       setAnnounce(`Prova iniziata: ${paper.entries.length} domande.`);
       focusQuestion();
     } catch (e) {
@@ -236,9 +254,8 @@ export function Exam(props: { params: string[] }) {
       if (tag === 'SELECT' || tag === 'TEXTAREA' || el?.isContentEditable) return;
       if (tag === 'INPUT' && (el as HTMLInputElement).type !== 'radio') return;
       if (document.querySelector('dialog[open]')) return;
-      const k = e.key.toLowerCase();
-      const idx = ['1', '2', '3', '4'].indexOf(k) >= 0 ? Number(k) - 1 : 'abcd'.indexOf(k);
-      if (idx >= 0 && k.length === 1) {
+      const idx = optionOfKey(e.key);
+      if (idx >= 0) {
         e.preventDefault();
         setSession((x) => (x && x.answers[x.current] !== idx ? answer(x, idx, Date.now()) : x));
       }
@@ -297,6 +314,7 @@ export function Exam(props: { params: string[] }) {
     const answered = session.answers.filter((a) => a !== null).length;
     const blank = session.entries.length - answered;
     const k = kindById(q.kind);
+    const section = sectionLabel(q.kind);
     return (
       <section class="exam">
         <div class="visually-hidden" role="status" aria-live="polite" aria-atomic="true">
@@ -384,6 +402,7 @@ export function Exam(props: { params: string[] }) {
 
         <article class="card-q" aria-labelledby="exam-q">
           <p class="q-meta small">
+            {section && <span class="badge">{section}</span>}{' '}
             <span class="badge">Lez. {q.lesson}</span> <span>{k?.label}</span>
             {session.flagged[session.current] && <span class="badge">⚑ da rivedere</span>}
           </p>
@@ -432,7 +451,7 @@ export function Exam(props: { params: string[] }) {
             <BookmarkButton q={q} />
           </div>
           <p class="hint">
-            Tasti: <kbd>1</kbd>–<kbd>4</kbd> o <kbd>A</kbd>–<kbd>D</kbd> per rispondere,{' '}
+            Tasti: <kbd>1</kbd>–<kbd>5</kbd> o <kbd>A</kbd>–<kbd>E</kbd> per rispondere,{' '}
             <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> per cambiare domanda. La prova si salva da
             sola: puoi chiudere la pagina e riprenderla (il tempo continua a scorrere).
           </p>
@@ -651,6 +670,12 @@ export function Exam(props: { params: string[] }) {
         <h1 id="exam-title" tabIndex={-1}>
           Simulazione d’esame
         </h1>
+        {outdated && (
+          <p class="notice" role="status">
+            La prova lasciata in sospeso usava il formato precedente (4 opzioni, 30 minuti) e non si
+            può riprendere. Storico e statistiche sono rimasti.
+          </p>
+        )}
         {badShared && (
           <p class="notice" role="alert">
             Il codice della prova condivisa non è valido: puoi iniziare una prova nuova.
@@ -663,7 +688,8 @@ export function Exam(props: { params: string[] }) {
           </p>
         )}
         <p class="lead">
-          {settings.size} domande a scelta multipla in {minutes} minuti. Corretta +2, non data 0,
+          {settings.size} domande a 5 opzioni in {minutes} minuti, divise in 4 sezioni uguali:{' '}
+          {EXAM_SECTIONS.map((s) => s.title.toLowerCase()).join(', ')}. Corretta +2, non data 0,
           errata −1; voto = 18 + 6·(S − T)/(96 − T), insufficiente se S &lt; T.
         </p>
         <form
@@ -726,7 +752,8 @@ export function Exam(props: { params: string[] }) {
                 onChange={() => update({ dsa: 'ridotta' })}
               />
               <span>
-                Prova ridotta (36 domande, punteggio riproporzionato su 96)
+                Prova ridotta ({DSA_DEFAULTS.reducedQuestions} domande, punteggio riproporzionato su
+                96)
                 {seedToStart !== null && ' — non disponibile per le prove condivise'}
               </span>
             </label>
@@ -762,9 +789,9 @@ export function Exam(props: { params: string[] }) {
           </div>
         )}
         <p class="hint">
-          La composizione segue le quote per area del corso; finché alcune parti del programma non
-          sono disponibili, le loro domande vengono redistribuite sulle altre aree. Niente
-          formulario durante la prova.
+          Stesso formato della simulazione del corso: quasi tutte le domande sono di teoria, circa 8
+          chiedono un calcolo breve. Gli esercizi lunghi con tabelle e la Parte 5 (sicurezza, SO
+          mobile) si trovano in Allenamento. Niente formulario durante la prova.
         </p>
       </div>
       {printSheet}
@@ -818,8 +845,11 @@ function PrintSheet(props: { paper: Question[]; solutions: boolean }) {
         {props.solutions ? 'con soluzioni' : 'senza soluzioni'}
       </p>
       <ol>
-        {props.paper.map((q) => (
+        {props.paper.map((q, n) => (
           <li key={q.id} class="print-q">
+            {sectionLabel(q.kind) !== sectionLabel(props.paper[n - 1]?.kind ?? '') && (
+              <h2>{sectionLabel(q.kind)}</h2>
+            )}
             <Md src={q.stem} />
             <ol class="print-opts" type="A">
               {q.options.map((o, i) => (

@@ -25,7 +25,7 @@ for (const kind of KINDS) {
           const errs = validateItem({ ...a, kind });
           expect(errs, `${kind} seed ${seed}: ${errs.join(', ')}`).toEqual([]);
           expect(a.difficulty).toBe(d);
-          expect(new Set([a.answer, ...a.distractors]).size).toBe(4);
+          expect(new Set([a.answer, ...a.distractors]).size).toBe(5);
           expect(a.stem.length).toBeGreaterThan(20);
           expect(a.explanation.length).toBeGreaterThan(20);
           const q = buildQuestion({ ...a, kind }, seed, `gen:${kind}:${seed}:${d}`);

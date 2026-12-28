@@ -36,6 +36,8 @@ const REF: Record<number, string> = {
   28: '3-5#bug-concorrenza',
   29: '3-5#violazione-atomicita',
   30: '3-5#banchiere',
+  31: '3-5#lockdep',
+  32: '3-5#lockdep',
 };
 
 function q(
@@ -73,12 +75,14 @@ export const BANK: BankItem[] = [
       'Una situazione in cui un thread ripete all’infinito la stessa operazione consumando CPU, senza mai bloccarsi su nessuna risorsa',
       'Un errore di memoria che termina il processo con un segnale',
       'Un thread che non viene mai schedulato perché ha priorità troppo bassa',
+      'Una situazione in cui due thread scrivono la stessa variabile senza lock',
     ],
     'Nel deadlock nessun thread dell’insieme può proseguire, perché ognuno attende qualcosa che solo un altro thread bloccato può rilasciare.',
     [
       'Così si descrive il livelock o un ciclo infinito.',
       'Nel deadlock il processo non termina: resta bloccato.',
       'Questa è la starvation, che riguarda lo scheduling.',
+      'È una race condition, che dà risultati errati ma non blocca.',
     ],
   ),
   q(
@@ -90,12 +94,14 @@ export const BANK: BankItem[] = [
       'Mutua esclusione, hold-and-wait, prelazione, attesa circolare',
       'Mutua esclusione, progresso, attesa limitata, attesa circolare',
       'Atomicità, hold-and-wait, assenza di prelazione, ordinamento',
+      'Mutua esclusione, starvation, assenza di prelazione, attesa attiva',
     ],
     'Il deadlock può verificarsi solo se valgono tutte e quattro le condizioni insieme.',
     [
       'Con la prelazione la risorsa potrebbe essere sottratta: non è una condizione necessaria.',
       'Progresso e attesa limitata sono requisiti delle soluzioni alla sezione critica.',
       'Atomicità e ordinamento non sono condizioni di Coffman.',
+      'Starvation e attesa attiva sono altri fenomeni, non condizioni di Coffman.',
     ],
   ),
   q(
@@ -107,12 +113,14 @@ export const BANK: BankItem[] = [
       'Un thread attende che un altro rilasci una risorsa che non detiene nessuno, e nel frattempo non possiede altre risorse',
       'Un thread può essere interrotto in qualsiasi momento mentre detiene una risorsa',
       'Un thread richiede tutte le risorse nello stesso istante e le ottiene o fallisce',
+      'Un thread rilascia tutte le risorse prima di chiederne una nuova',
     ],
     'Tenere risorse mentre se ne attendono altre è ciò che permette di costruire catene di attese.',
     [
       'Se nessuno detiene la risorsa, non c’è attesa.',
       'Questo sarebbe il caso con prelazione, che nega la condizione.',
       'Questa è una tecnica che nega l’hold-and-wait.',
+      'È il modo per negare l’hold-and-wait, non la sua definizione.',
     ],
   ),
   q(
@@ -124,12 +132,14 @@ export const BANK: BankItem[] = [
       'Lo scheduler non può togliere la CPU a un thread che detiene un lock',
       'Un thread non può chiedere una risorsa se ne ha già una assegnata',
       'Due thread non possono mai chiedere la stessa risorsa nello stesso momento',
+      'Le risorse si assegnano sempre al thread con priorità più alta',
     ],
     'Qui «prelazione» riguarda le risorse, non la CPU: se potessero essere sottratte, si romperebbe il ciclo di attese.',
     [
       'Non si parla di scheduling della CPU.',
       'Questa è la negazione dell’hold-and-wait.',
       'Questo riguarda la mutua esclusione.',
+      'La priorità riguarda la scelta, non la possibilità di togliere una risorsa.',
     ],
   ),
   q(
@@ -141,12 +151,14 @@ export const BANK: BankItem[] = [
       'È sufficiente che ne valga almeno una',
       'Ne valgono almeno due, a scelta',
       'Vale sempre la mutua esclusione, le altre possono mancare',
+      'Nessuna è verificata, perché i thread sono fermi',
     ],
     'Le condizioni sono necessarie: se una manca, il deadlock non può esserci. Per questo la prevenzione ne nega una.',
     [
       'Una sola non basta a bloccare il sistema.',
       'Servono tutte, non due qualsiasi.',
       'Se ne mancasse un’altra, non vi sarebbe deadlock.',
+      'I thread fermi tengono ancora le risorse: le condizioni valgono tutte.',
     ],
   ),
   q(
@@ -158,12 +170,14 @@ export const BANK: BankItem[] = [
       'Il deadlock è possibile ma non certo',
       'Il sistema è in uno stato sicuro',
       'Il ciclo non ha alcun significato: contano solo i nodi senza archi uscenti',
+      'Uno solo dei thread del ciclo è bloccato, gli altri proseguono',
     ],
     'Con istanze singole il ciclo è condizione necessaria e sufficiente: ogni thread attende la risorsa tenuta dal successivo.',
     [
       'È certo, perché non esistono altre istanze a cui ripiegare.',
       'Un ciclo esclude lo stato sicuro nel caso di istanze singole.',
       'È proprio il ciclo a segnalare il deadlock.',
+      'Con istanze singole ogni thread del ciclo attende il successivo.',
     ],
   ),
   q(
@@ -175,12 +189,14 @@ export const BANK: BankItem[] = [
       'È sufficiente ma non necessario per il deadlock',
       'È necessario e sufficiente, come con istanze singole',
       'Nessuna delle due: l’assenza di cicli non esclude il deadlock',
+      'Il grafo è stato costruito male, perché i cicli non possono formarsi',
     ],
     'Con più istanze un thread esterno al ciclo può rilasciarne una e sbloccare il ciclo. Senza cicli, invece, il deadlock è escluso.',
     [
       'Senza ciclo non c’è deadlock: è quindi necessario.',
       'Vale solo con istanze singole.',
       'Senza ciclo non può esserci deadlock.',
+      'I cicli si formano eccome, anche con più istanze.',
     ],
   ),
   q(
@@ -188,12 +204,18 @@ export const BANK: BankItem[] = [
     2,
     'Quale condizione di Coffman nega il metodo dell’ordinamento globale dei lock?',
     'L’attesa circolare',
-    ['La mutua esclusione', 'L’hold-and-wait', 'L’assenza di prelazione'],
+    [
+      'La mutua esclusione',
+      'L’hold-and-wait',
+      'L’assenza di prelazione',
+      'Tutte e quattro insieme',
+    ],
     'Se tutti acquisiscono i lock seguendo lo stesso ordine, non può formarsi un ciclo di attese.',
     [
       'I lock restano esclusivi.',
       'I thread continuano a tenere un lock mentre ne chiedono un altro.',
       'I lock non vengono sottratti ai thread.',
+      'Basta negarne una, e l’ordinamento agisce solo sull’ultima.',
     ],
   ),
   q(
@@ -205,12 +227,14 @@ export const BANK: BankItem[] = [
       'Acquisendo prima il lock del primo parametro, come arriva',
       'Acquisendo i due lock in due thread separati, uno per lock',
       'Rilasciando il primo lock prima di acquisire il secondo, e riacquisendolo subito dopo aver preso il secondo, qualunque sia l’ordine dei parametri',
+      'Usando due funzioni diverse, una per ogni ordine possibile dei parametri',
     ],
     'L’ordine dei parametri varia da chiamata a chiamata: usare un criterio basato sull’oggetto garantisce lo stesso ordine per tutti.',
     [
       'Due chiamate con parametri invertiti possono formare un ciclo.',
       'Non risolve nulla e complica il codice.',
       'Rilasciare il primo lock rompe l’atomicità richiesta dalla sezione critica.',
+      'Due ordini di acquisizione sono proprio ciò che crea il ciclo.',
     ],
   ),
   q(
@@ -222,12 +246,14 @@ export const BANK: BankItem[] = [
       'Si può formare un’attesa circolare tra thread che usano lock diversi',
       'La mutua esclusione viene meno per i dati condivisi, perché i lock vengono presi tutti insieme da un solo thread incaricato',
       'Il thread non può più rilasciare i lock una volta presi',
+      'Ogni thread deve poter togliere i lock agli altri',
     ],
     'Prendere tutto in anticipo evita di attendere con risorse in mano, ma richiede conoscenza a priori e sacrifica parallelismo.',
     [
       'Con l’acquisizione atomica il ciclo non si forma.',
       'I lock restano esclusivi.',
       'Il rilascio resta possibile.',
+      'Togliere risorse riguarda la prelazione, non l’acquisizione in blocco.',
     ],
   ),
   q(
@@ -239,12 +265,14 @@ export const BANK: BankItem[] = [
       'Se il lock è occupato mette il thread in attesa finché non si libera',
       'Prende il lock con priorità più alta, scavalcando gli altri thread in coda, e lo trattiene finché non termina il lavoro',
       'Sottrae il lock al thread che lo detiene e lo assegna al chiamante',
+      'Controlla se si formerebbe un ciclo e in quel caso rifiuta il lock',
     ],
     'Non bloccandosi, il thread non attende con risorse in mano: nega di fatto l’hold-and-wait.',
     [
       'Così si comporta lock, non trylock.',
       'Il lock non si può sottrarre al detentore.',
       'Non esiste alcun meccanismo di priorità.',
+      'Non analizza il grafo: guarda solo se quel lock è libero.',
     ],
   ),
   q(
@@ -256,12 +284,14 @@ export const BANK: BankItem[] = [
       'Thread sospesi per sempre in attesa l’uno dell’altro, senza consumare CPU e senza possibilità di progresso, perché detengono risorse a vicenda',
       'Un solo thread che non ottiene mai la CPU a causa della priorità',
       'Un errore in cui due thread leggono e scrivono la stessa variabile',
+      'Un thread che gira a vuoto su uno spin lock tenuto da chi sta lavorando',
     ],
     'Nel livelock i thread non sono bloccati ma il sistema non avanza: si può verificare con trylock e riprova ripetuto.',
     [
       'Questo è il deadlock: nel livelock i thread sono attivi.',
       'È la starvation, non il livelock.',
       'Questa è una corsa critica.',
+      'Lì il proprietario progredisce: nel livelock nessuno va avanti.',
     ],
   ),
   q(
@@ -273,12 +303,14 @@ export const BANK: BankItem[] = [
       'Ritentare subito, senza pause, per non perdere il turno',
       'Usare un lock globale come unico lock del sistema',
       'Aumentare la priorità del thread che ha fallito',
+      'Ritentare tenendo i lock già presi',
     ],
     'Il ritardo casuale rende improbabile che i thread riprovino sempre nello stesso istante e si blocchino a vicenda.',
     [
       'Ritentare in sincronia perpetua il livelock.',
       'Così si perde parallelismo, e non è la soluzione alla sincronia dei retry.',
       'Le priorità non risolvono la sincronia dei tentativi.',
+      'Così torna l’hold-and-wait e con esso il deadlock.',
     ],
   ),
   q(
@@ -290,12 +322,14 @@ export const BANK: BankItem[] = [
       'Acquisiscono i lock in ordine globale tramite l’istruzione atomica',
       'Prelevano il lock al thread che lo detiene tramite l’istruzione atomica',
       'Rilevano il ciclo di attese e terminano un thread',
+      'Mettono in coda le richieste e le servono in ordine di arrivo',
     ],
     'Aggiornando le strutture con operazioni atomiche non si detengono lock: le condizioni di Coffman non si presentano. In cambio la progettazione è più difficile.',
     [
       'Non c’è alcun ordine di lock da rispettare.',
       'Non esiste lock da sottrarre.',
       'Il rilevamento è una tecnica diversa.',
+      'Non c’è alcuna coda: l’aggiornamento riesce o si riprova.',
     ],
   ),
   q(
@@ -307,12 +341,14 @@ export const BANK: BankItem[] = [
       'L’evitamento nega staticamente una delle quattro condizioni di Coffman, progettando in anticipo la struttura del sistema e dei suoi lock',
       'L’evitamento lascia che il deadlock avvenga e poi lo risolve',
       'L’evitamento ignora il problema perché è molto raro',
+      'L’evitamento controlla il codice dei lock durante la compilazione',
     ],
     'La prevenzione agisce sulla struttura del sistema; l’evitamento esamina ogni richiesta e la nega se porterebbe a uno stato non sicuro.',
     [
       'Questa è la prevenzione.',
       'Questo è il rilevamento con recupero.',
       'Questo è l’algoritmo dello struzzo.',
+      'La decisione avviene a ogni richiesta, mentre il programma gira.',
     ],
   ),
   q(
@@ -324,12 +360,14 @@ export const BANK: BankItem[] = [
       'Nessun thread sta attualmente attendendo una risorsa, e tutte le richieste ricevute finora sono state già soddisfatte',
       'Tutte le risorse sono libere in quel momento',
       'Non esiste nessuna richiesta pendente di alcun thread',
+      'Le risorse libere sono più della metà di quelle totali',
     ],
     'Uno stato è sicuro se esiste un ordine di completamento che soddisfa le necessità massime di ogni thread con le risorse disponibili e quelle rilasciate.',
     [
       'Si può essere sicuri anche con thread in attesa.',
       'Non occorre che tutte le risorse siano libere.',
       'Anche con richieste pendenti lo stato può essere sicuro.',
+      'Non c’è una soglia: conta l’esistenza di una sequenza di terminazione.',
     ],
   ),
   q(
@@ -341,12 +379,14 @@ export const BANK: BankItem[] = [
       'Sono la stessa cosa: ogni stato non sicuro è un deadlock, perché qualsiasi sequenza di richieste porta comunque a un ciclo di attese',
       'Lo stato non sicuro garantisce che non ci sarà mai deadlock',
       'Lo stato non sicuro si ha solo dopo che il deadlock è avvenuto',
+      'Ogni deadlock nasce da uno stato sicuro, senza passare per uno non sicuro',
     ],
     'Il Banchiere è prudente: evita anche stati non sicuri, che potrebbero non sfociare in deadlock, per non rischiare.',
     [
       'Lo stato non sicuro può risolversi senza deadlock.',
       'Al contrario, può portarvi.',
       'Lo stato non sicuro precede il deadlock, non lo segue.',
+      'Un deadlock è sempre uno stato non sicuro.',
     ],
   ),
   q(
@@ -358,12 +398,14 @@ export const BANK: BankItem[] = [
       'La concede sempre se le risorse sono disponibili in quel momento',
       'La rifiuta sempre se ci sono altri thread in attesa',
       'La concede e poi controlla, rilevando il ciclo di attese',
+      'La concede solo al thread che ha già più risorse degli altri',
     ],
     'Il Banchiere verifica in anticipo l’esistenza di una sequenza sicura; la disponibilità immediata non è sufficiente.',
     [
       'Dare risorse senza controllo può portare a stati non sicuri.',
       'La presenza di altri in attesa non basta per rifiutare.',
       'Il controllo avviene prima, non dopo.',
+      'Non conta chi possiede di più, ma se lo stato che ne deriva è sicuro.',
     ],
   ),
   q(
@@ -375,12 +417,14 @@ export const BANK: BankItem[] = [
       'Non può gestire più di due thread contemporaneamente, perché il costo del controllo cresce troppo con ogni nuova richiesta e lo rende inutilizzabile',
       'Funziona soltanto con risorse a istanza singola',
       'Consente il deadlock quando il sistema è molto carico',
+      'Costringe i thread a rilasciare le risorse a intervalli regolari',
     ],
     'Le necessità massime anticipate sono raramente note nei sistemi reali: per questo il Banchiere è poco usato in pratica.',
     [
       'Non esiste un limite sul numero di thread.',
       'Gestisce anche risorse con più istanze.',
       'Se applicato correttamente non lascia che avvenga deadlock.',
+      'Nessuna risorsa viene tolta: i thread le restituiscono quando finiscono.',
     ],
   ),
   q(
@@ -392,12 +436,14 @@ export const BANK: BankItem[] = [
       'Si nega una condizione di Coffman per far sì che non avvenga mai, agendo sulla struttura del codice prima dell’esecuzione',
       'Si nega ogni richiesta che porta a uno stato non sicuro',
       'Si ignora il problema e si riavvia il sistema se non risponde',
+      'Si chiede a ogni thread di prendere tutti i lock all’avvio',
     ],
     'Il rilevamento ha un costo e un recupero (terminare un thread, sottrarre risorse, ripartire da un punto di controllo) che è invasivo.',
     [
       'Questa è la prevenzione.',
       'Questo è l’evitamento.',
       'Questo è lo struzzo, a cui il riavvio è lasciato all’utente.',
+      'È una forma di prevenzione, che nega l’hold-and-wait.',
     ],
   ),
   q(
@@ -409,12 +455,14 @@ export const BANK: BankItem[] = [
       'Rilevare il deadlock a intervalli e terminare un processo del ciclo, per poi riprendere l’esecuzione degli altri',
       'Prevenire il deadlock negando l’attesa circolare',
       'Evitare gli stati non sicuri con il Banchiere',
+      'Concedere le risorse solo ai thread che non ne hanno altre',
     ],
     'Molti sistemi, per costo e rarità, non adottano nessuna difesa e lasciano il problema al programmatore o all’utente.',
     [
       'Questo è il rilevamento con recupero.',
       'Questa è una tecnica di prevenzione.',
       'Questo è l’evitamento.',
+      'Anche questa è prevenzione: lo struzzo non fa nulla.',
     ],
   ),
   q(
@@ -426,12 +474,14 @@ export const BANK: BankItem[] = [
       'Perché il deadlock non può accadere con processi in modalità utente',
       'Perché le quattro condizioni di Coffman non valgono mai nei sistemi reali',
       'Perché il Banchiere non ha alcun costo ma è di difficile implementazione',
+      'Perché l’hardware rileva e scioglie i cicli di attesa da solo',
     ],
     'Si accetta il rischio perché il costo di garanzie più forti supera il beneficio atteso.',
     [
       'I deadlock possono avvenire anche in modalità utente.',
       'Le condizioni possono valere benissimo.',
       'Il Banchiere ha costi e richiede informazioni anticipate.',
+      'L’hardware non conosce i lock dei programmi.',
     ],
   ),
   q(
@@ -450,12 +500,14 @@ dove \`trasferisci(da, a, n)\` prende prima il lock di \`da\` e poi quello di \`
       'Corsa critica sui saldi, perché i due thread accedono agli stessi conti senza alcun ordine ben definito',
       'Livelock: i thread ritentano all’infinito',
       'Nessun rischio, perché ogni conto ha un lock distinto',
+      'Violazione di ordine: il secondo trasferimento deve attendere il primo',
     ],
     'L’ordine di acquisizione dipende dai parametri: con direzioni opposte si ottiene un ciclo. Si risolve ordinando i lock (ad esempio per identificativo del conto) a prescindere da chi è origine e destinazione.',
     [
       'I lock proteggono i saldi; il problema è l’ordine, non l’accesso.',
       'Non c’è trylock né ritentativi.',
       'Proprio perché distinti e presi in ordine opposto, si può bloccare.',
+      'I due trasferimenti non hanno un ordine obbligato: il problema sono i lock incrociati.',
     ],
   ),
   q(
@@ -467,12 +519,14 @@ dove \`trasferisci(da, a, n)\` prende prima il lock di \`da\` e poi quello di \`
       'Due thread acquisiscono due lock in ordine opposto e si bloccano a vicenda, ciascuno in attesa del lock tenuto dall’altro',
       'Un thread esegue un’operazione prima che un’altra, da cui dipende, sia terminata',
       'Un thread rilascia un lock che non ha mai acquisito',
+      'Un’istruzione atomica dell’hardware viene interrotta dal timer',
     ],
     'Esempio tipico è controllare un puntatore e poi usarlo, mentre un altro thread lo azzera nel frattempo.',
     [
       'È un deadlock, non una violazione di atomicità.',
       'Questa è una violazione di ordine.',
       'È un altro errore, non specifico di questa classe.',
+      'Un’istruzione atomica non si può interrompere a metà.',
     ],
   ),
   q(
@@ -484,12 +538,14 @@ dove \`trasferisci(da, a, n)\` prende prima il lock di \`da\` e poi quello di \`
       'Aggiungendo una variabile di condizione per imporre l’ordine di esecuzione',
       'Acquisendo i lock sempre nello stesso ordine globale',
       'Usando un trylock e riprovando in caso di fallimento',
+      'Dichiarando la variabile condivisa con un tipo intero più grande',
     ],
     'Il lock rende indivisibile la sequenza, tutti gli accessi devono usarlo.',
     [
       'La CV è la correzione per le violazioni di ordine.',
       'L’ordine dei lock previene il deadlock.',
       'Il trylock non rende indivisibili gli accessi.',
+      'Il tipo non rende indivisibile una sequenza di accessi.',
     ],
   ),
   q(
@@ -501,12 +557,14 @@ dove \`trasferisci(da, a, n)\` prende prima il lock di \`da\` e poi quello di \`
       'Una sequenza di accessi che non è stata protetta da un lock',
       'Un’attesa circolare tra lock acquisiti dai thread, dove ciascun thread attende un lock detenuto dal successivo nel ciclo',
       'Un thread che rilascia i lock in ordine diverso da quello di acquisizione',
+      'Un thread con priorità bassa eseguito prima di uno con priorità alta',
     ],
     'Per esempio, un thread usa una struttura che un altro thread non ha ancora inizializzato.',
     [
       'Questa è una violazione di atomicità.',
       'Questo è il deadlock.',
       'Rilasciare in ordine diverso non è un bug di ordine.',
+      'Riguarda lo scheduling: qui conta la dipendenza tra due accessi.',
     ],
   ),
   q(
@@ -518,12 +576,14 @@ dove \`trasferisci(da, a, n)\` prende prima il lock di \`da\` e poi quello di \`
       'Con un lock attorno ai singoli accessi, senza altre variabili',
       'Con un ordinamento globale dei lock, in modo che nessun thread attenda con un lock in mano un lock precedente',
       'Con un livello più alto di priorità al thread che deve partire dopo',
+      'Con un ritardo fisso nel secondo thread, abbastanza lungo',
     ],
     'Serve segnalazione, non mutua esclusione: il thread che usa il dato attende che l’altro lo dichiari pronto.',
     [
       'Un lock da solo non impone chi va per primo.',
       'Serve a prevenire il deadlock, non a ordinare gli eventi.',
       'Le priorità non offrono alcuna garanzia di ordine.',
+      'Un ritardo riduce la probabilità ma non garantisce nulla.',
     ],
   ),
   q(
@@ -535,9 +595,15 @@ dove \`trasferisci(da, a, n)\` prende prima il lock di \`da\` e poi quello di \`
       'Quasi tutti i bug di concorrenza sono deadlock',
       'Le violazioni di atomicità sono rare rispetto ai deadlock',
       'I bug di concorrenza sono quasi tutti legati alle priorità di scheduling',
+      'I bug di concorrenza spariscono con più CPU',
     ],
     'I deadlock sono noti ma sono solo una parte dei bug: i bug non-deadlock costituiscono la maggioranza.',
-    ['Sono la minoranza.', 'È il contrario.', 'Le priorità non sono la causa principale.'],
+    [
+      'Sono la minoranza.',
+      'È il contrario.',
+      'Le priorità non sono la causa principale.',
+      'Con più CPU gli interleaving aumentano, e con loro i problemi.',
+    ],
   ),
   q(
     29,
@@ -555,12 +621,14 @@ Un altro thread, senza usare lo stesso lock, esegue \`free(cache->buf); cache->b
       'Violazione di ordine: il controllo avviene troppo presto',
       'Deadlock: i due thread attendono il buffer',
       'Livelock: il thread ripete il controllo senza mai scrivere',
+      'Memory leak: il buffer non viene mai liberato',
     ],
     'Tra il controllo e la scrittura l’altro thread può liberare e azzerare il buffer. Si corregge con lo stesso lock attorno a controllo, scrittura e liberazione.',
     [
       'Non c’è alcun ordine richiesto tra gli eventi.',
       'Non c’è attesa tra thread.',
       'Il thread non ripete nulla.',
+      'Il buffer viene liberato, ma nel momento sbagliato per l’altro thread.',
     ],
   ),
   q(
@@ -572,12 +640,52 @@ Un altro thread, senza usare lo stesso lock, esegue \`free(cache->buf); cache->b
       'Esiste già un ciclo di attese tra i thread',
       'Almeno una delle quattro condizioni di Coffman è sicuramente falsa',
       'Il Banchiere ha concesso una richiesta che non andava concessa e il deadlock è inevitabile',
+      'Tutte le risorse del sistema sono già state assegnate',
     ],
     'Con l’evitamento si resta sempre in stati sicuri; se si è in stato non sicuro (ad esempio per altri motivi), il deadlock è possibile, non certo.',
     [
       'Il ciclo non è implicato.',
       'Non c’è relazione con la falsità di una condizione.',
       'Non è inevitabile: dipende dalle richieste future.',
+      'Possono restare risorse libere, ma non abbastanza per garantire una sequenza.',
+    ],
+  ),
+  q(
+    31,
+    2,
+    'Che cosa fa lockdep nel kernel Linux?',
+    'Registra l’ordine di acquisizione dei lock e segnala i possibili cicli',
+    [
+      'Termina i processi coinvolti in un deadlock',
+      'Applica l’algoritmo del Banchiere a ogni richiesta di lock',
+      'Assegna a ogni lock un tempo massimo, dopo il quale lo rilascia',
+      'Impedisce a un thread di prendere più di un lock per volta',
+    ],
+    'Mantiene un grafo delle dipendenze tra classi di lock: se un nuovo ordine chiuderebbe un ciclo, stampa un avviso per gli sviluppatori.',
+    [
+      'Non termina nulla: è uno strumento di verifica.',
+      'Il Banchiere richiede di conoscere in anticipo le richieste massime.',
+      'I lock non scadono: togliere un lock lascerebbe i dati a metà.',
+      'Prenderne più di uno è permesso, purché sempre nello stesso ordine.',
+    ],
+  ),
+  q(
+    32,
+    3,
+    'Un percorso del kernel prende L1 e poi L2; ore dopo un altro prende L2 e poi L1, senza che nessuno si blocchi. Che cosa fa lockdep?',
+    'Segnala un possibile deadlock, anche se non è avvenuto',
+    [
+      'Nulla: senza thread bloccati non c’è alcun errore da segnalare',
+      'Inverte da solo l’ordine dei lock nel secondo percorso',
+      'Segnala una race condition sui dati protetti da L1',
+      'Aspetta che il deadlock si verifichi, poi indica i thread coinvolti',
+    ],
+    'Basta aver visto i due ordini opposti una volta ciascuno: con un interleaving sfortunato i due percorsi formerebbero un’attesa circolare.',
+    [
+      'Il suo vantaggio è proprio trovare il problema prima che si manifesti.',
+      'Non modifica il codice: avvisa chi lo scrive.',
+      'I dati sono protetti: a essere sbagliato è l’ordine dei lock.',
+      'Quello è il rilevamento a deadlock avvenuto.',
     ],
   ),
 ];

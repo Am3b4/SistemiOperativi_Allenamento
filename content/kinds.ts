@@ -14,8 +14,6 @@ export interface KindDef {
   mode: KindMode;
   /** Area d'esame (composizione della Simulazione, `content/exam.ts`). */
   examArea: AreaId;
-  /** Fase del piano in cui la tipologia viene implementata (docs/PIANO.md). */
-  phase: number;
 }
 
 type Row = [id: KindId, lesson: string, topic: string, mode: 'T' | 'G', label: string];
@@ -24,6 +22,8 @@ const ROWS: Row[] = [
   // 1.1
   ['arch.teoria', '1.1', 'fondamenti.architettura', 'T', 'Architettura e gerarchia di memoria'],
   ['arch.cache', '1.1', 'fondamenti.architettura', 'G', 'Tempo medio di accesso con cache'],
+  ['arch.cpu', '1.1', 'fondamenti.architettura', 'G', 'CPI, clock e tempo di CPU'],
+  ['arch.indirizzi', '1.1', 'fondamenti.architettura', 'G', 'Bit di indirizzo e memoria'],
   // 1.2
   ['intro.teoria', '1.2', 'fondamenti.hw-support', 'T', 'Astrazioni, modalità kernel e syscall'],
   ['intro.eventi', '1.2', 'fondamenti.hw-support', 'T', 'Interrupt, trap ed eccezioni'],
@@ -65,6 +65,7 @@ const ROWS: Row[] = [
   ['tlb.emat', '2.6', 'memoria.tlb', 'G', 'EMAT con TLB'],
   ['tlb.multilivello', '2.6', 'memoria.multilivello', 'G', 'Page table multilivello'],
   ['tlb.array', '2.6', 'memoria.tlb', 'G', 'Hit/miss TLB su un array'],
+  ['tlb.copertura', '2.6', 'memoria.tlb', 'G', 'Copertura della TLB'],
   // 2.7
   ['vm.teoria', '2.7', 'memoria.swap', 'T', 'Swap, page fault e rimpiazzo'],
   ['vm.rimpiazzo', '2.7', 'memoria.rimpiazzo', 'G', 'Algoritmi di rimpiazzo delle pagine'],
@@ -81,6 +82,7 @@ const ROWS: Row[] = [
   // 3.4
   ['sem.teoria', '3.4', 'concorrenza.semafori', 'T', 'Semafori'],
   ['sem.trace', '3.4', 'concorrenza.semafori', 'G', 'Trace di wait/post'],
+  ['sem.valore', '3.4', 'concorrenza.semafori', 'G', 'Semaforo contatore: chi passa, chi aspetta'],
   // 3.5
   ['dl.teoria', '3.5', 'concorrenza.deadlock', 'T', 'Deadlock'],
   ['dl.banchiere', '3.5', 'concorrenza.deadlock', 'G', 'Algoritmo del Banchiere'],
@@ -102,6 +104,7 @@ const ROWS: Row[] = [
   ['fsi.teoria', '4.5', 'persistenza.fs-strutture', 'T', 'Strutture del file system'],
   ['fsi.inode', '4.5', 'persistenza.fs-strutture', 'G', 'Inode e puntatori'],
   ['fsi.layout', '4.5', 'persistenza.fs-strutture', 'G', 'Layout del file system'],
+  ['fsi.limiti', '4.5', 'persistenza.fs-strutture', 'G', 'Limiti di volume e file'],
   // 4.5b
   [
     'fsi2.teoria',
@@ -111,15 +114,12 @@ const ROWS: Row[] = [
     'Cache, crash consistency e journaling',
   ],
   ['fsi2.io', '4.5b', 'persistenza.fs-operazioni', 'G', 'Accessi al disco delle operazioni'],
+  // 5.1 e 5.2: fuori dalla Simulazione (nessuna quota in `content/exam.ts`)
+  ['sec.teoria', '5.1', 'avanzati.sicurezza', 'T', 'Protezione, accessi e autenticazione'],
+  ['sec.attacchi', '5.1', 'avanzati.sicurezza', 'T', 'Attacchi e difese'],
+  ['mob.teoria', '5.2', 'avanzati.mobile', 'T', 'Android e iOS: architettura'],
+  ['mob.app', '5.2', 'avanzati.mobile', 'T', 'App mobili: ciclo di vita, energia e permessi'],
 ];
-
-/** Fase del piano in cui ogni lezione viene coperta (docs/PIANO.md). */
-export function phaseOfLesson(lesson: string): number {
-  if (lesson.startsWith('1.') || ['2.1', '2.2', '2.3'].includes(lesson)) return 1;
-  if (lesson.startsWith('2.')) return 2;
-  if (lesson.startsWith('3.') || lesson.startsWith('4.')) return 3;
-  return 6;
-}
 
 function areaOf(lesson: string): AreaId {
   const l = LESSONS.find((x) => x.id === lesson);
@@ -134,7 +134,6 @@ export const KINDS: KindDef[] = ROWS.map(([id, lesson, topic, mode, label]) => (
   label,
   mode: mode === 'T' ? 'teoria' : 'generatore',
   examArea: areaOf(lesson),
-  phase: phaseOfLesson(lesson),
 }));
 
 const BY_ID = new Map(KINDS.map((k) => [k.id, k]));

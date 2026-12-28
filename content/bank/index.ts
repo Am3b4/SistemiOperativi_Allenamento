@@ -28,6 +28,8 @@ const LOADERS: Record<string, Loader> = {
   '4.4': () => import('./4-4'),
   '4.5': () => import('./4-5'),
   '4.5b': () => import('./4-5b'),
+  '5.1': () => import('./5-1'),
+  '5.2': () => import('./5-2'),
 };
 
 /** Lezioni che hanno una banca di teoria. */

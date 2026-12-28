@@ -24,7 +24,7 @@ const item = (kind: string, n: number): BankItem => ({
   difficulty: 1,
   stem: 's',
   answer: 'a',
-  distractors: ['b', 'c', 'd'],
+  distractors: ['b', 'c', 'd', 'e'],
   explanation: 'e',
 });
 

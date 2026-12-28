@@ -36,9 +36,9 @@ export interface GuideMeta {
 export const GUIDES: GuideMeta[] = [
   {
     id: 'fondamenti',
-    title: 'Cache e puntatori',
+    title: 'CPU, cache, indirizzi e puntatori',
     area: 'fondamenti',
-    kinds: ['arch.cache', 'c.puntatori'],
+    kinds: ['arch.cpu', 'arch.indirizzi', 'arch.cache', 'c.puntatori'],
   },
   { id: 'fork', title: 'Contare i processi con fork()', area: 'cpu', kinds: ['proc.fork'] },
   {
@@ -69,7 +69,7 @@ export const GUIDES: GuideMeta[] = [
     id: 'tlb',
     title: 'TLB, EMAT, multilivello e page fault',
     area: 'memoria',
-    kinds: ['tlb.emat', 'tlb.multilivello', 'tlb.array', 'vm.eat'],
+    kinds: ['tlb.emat', 'tlb.multilivello', 'tlb.array', 'tlb.copertura', 'vm.eat'],
   },
   {
     id: 'rimpiazzo',
@@ -81,7 +81,7 @@ export const GUIDES: GuideMeta[] = [
     id: 'concorrenza',
     title: 'Interleaving, ticket lock e semafori',
     area: 'concorrenza',
-    kinds: ['thr.interleaving', 'lock.ticket', 'sem.trace'],
+    kinds: ['thr.interleaving', 'lock.ticket', 'sem.trace', 'sem.valore'],
   },
   {
     id: 'deadlock',
@@ -99,7 +99,7 @@ export const GUIDES: GuideMeta[] = [
     id: 'fs',
     title: 'File system: descrittori, inode, layout e I/O',
     area: 'persistenza',
-    kinds: ['fs.fd', 'fsi.inode', 'fsi.layout', 'fsi2.io'],
+    kinds: ['fs.fd', 'fsi.inode', 'fsi.layout', 'fsi.limiti', 'fsi2.io'],
   },
 ];
 
@@ -121,6 +121,8 @@ export function guideOfKind(kind: string): { guide: GuideMeta; anchor: string } 
 /** Teoria di default per i quesiti generati (`scheda#ancora`). */
 export const KIND_THEORY: Readonly<Record<string, string>> = {
   'arch.cache': '1-1#tempo-medio-accesso',
+  'arch.cpu': '1-1#cpi',
+  'arch.indirizzi': '1-1#bus-indirizzi',
   'c.puntatori': '1-3#aritmetica-puntatori',
   'proc.fork': '2-1#fork-conteggio',
   'sched.fcfs': '2-2#fifo',
@@ -141,11 +143,13 @@ export const KIND_THEORY: Readonly<Record<string, string>> = {
   'tlb.emat': '2-6#emat',
   'tlb.multilivello': '2-6#multilivello-livelli',
   'tlb.array': '2-6#tlb-localita',
+  'tlb.copertura': '2-6#tlb-coverage',
   'vm.rimpiazzo': '2-7#politiche-rimpiazzo',
   'vm.eat': '2-7#eat',
   'thr.interleaving': '3-1#interleaving',
   'lock.ticket': '3-2#ticket-lock',
   'sem.trace': '3-4#invarianti',
+  'sem.valore': '3-4#semafori-contatori',
   'dl.banchiere': '3-5#banchiere',
   'dl.rilevamento': '3-5#rilevamento',
   'io.costi': '4-1#polling-vs-interrupt',
@@ -155,6 +159,7 @@ export const KIND_THEORY: Readonly<Record<string, string>> = {
   'fs.fd': '4-4#condivisione-offset',
   'fsi.inode': '4-5#formule-inode',
   'fsi.layout': '4-5#formule-layout',
+  'fsi.limiti': '4-5#limiti-bit',
   'fsi2.io': '4-5b#conteggio-io',
 };
 

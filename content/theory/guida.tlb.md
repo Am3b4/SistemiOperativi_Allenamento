@@ -7,6 +7,7 @@ Quattro famiglie di esercizi sui tempi di accesso e sulle page table: EMAT con T
 - Hit rate della TLB e tempi di TLB e RAM, da cui si chiede un tempo medio (o l'hit rate che serve): [EMAT](#/guide/tlb/tlb-emat).
 - Bit dell'indirizzo, dimensione di pagina e PTE, e si chiedono livelli, bit del livello esterno o memoria delle tabelle: [multilivello](#/guide/tlb/tlb-multilivello).
 - Un programma legge un array e si contano i miss della TLB: [array](#/guide/tlb/tlb-array).
+- Voci della TLB e dimensione della pagina, e si chiede quanta memoria è coperta: [copertura](#/guide/tlb/tlb-copertura).
 - Compare una frequenza di page fault e il tempo per servirlo: [EAT con fault](#/guide/tlb/vm-eat).
 
 Convenzioni: i tempi sono in ns; unità binarie per le dimensioni; punto decimale nei numeri.
@@ -113,6 +114,34 @@ Per il tempo, un miss della TLB costa ora L + 1 = 5 accessi alla RAM: vedi [EMAT
 - **Ignorare la capienza limitata**: con 4 entry e LRU si ottengono 12 miss, non 6.
 - **Scambiare hit e miss**, oppure **hit rate e miss rate** (0.3 % al posto di 99.7 %).
 - **Errore di uno** sul numero di pagine distinte.
+
+## Copertura della TLB {#tlb-copertura}
+
+### Procedura
+
+1. Copertura (o *reach*) = numero di voci × dimensione della pagina.
+2. Con le potenze di due si **sommano gli esponenti**: 2<sup>e</sup> voci × 2<sup>p</sup> byte = 2<sup>e+p</sup> byte.
+3. Per sapere quante voci servono: working set / dimensione della pagina.
+4. Se ci sono voci separate per pagine normali e huge page, calcola le due coperture e sommale.
+5. Per dire se un programma avrà molti miss, confronta il working set con la copertura: se è **più grande** e viene percorso ciclicamente, la TLB va in crisi.
+
+### Esempio svolto
+
+TLB con 128 voci; il programma scorre in ciclo 3 MiB di dati.
+
+| Pagina | Copertura | Voci necessarie per 3 MiB | Esito |
+| --- | --- | --- | --- |
+| 4 KiB | 128 · 4 KiB = **512 KiB** | 768 | non basta: molti miss |
+| 2 MiB | 128 · 2 MiB = **256 MiB** | 2 | basta: quasi solo hit |
+
+Con 128 voci da 4 KiB **più** 16 voci per huge page da 2 MiB la copertura totale è 0.5 + 32 = **32.50 MiB**.
+
+### Errori tipici
+
+- Dividere per 8: la pagina è già espressa in byte.
+- Confondere la copertura con il **tasso di hit**: la prima è una quantità di memoria.
+- Dimenticare che una pagina usata anche solo in parte occupa comunque una voce intera.
+- Sommare i numeri di voci invece delle due coperture quando le pagine hanno dimensioni diverse.
 
 ## EAT con page fault {#vm-eat}
 

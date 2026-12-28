@@ -40,7 +40,7 @@ describe('prova con i contenuti reali', () => {
     }
   });
 
-  it('con tutte le aree delle Parti 1–4 la prova rispetta le quote di PRD §6 (UAC-13)', async () => {
+  it('con tutte le aree delle Parti 1–4 la prova rispetta le quote di content/exam.ts (UAC-13)', async () => {
     const bank = await loadBanks();
     const byId = new Map(bank.map((b) => [b.id, b]));
     for (let seed = 1; seed <= 30; seed++) {
@@ -60,7 +60,7 @@ describe('prova con i contenuti reali', () => {
 
 describe('helper', () => {
   it('formatClock e annunci a 5′ e 1′', () => {
-    expect(formatClock(30 * 60_000)).toBe('30:00');
+    expect(formatClock(50 * 60_000)).toBe('50:00');
     expect(formatClock(59_001)).toBe('01:00');
     expect(formatClock(-5)).toBe('00:00');
     expect(timerAnnouncement(300_400, 299_900)).toMatch(/5 minuti/);

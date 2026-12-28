@@ -51,7 +51,8 @@ export function readiness(
   const byArea = new Map<AreaId, Attempt[]>();
   for (const a of attempts) {
     const area = kindById(a.kind)?.examArea;
-    if (!area) continue;
+    // Le aree fuori prova (Parte 5) non entrano nella stima.
+    if (!area || !EXAM_QUOTAS.some((q) => q.area === area)) continue;
     const list = byArea.get(area) ?? [];
     list.push(a);
     byArea.set(area, list);
