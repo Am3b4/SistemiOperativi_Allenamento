@@ -14,20 +14,20 @@ Applicazione web statica (SPA / PWA offline) per prepararsi alla prova scritta d
 ## Funzionalità principali
 
 ### 1. Allenamento mirato e Sprint lampo
-- **Copertura Parti 1–4 (22 lezioni, `1.1`–`4.5b`)**: Architettura e C, Processi e scheduling (base e avanzato), Virtualizzazione della memoria, Concorrenza e Persistenza/File System *(la Parte 5 — Argomenti avanzati — è prevista in Fase 6)*.
-- **670 quesiti di teoria** in banca statica (caricata *lazy* per lezione) + **36 generatori parametrici** deterministici (`gen:<kind>:<seed>:<difficoltà>`) con distrattori costruiti dagli errori tipici.
-- **Filtri combinabili**: Lezione → Tipologia (multi-selezione), difficoltà (`1–3`) e Solo teoria / Solo esercizi; correzione immediata con spiegazione passo-passo, note per distrattore, **Mostra soluzione**, **Nuovi dati** per i generati, **☆ Preferito** e controllo rapido da tastiera (`1–4` / `A–D`, `Invio`).
+- **Copertura Parti 1–5 (24 lezioni, `1.1`–`5.2`)**: Architettura e C, Processi e scheduling (base e avanzato), Virtualizzazione della memoria, Concorrenza, Persistenza/File System e Argomenti avanzati (sicurezza, SO mobili). La Parte 5 si trova in Allenamento, Ripasso, Sprint e Teoria, ma **non** nella Simulazione.
+- **783 quesiti di teoria** in banca statica (caricata *lazy* per lezione) + **41 generatori parametrici** deterministici (`gen:<kind>:<seed>:<difficoltà>`) con 5 opzioni e distrattori costruiti dagli errori tipici.
+- **Filtri combinabili**: Lezione → Tipologia (multi-selezione), difficoltà (`1–3`) e Solo teoria / Solo esercizi; correzione immediata con spiegazione passo-passo, note per distrattore, **Mostra soluzione**, **Nuovi dati** per i generati, **☆ Preferito** e controllo rapido da tastiera (`1–5` / `A–E`, `Invio`).
 - **Sprint lampo (`#/allenamento/sprint`)**: sessione rapida da 10 domande sulle 3 tipologie più deboli (minimo 5 risposte, con ripiego casuale se i dati non bastano).
 
 ### 2. Simulazione d'esame cronometrata
-- **Formato ufficiale**: **48 domande** a scelta multipla (A–D) in **30 minuti** (`~50%` teoria / `~50%` esercizi con quote per area d'esame), punteggio `+2 / 0 / −1` (`S = 2·C − E`), voto `18 + 6·(S − T)/(96 − T)` (max `24`) con soglia `T` configurabile (default `42`).
-- **Modalità DSA**: tempo extra percentuale configurabile (default `+30%`) oppure prova ridotta a `36` domande con punteggio riproporzionato su `96`.
+- **Formato della simulazione del corso**: **48 domande** a 5 opzioni (A–E) in **50 minuti**, in 4 sezioni da 12 (Fondamenti, Virtualizzazione, Persistenza, Concorrenza). Quasi tutta teoria, con 6–10 calcoli brevi: gli esercizi lunghi restano in Allenamento. Punteggio `+2 / 0 / −1` (`S = 2·C − E`), voto `18 + 6·(S − T)/(96 − T)` (max `24`) con soglia `T` configurabile (default `42`).
+- **Modalità DSA**: tempo extra percentuale configurabile (default `+30%`) oppure prova ridotta a `36` domande (9 per sezione) con punteggio riproporzionato su `96`.
 - **Continuità e controllo**: salvataggio continuo in IndexedDB con ripresa dopo chiusura della pagina (il tempo continua a scorrere), tabellone `1..48` navigabile da tastiera (`Alt+←/→`), segnalazione **«da rivedere»** e pulsante **Abbandona** (con conferma) per annullare senza registrare tentativi.
 - **Condivisione deterministica e stampa**: link condivisibile `#/simulazione/condivisa/<seed>` per svolgere la stessa identica prova in gruppo, revisione post-consegna con filtro «solo errori» e punteggio per area, e stampa fascicolo PDF (`@media print`, nero su bianco) con o senza soluzioni.
 
 ### 3. Teoria, 12 Guide «da zero» e Formulario
-- **22 schede di sintesi** (una per lezione) con convenzioni d'esame, errori tipici e ancore stabili.
-- **12 guide «da zero»** per tutte le famiglie di generatori (cache e puntatori, `fork()`, scheduling base e avanzato, allocazione, paging, TLB/EAT, rimpiazzo, concorrenza, deadlock, disco/SSD, file system), ognuna con esempio svolto i cui numeri sono verificati da test automatici sui motori.
+- **24 schede di sintesi** (una per lezione) con convenzioni d'esame, errori tipici e ancore stabili.
+- **12 guide «da zero»** per tutte le famiglie di generatori (CPU, cache, indirizzi e puntatori, `fork()`, scheduling base e avanzato, allocazione, paging, TLB/EAT, rimpiazzo, concorrenza, deadlock, disco/SSD, file system), ognuna con esempio svolto i cui numeri sono verificati da test automatici sui motori.
 - **Ricerca full-text istantanea** normalizzata (trova termini con o senza accenti e maiuscole), pannello laterale **`TheoryDrawer`** apribile da qualsiasi quesito senza perdere la sessione e **Formulario** rapido nell'header (disabilitato automaticamente durante una Simulazione in corso).
 
 ### 4. Ripasso spaziato, Statistiche, Preferiti, PWA e Accessibilità
@@ -45,23 +45,30 @@ I motori di calcolo e i generatori sono scritti in **TypeScript puro** (zero dip
 ```text
 Sistemi/
 ├── content/
-│   ├── bank/           # Banca di teoria per lezione (670 quesiti, caricamento lazy)
-│   ├── theory/         # 22 schede di teoria + 12 guide «da zero» + formulario (.md + test)
-│   ├── exam.ts         # Parametri d'esame, quote per area e default DSA
+│   ├── bank/           # Banca di teoria per lezione (783 quesiti, caricamento lazy)
+│   ├── theory/         # 24 schede di teoria + 12 guide «da zero» + formulario (.md + test)
+│   ├── exam.ts         # Parametri d'esame, sezioni, quote per area e default DSA
 │   ├── kinds.ts        # Catalogo tipologie di quesito (T / G)
 │   └── topics.ts       # Tassonomia stabile lezioni / argomenti
 ├── src/
 │   ├── engine/         # Motori puri: scoring, question, exam, scheduling, sched-advanced,
 │   │                   # memory, tlb, replacement, concurrency, storage-dev, filesystem,
 │   │                   # fork, cache, pointers, textsearch, rng
-│   ├── generators/     # 36 generatori parametrici per (seed, difficulty) + test UAC-3
+│   ├── generators/     # 41 generatori parametrici per (seed, difficulty) + test UAC-3
 │   ├── storage/        # Persistenza locale IndexedDB (kv, attempts, review, stats, backup)
 │   └── ui/             # Preact SPA con code splitting per rotta, temi, A11y e PWA
 ├── scripts/            # Plugin SW offline, verifica bundle size, copyright e contrasto WCAG
 └── LICENSE             # Licenza MIT
 ```
 
-Il caricamento *lazy* di pagine, banche di teoria, schede Markdown e finestre di dialogo mantiene il **bundle iniziale a ~15 KB gzip** (limite CI: `300 KB`).
+Il caricamento *lazy* di pagine, banche di teoria, schede Markdown e finestre di dialogo mantiene il **bundle iniziale a ~19 KB gzip** (limite CI: `300 KB`).
+
+---
+
+## Convenzioni dei contenuti
+
+- **Semafori**: semantica **POSIX** (valore mai negativo) in tutti i quesiti; il modello di Dijkstra con valori negativi compare solo se la domanda lo nomina.
+- **Quesiti**: 1 risposta corretta e 4 distrattori, ciascuno con una nota che spiega l'errore.
 
 ---
 

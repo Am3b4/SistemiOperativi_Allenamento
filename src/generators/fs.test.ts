@@ -9,7 +9,7 @@ const KINDS = ['fs.fd', 'fsi.inode', 'fsi.layout', 'fsi2.io'];
 describe('famiglia fs: harness locale', () => {
   for (const kind of KINDS) {
     for (const d of DIFFICULTIES) {
-      it(`${kind} d${d}: 200 seed validi, deterministici, con 3 note`, () => {
+      it(`${kind} d${d}: 200 seed validi, deterministici, con 4 note`, () => {
         for (let seed = 1; seed <= 200; seed++) {
           const a = GENERATORS[kind]!(rng(seed), d as Difficulty);
           const b = GENERATORS[kind]!(rng(seed), d as Difficulty);
@@ -17,7 +17,7 @@ describe('famiglia fs: harness locale', () => {
           const errs = validateItem({ ...a, kind });
           expect(errs, `${kind} d${d} seed ${seed}: ${errs.join(', ')}`).toEqual([]);
           expect(a.difficulty).toBe(d);
-          expect(a.notes?.length).toBe(3);
+          expect(a.notes?.length).toBe(4);
           expect(a.stem).not.toMatch(/\d,\d/);
         }
       });

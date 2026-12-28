@@ -7,6 +7,7 @@ Come si risolvono gli esercizi su descrittori e link, struttura degli inode, lay
 - Un **programma C con open, dup, fork, lseek, read** e la domanda su un offset o su un numero restituito: «Descrittori e link».
 - Uno stem con **dimensione del blocco, puntatori diretti e indiretti**: «Inode e puntatori».
 - Uno stem con **numero di blocchi del disco, inode, bitmap**: «Layout su disco».
+- **Bit del numero di blocco** e dimensione del blocco, e si chiede quanto può essere grande il volume: «Limiti dati dai bit».
 - Una domanda del tipo **«quanti blocchi vengono letti/scritti da open, creat, write»** (anche con journaling): «Accessi al disco».
 
 Regola generale: dichiara le convenzioni (numerazione da 0, unità binarie KiB/MiB/GiB, descrittori 0–2 già occupati) e **non mischiare mai** unità decimali e binarie.
@@ -121,6 +122,34 @@ Il numero massimo di file non vuoti è min(300, 19957) = **300**.
 - Contare un bit per **byte** (1 elemento per byte, cioè 8 volte più bitmap del dovuto) invece di un bit per elemento.
 - Dimenticare le bitmap: sottrarre dal totale solo la tabella dà 19962 blocchi dati.
 - Per il massimo numero di file, usare solo i blocchi dati (o solo gli inode) invece del minimo tra i due.
+
+## Limiti dati dai bit {#fsi-limiti}
+
+### Procedura
+
+1. Scrivi tutto come potenze di due: blocco da 4 KiB = 2<sup>12</sup> byte, da 1 KiB = 2<sup>10</sup>.
+2. Con numeri di blocco da b bit i blocchi sono 2<sup>b</sup>, quindi volume massimo = 2<sup>b</sup> × dimensione del blocco: **somma gli esponenti**.
+3. Nel verso opposto: bit necessari = log<sub>2</sub>(volume / blocco), cioè **differenza** degli esponenti.
+4. Una bitmap grande un blocco da B byte ha 8·B bit, quindi copre 8·B blocchi, cioè 8·B<sup>2</sup> byte di dati.
+5. Con gli extent: dimensione coperta = numero di extent × blocchi per extent × dimensione del blocco.
+
+### Esempio svolto
+
+| Domanda | Conto | Risultato |
+| --- | --- | --- |
+| Numeri di blocco a 30 bit, blocchi da 2 KiB | 2<sup>30</sup> · 2<sup>11</sup> = 2<sup>41</sup> | **2 TiB** |
+| Bit per un volume da 64 GiB, blocchi da 4 KiB | 36 − 12 | **24 bit** |
+| Dati coperti da una bitmap di un blocco da 4 KiB | 2<sup>15</sup> blocchi · 2<sup>12</sup> | **128 MiB** |
+| 4 extent da 2<sup>15</sup> blocchi da 4 KiB | 2<sup>2</sup> · 2<sup>15</sup> · 2<sup>12</sup> = 2<sup>29</sup> | **512 MiB** |
+
+I due casi reali da ricordare, con blocchi da 4 KiB: ext2 a 32 bit → 2<sup>44</sup> = **16 TiB**; ext4 a 48 bit → 2<sup>60</sup> = **1 EiB**.
+
+### Errori tipici
+
+- Fermarsi al numero di blocchi e dimenticare di moltiplicare per la loro dimensione.
+- Moltiplicare gli esponenti invece di sommarli.
+- Dimenticare che una bitmap ha **8 bit per byte**.
+- Confondere il limite del **volume** (bit del numero di blocco) con il limite del **file** (puntatori o extent dell'inode).
 
 ## Accessi al disco delle operazioni, journaling {#fsi2-io}
 

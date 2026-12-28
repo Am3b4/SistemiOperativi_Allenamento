@@ -1,7 +1,8 @@
 // UAC-13 (composizione), UAC-14 (stato e tempo), UAC-16 (calcoli della revisione), UAC-17 (seed).
 import { describe, expect, it } from 'vitest';
-import { EXAM, EXAM_QUOTAS } from '../../content/exam';
+import { EXAM, EXAM_QUOTAS, sectionOfArea } from '../../content/exam';
 import { KINDS, kindById } from '../../content/kinds';
+import { LESSONS } from '../../content/topics';
 import {
   answer,
   apportion,
@@ -39,7 +40,7 @@ function fakeBank(perKind: number, areas?: string[]): BankItem[] {
         difficulty: 2,
         stem: 'x',
         answer: 'a',
-        distractors: ['b', 'c', 'd'],
+        distractors: ['b', 'c', 'd', 'e'],
         explanation: 'e',
       });
     }
@@ -96,11 +97,33 @@ describe('composeExam (UAC-13, UAC-17)', () => {
     expect(composeExam(123457, FULL).entries).not.toEqual(a.entries);
   });
 
-  it('domande ordinate per lezione', () => {
+  it('4 sezioni da 12 nell’ordine del compito e, dentro, domande ordinate per lezione', () => {
     const paper = composeExam(99, FULL);
-    const lessons = paper.entries.map((e) => kindById(entryKind(e.id, bankById)!)!.lesson);
-    const idx = lessons.map((l) => KINDS.findIndex((k) => k.lesson === l));
-    expect([...idx].sort((x, y) => x - y)).toEqual(idx);
+    const kinds = paper.entries.map((e) => kindById(entryKind(e.id, bankById)!)!);
+    expect(kinds.map((k) => sectionOfArea(k.examArea))).toEqual(
+      Array.from({ length: 48 }, (_, i) => Math.floor(i / 12)),
+    );
+    for (const area of EXAM_QUOTAS.map((q) => q.area)) {
+      const idx = kinds
+        .filter((k) => k.examArea === area)
+        .map((k) => LESSONS.findIndex((l) => l.id === k.lesson));
+      expect([...idx].sort((x, y) => x - y)).toEqual(idx);
+    }
+  });
+
+  it('solo generatori ammessi in prova, alle difficoltà previste, e niente Parte 5', () => {
+    const allowed = Object.assign({}, ...EXAM_QUOTAS.map((q) => q.generators)) as Record<
+      string,
+      readonly number[]
+    >;
+    for (let seed = 1; seed <= 200; seed++) {
+      for (const { id } of composeExam(seed, FULL).entries) {
+        if (id.startsWith('gen:')) {
+          const [, kind, , d] = id.split(':');
+          expect(allowed[kind!], id).toContain(Number(d));
+        } else expect(id.startsWith('b:5.'), id).toBe(false);
+      }
+    }
   });
 
   it('aree senza contenuti: quote ridistribuite, sempre 48 domande', () => {
@@ -115,7 +138,12 @@ describe('composeExam (UAC-13, UAC-17)', () => {
   });
 
   it('prova ridotta (DSA) e contenuti insufficienti', () => {
-    expect(composeExam(5, FULL, 36).entries).toHaveLength(36);
+    const reduced = composeExam(5, FULL, 36).entries;
+    expect(reduced).toHaveLength(36);
+    // 9 domande per sezione.
+    const perSection = [0, 0, 0, 0];
+    for (const e of reduced) perSection[sectionOfArea(areaOf(e.id))]! += 1;
+    expect(perSection).toEqual([9, 9, 9, 9]);
     const tiny: ExamAvailability = { bank: fakeBank(1, ['fondamenti']), hasGenerator: () => false };
     expect(() => composeExam(1, tiny)).toThrow(/insufficienti/);
   });
@@ -126,9 +154,9 @@ describe('sessione (UAC-14)', () => {
   const t0 = 1_700_000_000_000;
 
   it('durata con tempo extra DSA', () => {
-    expect(createSession(paper, SETTINGS, t0).durationMs).toBe(30 * 60_000);
+    expect(createSession(paper, SETTINGS, t0).durationMs).toBe(50 * 60_000);
     expect(createSession(paper, { ...SETTINGS, extraPercent: 30 }, t0).durationMs).toBe(
-      39 * 60_000,
+      65 * 60_000,
     );
   });
 
@@ -157,18 +185,18 @@ describe('sessione (UAC-14)', () => {
     const later = t0 + 10 * 60_000;
     const r = resume(restored, later);
     expect(r.answers[0]).toBe(1);
-    expect(remainingMs(r, later)).toBe(20 * 60_000);
+    expect(remainingMs(r, later)).toBe(40 * 60_000);
     expect(r.enteredAt).toBe(later);
 
-    const expired = resume(restored, t0 + 31 * 60_000);
-    expect(expired.submittedAt).toBe(t0 + 30 * 60_000);
+    const expired = resume(restored, t0 + 51 * 60_000);
+    expect(expired.submittedAt).toBe(t0 + 50 * 60_000);
     expect(expired.autoSubmitted).toBe(true);
-    expect(remainingMs(expired, t0 + 40 * 60_000)).toBe(0);
+    expect(remainingMs(expired, t0 + 60 * 60_000)).toBe(0);
   });
 
   it('a tempo scaduto o dopo la consegna non si può più rispondere', () => {
     let s = createSession(paper, SETTINGS, t0);
-    const late = t0 + 30 * 60_000;
+    const late = t0 + 50 * 60_000;
     expect(isExpired(s, late)).toBe(true);
     expect(answer(s, 1, late)).toBe(s);
     s = submit(s, t0 + 60_000);
@@ -180,7 +208,9 @@ describe('sessione (UAC-14)', () => {
   it('isExamSession scarta dati malformati', () => {
     const s = createSession(paper, SETTINGS, t0);
     expect(isExamSession(null)).toBe(false);
-    expect(isExamSession({ ...s, v: 2 })).toBe(false);
+    expect(isExamSession({ ...s, v: 1 })).toBe(false); // vecchio formato (4 opzioni, 30 minuti)
+    expect(isExamSession({ ...s, answers: s.answers.map(() => 4) })).toBe(true); // opzione E
+    expect(isExamSession({ ...s, answers: s.answers.map(() => 5) })).toBe(false);
     expect(isExamSession({ ...s, answers: s.answers.slice(1) })).toBe(false);
     expect(isExamSession({ ...s, answers: s.answers.map(() => 9) })).toBe(false);
     expect(isExamSession({ ...s, current: 48 })).toBe(false);
@@ -204,7 +234,7 @@ describe('correzione (UAC-16)', () => {
         topic: k.topic,
         difficulty: 2,
         stem: 's',
-        options: ['a', 'b', 'c', 'd'],
+        options: ['a', 'b', 'c', 'd', 'e'],
         correct: 0,
         explanation: 'e',
         notes: [],
@@ -227,6 +257,6 @@ describe('correzione (UAC-16)', () => {
     expect(res.areas.map((a) => a.area)).toEqual(EXAM_QUOTAS.map((q) => q.area));
     expect(res.areas.reduce((a, x) => a + x.score, 0)).toBe(54);
     expect(res.areas.reduce((a, x) => a + x.max, 0)).toBe(96);
-    expect(res.areas[0]).toMatchObject({ questions: 6, correct: 6, score: 12, max: 12 });
+    expect(res.areas[0]).toMatchObject({ questions: 12, correct: 12, score: 24, max: 24 });
   });
 });

@@ -1,11 +1,67 @@
-# Guida: tempo medio con cache e aritmetica dei puntatori
+# Guida: CPU, cache, indirizzi e puntatori
 
-Due famiglie di esercizi brevi ma molto frequenti: si risolvono con poche formule, purché si leggano bene le convenzioni dello stem.
+Quattro famiglie di esercizi brevi ma molto frequenti: si risolvono con poche formule, purché si leggano bene le convenzioni dello stem.
 
 ## Quando serve {#quando}
 
+- Compaiono istruzioni, CPI e frequenza in GHz: vai a [Tempo di CPU e CPI](#/guide/fondamenti/arch-cpu).
+- Compaiono i bit (o le linee) del bus di indirizzi e una quantità di memoria: vai a [Bit di indirizzo e memoria](#/guide/fondamenti/arch-indirizzi).
 - Lo stem parla di hit rate, tempo di accesso a cache e memoria, linee, capacità o bit di indirizzo: vai a [Tempo medio con cache](#/guide/fondamenti/arch-cache). Teoria: [Lez. 1.1](#/teoria/1-1).
 - Lo stem mostra codice C con puntatori, array o matrici e chiede un indirizzo, una differenza o un `sizeof`: vai a [Aritmetica dei puntatori](#/guide/fondamenti/c-puntatori). Teoria: [Lez. 1.3](#/teoria/1-3).
+
+## Tempo di CPU e CPI {#arch-cpu}
+
+### Procedura {#arch-cpu-procedura}
+
+1. Scrivi la formula: tempo = istruzioni × CPI / frequenza.
+2. Calcola i **cicli** = istruzioni × CPI.
+3. Converti la frequenza: 1 GHz = 10<sup>9</sup> cicli al secondo. Scorciatoia: con f in GHz, cicli / f dà direttamente i **nanosecondi**; se i cicli sono in milioni, il risultato è in **millisecondi**.
+4. Se le istruzioni sono di tipi diversi, prima trova il CPI medio: somma di (percentuale × CPI del tipo).
+5. Per confrontare due CPU con lo stesso programma basta CPI / frequenza: vince il valore **più piccolo**, e il rapporto dice di quante volte.
+
+### Esempio svolto {#arch-cpu-esempio}
+
+Un programma esegue 900 milioni di istruzioni. Il 50% è aritmetico (CPI 1), il 30% accede alla memoria (CPI 5), il 20% sono salti (CPI 2). La CPU ha clock 3 GHz.
+
+| Passo | Conto | Risultato |
+| --- | --- | --- |
+| CPI medio | 0.5·1 + 0.3·5 + 0.2·2 | 2.4 |
+| Cicli | 900 · 10<sup>6</sup> × 2.4 | 2160 · 10<sup>6</sup> |
+| Tempo | 2160 · 10<sup>6</sup> / (3 · 10<sup>9</sup>) s | **720 ms** |
+
+Confronto con una CPU a 4 GHz e CPI 4: tempo per istruzione 4/4 = 1 ns contro 2.4/3 = 0.8 ns. La prima è più veloce di **1.25** volte, pur avendo una frequenza minore.
+
+### Errori tipici {#arch-cpu-errori}
+
+- Dividere per il CPI invece di moltiplicare.
+- Fare la media semplice dei CPI, senza pesarla con le percentuali.
+- Sbagliare di un fattore 1000 tra ns, µs e ms: controlla sempre con gli esponenti.
+- Dire che vince la CPU con la frequenza più alta senza guardare il CPI.
+
+## Bit di indirizzo e memoria {#arch-indirizzi}
+
+### Procedura {#arch-indirizzi-procedura}
+
+1. Con n bit gli indirizzi sono 2<sup>n</sup>. Se ogni indirizzo indica **un byte**, la memoria massima è 2<sup>n</sup> byte.
+2. Separa le decine: 2<sup>10</sup> = Ki, 2<sup>20</sup> = Mi, 2<sup>30</sup> = Gi, 2<sup>40</sup> = Ti. Le unità dell'esponente danno il moltiplicatore.
+3. Se ogni indirizzo indica una **parola** da w byte, moltiplica per w, cioè somma log<sub>2</sub>(w) all'esponente.
+4. Nel verso opposto, dalla memoria ai bit: scrivi la capacità come potenza di due e leggi l'esponente.
+5. Ogni linea in più **raddoppia**: k linee in più moltiplicano per 2<sup>k</sup>.
+
+### Esempio svolto {#arch-indirizzi-esempio}
+
+| Domanda | Conto | Risultato |
+| --- | --- | --- |
+| Bus a 27 bit, indirizzamento al byte | 2<sup>27</sup> = 2<sup>7</sup> · 2<sup>20</sup> | **128 MiB** |
+| Stesso bus, parole da 4 byte | 2<sup>27</sup> · 2<sup>2</sup> = 2<sup>29</sup> | **512 MiB** |
+| Bit per indirizzare 8 GiB | 2<sup>3</sup> · 2<sup>30</sup> = 2<sup>33</sup> | **33 bit** |
+| Da 27 a 30 linee | 2<sup>3</sup> volte | da 128 MiB a **1 GiB** |
+
+### Errori tipici {#arch-indirizzi-errori}
+
+- Dividere o moltiplicare per 8: gli indirizzi contano **byte**, non bit.
+- Credere che una linea in più aggiunga una quantità fissa: raddoppia.
+- Confondere il bus di indirizzi con il bus dati, che decide solo quanti byte passano per volta.
 
 ## Tempo medio con cache {#arch-cache}
 

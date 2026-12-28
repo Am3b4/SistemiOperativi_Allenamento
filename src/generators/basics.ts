@@ -30,12 +30,11 @@ import {
   valueAt,
   type CType,
 } from '../engine/pointers';
-import type { Difficulty, Generator } from '../engine/question';
+import type { Difficulty, Distractors, Generator, Notes } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import { fmt, numericOptions, pickDistractors } from './util';
 
 type Cand = { v: number; note: string };
-type Notes = [string?, string?, string?];
 
 /** Opzioni numeriche con nota per ogni distrattore (cercata per valore tra i candidati). */
 function numWithNotes(
@@ -43,14 +42,18 @@ function numWithNotes(
   cands: Cand[],
   r: Rng,
   opts: { decimals?: number; unit?: string } = {},
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const o = numericOptions(
     answer,
     cands.map((c) => c.v),
     r,
     opts,
   );
-  const notes = o.values.map((v) => cands.find((c) => Math.abs(c.v - v) < 1e-9)?.note) as Notes;
+  const notes = o.values.map(
+    (v) =>
+      cands.find((c) => Math.abs(c.v - v) < 1e-9)?.note ??
+      'Valore vicino ma non ottenuto seguendo il procedimento.',
+  ) as Notes;
   return { answer: o.answer, distractors: o.distractors, notes };
 }
 
@@ -679,7 +682,7 @@ function hexOptions(
   cands: { v: number; note: string }[],
   upper: boolean,
   r: Rng,
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const ans = hex(answer, upper);
   const ok = cands.filter((c) => c.v >= 0);
   const fallbacks = [-2, -1, 1, 2, 3]

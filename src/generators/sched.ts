@@ -1,7 +1,7 @@
 // Generatori della famiglia 'sched' (Lez. 2.2): FCFS, SJF, SRTF, Round Robin, burst CPU–I/O.
 // Risposta e distrattori sono calcolati col motore `src/engine/scheduling.ts`.
 
-import type { Difficulty, Generator, QuestionData } from '../engine/question';
+import type { Difficulty, Generator, Notes, QuestionData } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import {
   IDLE,
@@ -363,7 +363,7 @@ export function buildSched(
     (v) =>
       cands.find((c) => Math.abs(c.value - v) < 1e-9)?.note ??
       'Valore ottenuto con un errore di calcolo nel diagramma di Gantt.',
-  ) as [string, string, string];
+  ) as Notes;
   return {
     spec,
     data: {

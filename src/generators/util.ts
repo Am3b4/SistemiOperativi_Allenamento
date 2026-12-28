@@ -1,5 +1,6 @@
 // Utility condivise dai generatori: formattazione numerica (punto decimale) e distrattori distinti.
 
+import { DISTRACTORS, type Distractors } from '../engine/question';
 import type { Rng } from '../engine/rng';
 
 /** Numero con `decimals` cifre decimali e punto decimale; evita "-0". */
@@ -16,13 +17,13 @@ export function decimalsFor(values: number[], max = 2): number {
 
 export interface NumericOptions {
   answer: string;
-  distractors: [string, string, string];
+  distractors: Distractors;
   /** Valori numerici dei distrattori scelti (stesso ordine). */
-  values: [number, number, number];
+  values: [number, number, number, number];
 }
 
 /**
- * Costruisce risposta e 3 distrattori numerici distinti con lo stesso formato.
+ * Costruisce risposta e 4 distrattori numerici distinti con lo stesso formato.
  * I `candidates` (errori tipici) hanno precedenza nell'ordine dato; se non bastano si usano valori
  * vicini alla risposta (± multipli di `step`), mai negativi se la risposta non è negativa.
  */
@@ -40,7 +41,7 @@ export function numericOptions(
   const seen = new Set([ansText]);
   const chosen: number[] = [];
   const tryAdd = (v: number) => {
-    if (chosen.length >= 3 || !Number.isFinite(v)) return;
+    if (chosen.length >= DISTRACTORS || !Number.isFinite(v)) return;
     if (answer >= 0 && v < 0) return;
     const t = show(v);
     if (seen.has(t)) return;
@@ -50,22 +51,22 @@ export function numericOptions(
   for (const c of finite) tryAdd(c);
   const step =
     opts.step ?? (decimals === 0 ? Math.max(1, Math.round(Math.abs(answer) * 0.1)) : 0.25);
-  for (let k = 1; chosen.length < 3 && k < 1000; k++) {
+  for (let k = 1; chosen.length < DISTRACTORS && k < 1000; k++) {
     const sign = r.chance(0.5) ? 1 : -1;
     tryAdd(answer + sign * k * step);
     tryAdd(answer - sign * k * step);
   }
-  if (chosen.length < 3) throw new Error('Impossibile generare 3 distrattori distinti');
-  const values = chosen as [number, number, number];
+  if (chosen.length < DISTRACTORS) throw new Error('Impossibile generare distrattori distinti');
+  const values = chosen as NumericOptions['values'];
   return {
     answer: ansText,
-    distractors: values.map(show) as [string, string, string],
+    distractors: values.map(show) as Distractors,
     values,
   };
 }
 
 /**
- * Sceglie 3 distrattori testuali distinti tra loro e dalla risposta: prima i `candidates`
+ * Sceglie 4 distrattori testuali distinti tra loro e dalla risposta: prima i `candidates`
  * (in ordine), poi i `fallbacks` mescolati.
  */
 export function pickDistractors(
@@ -73,7 +74,7 @@ export function pickDistractors(
   candidates: string[],
   fallbacks: string[],
   r: Rng,
-): [string, string, string] {
+): Distractors {
   const seen = new Set([answer.trim().toLowerCase()]);
   const out: string[] = [];
   for (const c of [...candidates, ...r.shuffle(fallbacks)]) {
@@ -81,7 +82,7 @@ export function pickDistractors(
     if (!k || seen.has(k)) continue;
     seen.add(k);
     out.push(c);
-    if (out.length === 3) return out as [string, string, string];
+    if (out.length === DISTRACTORS) return out as Distractors;
   }
   throw new Error('Distrattori insufficienti');
 }

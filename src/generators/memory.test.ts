@@ -36,8 +36,8 @@ for (const kind of KINDS) {
           const errs = validateItem({ ...data, kind } as never);
           expect(errs, `${kind} seed ${seed}: ${errs.join(', ')}`).toEqual([]);
           expect(data.difficulty).toBe(d);
-          expect(new Set([data.answer, ...data.distractors]).size).toBe(4);
-          expect(data.notes).toHaveLength(3);
+          expect(new Set([data.answer, ...data.distractors]).size).toBe(5);
+          expect(data.notes).toHaveLength(4);
           expect(data).toEqual(GENERATORS[kind]!(rng(seed), d));
           expect(data.stem + data.explanation).not.toMatch(/NaN|undefined|Infinity|-0\b/);
         }

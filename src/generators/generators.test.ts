@@ -5,8 +5,6 @@ import { DIFFICULTIES, validateItem } from '../engine/question';
 import { rng } from '../engine/rng';
 import { GENERATORS, fromGenId, generate, genId, parseGenId } from './index';
 
-/** Fase corrente del piano: tutte le tipologie G fino a questa fase devono avere un generatore. */
-const CURRENT_PHASE = 3;
 const SEEDS = 200;
 
 describe('registro generatori', () => {
@@ -18,10 +16,10 @@ describe('registro generatori', () => {
     }
   });
 
-  it(`ogni tipologia G fino alla fase ${CURRENT_PHASE} ha un generatore (UAC-9)`, () => {
-    const missing = KINDS.filter(
-      (k) => k.mode === 'generatore' && k.phase <= CURRENT_PHASE && !GENERATORS[k.id],
-    ).map((k) => k.id);
+  it('ogni tipologia G ha un generatore (UAC-9)', () => {
+    const missing = KINDS.filter((k) => k.mode === 'generatore' && !GENERATORS[k.id]).map(
+      (k) => k.id,
+    );
     expect(missing).toEqual([]);
   });
 
@@ -47,10 +45,24 @@ for (const kind of Object.keys(GENERATORS)) {
           expect(errs, `${kind} seed ${seed}: ${errs.join(', ')}`).toEqual([]);
           expect(data.difficulty).toBe(d);
           expect(q.options[q.correct]).toBe(data.answer);
-          expect(new Set(q.options).size).toBe(4);
+          expect(new Set(q.options).size).toBe(5);
           expect(fromGenId(q.id)).toEqual(q);
         }
       });
     }
   });
 }
+
+describe('casi rari trovati su molti semi', () => {
+  // Semi che, prima della correzione, non trovavano 4 distrattori o producevano un NaN.
+  const RARE = [
+    711010997, 1325487711, 2684271244, 3117854677, 3728422485, 2940528891, 3781357648, 2953868651,
+    3350152545, 2387652906,
+  ];
+  for (const kind of ['pag.indirizzo', 'dl.rilevamento', 'sched2.mlfq', 'sem.trace'])
+    it(kind, () => {
+      for (const seed of RARE)
+        for (const d of DIFFICULTIES)
+          expect(validateItem({ ...GENERATORS[kind]!(rng(seed), d), kind })).toEqual([]);
+    });
+});

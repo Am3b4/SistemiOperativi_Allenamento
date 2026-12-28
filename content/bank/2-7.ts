@@ -34,6 +34,7 @@ const THEORY_REF: Record<number, string> = {
   29: '2-7#belady',
   30: '2-7#swap-space',
   31: '2-7#vittima',
+  32: '2-7#clock',
 };
 
 type Extra = Pick<BankItem, 'fixedOrder' | 'answerPos'>;
@@ -73,12 +74,14 @@ export const BANK: BankItem[] = [
       'A contenere la page table di ogni processo',
       'A velocizzare le traduzioni degli indirizzi virtuali conservando quelle più recenti',
       'A conservare i file aperti dal processo',
+      'A tenere una copia di riserva di tutta la RAM in caso di guasto',
     ],
     'Lo spazio di swap estende la memoria: il SO sposta lì le pagine meno utili e le ricarica quando servono.',
     [
       'La page table sta in RAM.',
       'Per le traduzioni c’è la TLB; il disco è molto più lento.',
       'I file hanno una loro area nel file system.',
+      'Lo swap ospita solo le pagine espulse: non è un backup della memoria.',
     ],
   ),
   q(
@@ -90,12 +93,14 @@ export const BANK: BankItem[] = [
       'Se la pagina è stata modificata dal processo dopo il caricamento',
       'Se la pagina è stata letta di recente',
       'Se la pagina è condivisa con altri processi',
+      'Se la pagina può essere scritta dal processo',
     ],
     'Con present bit a 0 l’accesso causa un page fault: la pagina è su disco (oppure non è valida).',
     [
       'Quello è il dirty bit.',
       'Quello è il reference (use) bit.',
       'La condivisione non è segnalata da questo bit.',
+      'I permessi stanno nei bit di protezione.',
     ],
   ),
   q(
@@ -107,12 +112,14 @@ export const BANK: BankItem[] = [
       'Un errore hardware irrecuperabile che arresta la macchina e richiede un riavvio',
       'Una miss nella TLB, risolta sempre dall’hardware',
       'La rottura di un frame fisico',
+      'Una richiesta del processo per ottenere altra memoria sull’heap',
     ],
     'Il page fault è un evento normale della memoria virtuale: il SO carica la pagina e il processo prosegue.',
     [
       'Non è un guasto; è gestito dal SO.',
       'Una TLB miss riguarda la traduzione, il page fault la presenza della pagina.',
       'Il frame non è rotto: la pagina semplicemente non c’è.',
+      'Per quello ci sono `brk` e `mmap`: il page fault nasce da un accesso.',
     ],
   ),
   q(
@@ -124,12 +131,14 @@ export const BANK: BankItem[] = [
       'La MMU, perché è più veloce del SO e conosce già quale pagina va caricata dal disco',
       'Il processo utente, tramite una funzione di libreria',
       'Il controller del disco, in modo autonomo',
+      'La TLB, perché contiene già le traduzioni delle pagine su disco',
     ],
     'La MMU si limita a segnalare l’eccezione; l’handler del SO decide il frame, avvia la lettura e aggiorna le tabelle.',
     [
       'L’hardware non conosce lo swap né può decidere le politiche.',
       'Il processo non è nemmeno consapevole del fault.',
       'Il controller esegue I/O, ma non decide quale pagina caricare.',
+      'La TLB conserva traduzioni di pagine in RAM e non fa I/O.',
     ],
   ),
   q(
@@ -141,12 +150,14 @@ export const BANK: BankItem[] = [
       'Aggiornare la PTE con present = 1, riavviare il processo e solo dopo leggere la pagina dal disco in un frame libero',
       'Chiudere il processo, liberare i frame, riavviarlo da capo',
       'Leggere la pagina, saltare l’istruzione che ha causato il fault',
+      'Leggere la pagina, copiarla nella TLB, terminare il gestore senza toccare la PTE',
     ],
     'Dopo la lettura il processo può riprendere dall’istruzione fallita, che ora trova la pagina presente.',
     [
       'Prima di leggere la pagina la PTE non può risultare presente.',
       'Non è un errore fatale: il processo continua.',
       'L’istruzione va rieseguita, non saltata.',
+      'Senza aggiornare la PTE l’accesso successivo causerebbe un altro fault.',
     ],
   ),
   q(
@@ -158,12 +169,14 @@ export const BANK: BankItem[] = [
       'Resta in esecuzione in attesa attiva, controllando ciclicamente che il disco abbia finito',
       'Viene terminato dal SO',
       'Resta Running ma con priorità massima',
+      'Passa in stato Ready e può essere scelto in qualunque momento',
     ],
     'Il disco impiega milioni di cicli: il SO sfrutta l’attesa per far lavorare altri processi, sovrapponendo calcolo e I/O.',
     [
       'Sprecherebbe la CPU per tutta la durata dell’I/O.',
       'Il fault è recuperabile, non fatale.',
       'Il SO non lascia la CPU a chi è in attesa del disco.',
+      'Non può proseguire finché la pagina non è arrivata: deve restare bloccato.',
     ],
   ),
   q(
@@ -175,6 +188,7 @@ export const BANK: BankItem[] = [
       'Tutte le pagine sono caricate al lancio del programma',
       'Il SO carica le pagine in anticipo, in base alla priorità dei processi e al loro uso passato',
       'Le pagine sono caricate dall’utente con una chiamata di sistema',
+      'Le pagine vengono caricate tutte insieme al primo page fault',
     ],
     'Il caricamento pigro riduce I/O e memoria usata: pagine mai toccate non vengono caricate affatto.',
   ),
@@ -187,12 +201,14 @@ export const BANK: BankItem[] = [
       'Perché richiede di svuotare la TLB',
       'Perché il SO deve ricompilare e ricollegare la pagina prima di poterla caricare in memoria',
       'Perché la MMU deve consultare più livelli di tabella',
+      'Perché il fault costringe a riavviare il processo dall’inizio',
     ],
     'Una TLB miss costa pochi accessi in RAM (nanosecondi); un page fault richiede milioni di cicli per l’I/O (millisecondi).',
     [
       'Il flush non è necessario per un page fault.',
       'Le pagine non vengono ricompilate.',
       'I livelli di tabella riguardano la miss, non il fault.',
+      'Si riesegue solo l’istruzione interrotta, non l’intero programma.',
     ],
   ),
   q(
@@ -204,12 +220,14 @@ export const BANK: BankItem[] = [
       'A ogni accesso in memoria, per tenere sempre aggiornato l’ordine di uso delle pagine',
       'Solo quando un processo termina',
       'A ogni cambio di contesto',
+      'Quando la TLB è piena e serve una nuova traduzione',
     ],
     'Se esiste un frame libero basta usarlo; la politica di rimpiazzo entra in gioco solo a memoria piena.',
     [
       'Sarebbe un costo inutile.',
       'Alla terminazione i frame si liberano, anzi.',
       'Il cambio di contesto non implica rimpiazzi.',
+      'In quel caso si espelle una voce di TLB, non una pagina dalla RAM.',
     ],
   ),
   q(
@@ -221,12 +239,14 @@ export const BANK: BankItem[] = [
       'Perché le pagine pulite sono sempre inutilizzate',
       'Perché le pagine sporche non possono essere espulse',
       'Perché il dirty bit si azzera automaticamente ogni volta che la pagina viene letta',
+      'Perché le pagine pulite occupano meno spazio in memoria',
     ],
     'Espellere una pagina sporca costa una scrittura in più; una pulita si scarta e basta.',
     [
       'Una pagina pulita può essere usata di frequente.',
       'Le sporche si possono espellere, dopo averle scritte.',
       'Il dirty bit si imposta in scrittura, non si azzera in lettura.',
+      'Tutte le pagine hanno la stessa dimensione: si risparmia la scrittura.',
     ],
   ),
   q(
@@ -238,12 +258,14 @@ export const BANK: BankItem[] = [
       'Indicano la dimensione massima e minima che la page table di ciascun processo può raggiungere',
       'Impostano il quanto massimo e minimo dei processi',
       'Definiscono quante pagine può avere un processo al massimo',
+      'Segnano l’inizio e la fine dell’area di swap sul disco',
     ],
     'Il paging daemon lavora in background per tenere sempre disponibile un po’ di memoria libera, accorpando le scritture.',
     [
       'Non riguardano le tabelle ma i frame liberi.',
       'Non c’entrano con lo scheduling.',
       'Non sono quote per processo.',
+      'Sono soglie sul numero di frame liberi, non posizioni su disco.',
     ],
   ),
   q(
@@ -255,9 +277,15 @@ export const BANK: BankItem[] = [
       'Espellere la pagina usata meno di recente, cioè quella con l’ultimo accesso più lontano',
       'Espellere la pagina entrata per prima',
       'Espellere una pagina scelta a caso',
+      'Espellere la pagina con il minor numero di riferimenti finora',
     ],
     'OPT minimizza i page fault, ma richiede la conoscenza dei riferimenti futuri: serve come limite teorico di confronto.',
-    ['Quella è LRU, che guarda al passato.', 'Quella è FIFO.', 'Quella è la politica random.'],
+    [
+      'Quella è LRU, che guarda al passato.',
+      'Quella è FIFO.',
+      'Quella è la politica random.',
+      'È LFU, che guarda il passato e non il futuro.',
+    ],
   ),
   q(
     13,
@@ -268,12 +296,14 @@ export const BANK: BankItem[] = [
       'Perché in certi casi produce più page fault di FIFO, quindi non è mai conveniente usarlo',
       'Perché necessita di più memoria di LRU',
       'Perché soffre dell’anomalia di Belady',
+      'Perché può espellere soltanto pagine non modificate',
     ],
     'Il SO non sa quali pagine verranno usate: OPT serve come riferimento per valutare gli altri algoritmi.',
     [
       'È l’opposto: nessun algoritmo fa meno fault di OPT.',
       'Il problema non è la memoria ma la conoscenza del futuro.',
       'OPT non soffre di Belady, essendo un algoritmo a pila.',
+      'OPT sceglie in base al prossimo uso, senza badare al dirty bit.',
     ],
   ),
   q(
@@ -285,12 +315,14 @@ export const BANK: BankItem[] = [
       'la pagina meno recentemente usata',
       'la pagina usata meno volte in assoluto',
       'la pagina con il minor numero di byte modificati',
+      'la pagina appena caricata',
     ],
     'FIFO considera solo l’ordine di arrivo: una pagina molto usata ma caricata presto viene espulsa lo stesso.',
     [
       'Quella è la definizione di LRU.',
       'Quella è una politica LFU, non FIFO.',
       'FIFO non guarda le modifiche.',
+      'È la scelta opposta: esce per prima la più vecchia.',
     ],
   ),
   q(
@@ -302,12 +334,14 @@ export const BANK: BankItem[] = [
       'Con LRU aumentando i frame i page fault crescono',
       'L’algoritmo OPT produce più fault di LRU',
       'I page fault crescono sempre al crescere del numero dei processi in memoria, con ogni algoritmo',
+      'Con pagine più grandi il numero di page fault raddoppia',
     ],
     'Su certe sequenze di riferimenti FIFO ha più fault con più frame; è un controesempio all’intuizione che più memoria non possa peggiorare.',
     [
       'LRU non è soggetto all’anomalia.',
       'OPT è ottimo: mai peggio di LRU.',
       'L’anomalia riguarda i frame per processo, non il numero dei processi.',
+      'L’anomalia riguarda il numero di frame, non la dimensione delle pagine.',
     ],
   ),
   q(
@@ -319,12 +353,14 @@ export const BANK: BankItem[] = [
       'Solo FIFO e Clock',
       'Solo gli algoritmi basati su contatori hardware aggiornati a ogni riferimento',
       'Tutti gli algoritmi di rimpiazzo, senza eccezioni',
+      'Quelli che scelgono la vittima a caso',
     ],
     'Per gli stack algorithms l’insieme delle pagine con n frame è sempre contenuto in quello con n+1 frame: più frame non possono peggiorare.',
     [
       'FIFO è l’esempio tipico di anomalia.',
       'Conta l’inclusione, non il supporto hardware.',
       'L’anomalia esiste per alcune politiche.',
+      'La scelta casuale non ha la proprietà di inclusione.',
     ],
   ),
   q(
@@ -336,12 +372,14 @@ export const BANK: BankItem[] = [
       'la pagina che sarà usata più tardi',
       'la pagina arrivata da meno tempo',
       'la pagina con il numero di frame più basso in memoria',
+      'la pagina che è entrata in memoria per prima',
     ],
     'LRU usa il passato come stima del futuro, sfruttando la località temporale.',
     [
       'Quella è OPT.',
       'L’ultima arrivata è l’ultima a dover essere espulsa, per FIFO.',
       'Il numero di frame non c’entra.',
+      'È FIFO: conta l’ultimo uso, non l’arrivo.',
     ],
   ),
   q(
@@ -353,12 +391,14 @@ export const BANK: BankItem[] = [
       'Perché richiede di conoscere in anticipo tutti i riferimenti futuri di ogni processo',
       'Perché necessita di un disco dedicato',
       'Perché funziona solo con pagine da 4 KiB',
+      'Perché obbliga a scrivere su disco ogni pagina espulsa',
     ],
     'Un timestamp o una lista da aggiornare a ogni accesso rallenterebbe troppo; si ricorre ad approssimazioni.',
     [
       'È OPT a richiederlo.',
       'Non ha a che fare col disco.',
       'Non dipende dalla dimensione della pagina.',
+      'Si scrivono solo le pagine modificate, con qualunque politica.',
     ],
   ),
   q(
@@ -370,12 +410,14 @@ export const BANK: BankItem[] = [
       'Un bit che indica se la pagina è su disco',
       'Un bit impostato dal SO a ogni page fault',
       'Un bit che impedisce l’espulsione della pagina finché il processo proprietario è in esecuzione',
+      'Un bit che conta quanti processi condividono la pagina',
     ],
     'Permette di approssimare LRU con poco costo: si sa se la pagina è stata usata di recente, non quando esattamente.',
     [
       'Quella è la funzione del present bit.',
       'È l’hardware ad impostarlo in accesso, non il SO.',
       'Non protegge la pagina dall’espulsione.',
+      'Un solo bit non può contare: segnala soltanto un accesso avvenuto.',
     ],
   ),
   q(
@@ -387,12 +429,14 @@ export const BANK: BankItem[] = [
       'espelle subito la pagina',
       'azzera tutti i bit di riferimento e riparte dal primo frame',
       'incrementa un contatore di età fino a 255',
+      'sposta la pagina su disco ma tiene occupato il frame',
     ],
     'La pagina riceve una seconda possibilità: viene espulsa solo se, al giro successivo, risulta ancora non usata.',
     [
       'Si espelle solo la pagina con use bit a 0.',
       'Si azzera solo il bit della pagina corrente.',
       'Non ci sono contatori di età nel Clock base.',
+      'Spostarla sarebbe un’espulsione: qui la pagina resta in memoria.',
     ],
   ),
   q(
@@ -404,12 +448,14 @@ export const BANK: BankItem[] = [
       'La prima incontrata dal puntatore con use bit a 1, perché più usata',
       'Sempre la pagina puntata all’inizio',
       'La pagina con il frame numericamente più alto',
+      'La pagina caricata più di recente',
     ],
     'Dopo il passaggio, il puntatore avanza oltre la vittima sostituita.',
     [
       'Una pagina usata di recente va risparmiata.',
       'La lancetta non indica da sola la vittima.',
       'La posizione numerica del frame non conta.',
+      'Una pagina appena caricata ha use bit a 1 e di solito viene risparmiata.',
     ],
   ),
   q(
@@ -421,12 +467,14 @@ export const BANK: BankItem[] = [
       'Il SO espelle subito la prima pagina vista dal puntatore, senza fare alcun giro completo',
       'Il sistema va in deadlock',
       'Il Clock si comporta come OPT',
+      'Il page fault fallisce e il processo viene terminato',
     ],
     'Dopo un giro completo tutti i bit sono a 0: al secondo passaggio la prima pagina incontrata è la vittima, come in un FIFO.',
     [
       'Si azzera, non si espelle subito.',
       'Non c’è alcuna attesa circolare.',
       'Il Clock non conosce il futuro.',
+      'Una vittima si trova sempre: al secondo passaggio i bit sono a 0.',
     ],
   ),
   q(
@@ -438,12 +486,14 @@ export const BANK: BankItem[] = [
       'Espelle sempre per prime le pagine modificate, così da riscriverle subito su disco il prima possibile',
       'Ignora il dirty bit per semplicità',
       'Usa il dirty bit al posto dell’use bit',
+      'Riscrive su disco tutte le pagine modificate a ogni giro',
     ],
     'Si considera la coppia (use, dirty): la classe (0,0) è la migliore vittima, mentre (1,1) la peggiore.',
     [
       'Le modificate costano una scrittura, quindi sono ultime.',
       'Il dirty bit viene effettivamente usato.',
       'I due bit hanno ruoli diversi e si usano insieme.',
+      'Le scritture si fanno solo quando servono, o in blocco da un demone.',
     ],
   ),
   q(
@@ -455,12 +505,14 @@ export const BANK: BankItem[] = [
       'Un errore di protezione della memoria causato da un accesso a pagine che non appartengono al processo stesso',
       'Un sovraccarico della TLB dovuto agli ASID',
       'Una frammentazione eccessiva dello swap',
+      'Un uso della CPU al 100% dovuto a troppi thread di calcolo',
     ],
     'La memoria fisica è insufficiente per i working set dei processi: le pagine appena caricate sono subito riespulse.',
     [
       'Non è un errore di protezione.',
       'Riguarda la memoria virtuale, non la TLB.',
       'Il problema non è la frammentazione dello swap.',
+      'Nel thrashing la CPU resta poco usata, perché i processi aspettano il disco.',
     ],
   ),
   q(
@@ -472,9 +524,15 @@ export const BANK: BankItem[] = [
       'Utilizzo della CPU al 100% su lavoro utile',
       'Disco quasi inattivo e molti processi pronti in coda in attesa di una CPU libera',
       'Pochi page fault ma TLB miss frequenti',
+      'Memoria fisica in gran parte libera ma processi lenti',
     ],
     'I processi sono quasi tutti bloccati in attesa di pagine: la CPU resta inattiva mentre il disco lavora.',
-    ['La CPU non fa lavoro utile.', 'Il disco è sovraccarico.', 'Si hanno molti page fault.'],
+    [
+      'La CPU non fa lavoro utile.',
+      'Il disco è sovraccarico.',
+      'Si hanno molti page fault.',
+      'Nel thrashing la memoria è insufficiente, non libera.',
+    ],
   ),
   q(
     26,
@@ -485,12 +543,14 @@ export const BANK: BankItem[] = [
       'L’insieme di tutte le pagine del suo spazio di indirizzi',
       'Le pagine che il processo ha modificato dall’avvio',
       'Le pagine condivise con il kernel e mappate nello spazio di indirizzi del processo',
+      'Il numero massimo di pagine che il SO concede al processo',
     ],
     'Se in memoria sta il working set, i page fault sono pochi; se non ci sta, il processo va in thrashing.',
     [
       'Quello è l’intero spazio virtuale.',
       'Il working set non riguarda le modifiche.',
       'Non riguarda la condivisione col kernel.',
+      'Quello è un limite imposto: il working set si misura dal comportamento.',
     ],
   ),
   q(
@@ -502,12 +562,14 @@ export const BANK: BankItem[] = [
       'Aumenta il quanto del Round Robin, così i processi eseguono più istruzioni tra due fault consecutivi',
       'Passa a FIFO per tutte le pagine',
       'Raddoppia la dimensione della pagina',
+      'Riduce lo spazio di swap, così le pagine restano in RAM',
     ],
     'Ridurre il grado di multiprogrammazione libera frame per gli altri, che possono tenere in memoria il proprio working set.',
     [
       'Il quanto non aumenta la memoria disponibile.',
       'FIFO peggiora la situazione, non la risolve.',
       'La dimensione della pagina non cambia dinamicamente.',
+      'Meno swap non crea frame: si rischia di non poter eseguire i processi.',
     ],
   ),
   q(
@@ -519,12 +581,14 @@ export const BANK: BankItem[] = [
       'La CPU è troppo veloce per i processi',
       'Mancano processi di tipo I/O bound, che occuperebbero la CPU mentre gli altri attendono il disco',
       'Il quanto dello scheduler è troppo grande',
+      'I processi aggiunti hanno working set troppo piccoli',
     ],
     'L’attesa è dovuta ai page fault, non alla scarsità di processi: servirebbe ridurre il carico, non aumentarlo.',
     [
       'Non ha senso: la CPU è inattiva perché i processi sono bloccati.',
       'I processi sono già troppo dipendenti dal disco.',
       'Il quanto non spiega l’attesa del disco.',
+      'Con working set piccoli i frame basterebbero e l’utilizzo salirebbe.',
     ],
   ),
   q(
@@ -536,12 +600,14 @@ export const BANK: BankItem[] = [
       'FIFO è sempre migliore di LRU con 4 frame',
       'La sequenza è errata: i fault possono solo diminuire',
       'LRU dà lo stesso risultato di FIFO su ogni sequenza, quindi l’anomalia è comune a tutti gli algoritmi',
+      'Con 4 frame FIFO diventa equivalente a OPT',
     ],
     'L’anomalia dipende dalla mancanza di inclusione tra gli insiemi di pagine residenti con n e n+1 frame.',
     [
       'LRU è di solito migliore di FIFO.',
       'È un fenomeno noto e dimostrabile con esempi concreti.',
       'LRU non ha l’anomalia.',
+      'OPT non soffre mai dell’anomalia: non può essere il caso descritto.',
     ],
   ),
   q(
@@ -553,12 +619,14 @@ export const BANK: BankItem[] = [
       'nella cache della CPU, per poterla riutilizzare molto più in fretta dopo',
       'nella TLB, accanto alla traduzione',
       'nel file eseguibile del programma, sempre',
+      'nella page table, al posto del numero di frame',
     ],
     'La pagina viene salvata nell’area di swap e la PTE ricorda dove si trova (con present bit a 0).',
     [
       'La cache non è un archivio persistente.',
       'La TLB contiene solo traduzioni.',
       'Il codice può essere riletto dall’eseguibile, ma i dati modificati vanno nello swap.',
+      'La PTE conserva al massimo la posizione su disco, non il contenuto.',
     ],
   ),
   q(
@@ -570,12 +638,33 @@ export const BANK: BankItem[] = [
       'Solo dallo swap, che contiene tutte le pagine',
       'Dalla TLB, che ne conserva una copia aggiornata di ogni pagina',
       'Non possono essere ricaricate',
+      'Dalla memoria del processo padre, che ne conserva l’originale',
     ],
     'Le pagine di codice sono read-only e uguali all’eseguibile: non serve riscriverle nello swap.',
     [
       'Non è necessario passare per lo swap.',
       'La TLB non contiene dati né istruzioni.',
       'Il ricaricamento è normale.',
+      'Il padre può essere terminato: la fonte affidabile è il file su disco.',
+    ],
+  ),
+  q(
+    32,
+    3,
+    'In quale caso l’algoritmo Clock si comporta esattamente come FIFO?',
+    'Quando a ogni page fault gli use bit delle pagine sono tutti a 1',
+    [
+      'Quando le pagine modificate sono più di quelle pulite',
+      'Quando la memoria ha un solo processo attivo',
+      'Quando il puntatore riparte sempre dal primo frame',
+      'Quando il numero di frame supera il working set',
+    ],
+    'Se tutti i bit valgono 1, il puntatore li azzera tutti e torna al punto di partenza: esce la pagina più vecchia, come in FIFO. Lo stesso accade se sono tutti a 0.',
+    [
+      'Il dirty bit non entra nella versione base di Clock.',
+      'Il numero di processi non cambia la scelta della vittima.',
+      'Ripartire dal primo frame non è FIFO e non è Clock.',
+      'In quel caso i page fault quasi scompaiono: non c’è vittima da scegliere.',
     ],
   ),
 ];

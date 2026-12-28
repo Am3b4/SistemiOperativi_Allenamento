@@ -24,11 +24,9 @@ import {
   type TicketEvent,
   type Vec,
 } from '../engine/concurrency';
-import type { Difficulty, Generator, QuestionData } from '../engine/question';
+import type { Difficulty, Distractors, Generator, Notes, QuestionData } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import { mdTable, numericOptions, pickDistractors } from './util';
-
-type Notes = [string?, string?, string?];
 
 interface NumCand {
   v: number;
@@ -39,12 +37,15 @@ interface TxtCand {
   note: string;
 }
 
+const GENERIC_NUM = 'Valore vicino ma non ottenuto seguendo i passi uno per uno.';
+const GENERIC_TXT = 'Non corrisponde all’esecuzione seguita passo per passo.';
+
 function numOpts(
   answer: number,
   cands: NumCand[],
   r: Rng,
   opts: { step?: number } = {},
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const o = numericOptions(
     answer,
     cands.map((c) => c.v),
@@ -54,7 +55,7 @@ function numOpts(
   return {
     answer: o.answer,
     distractors: o.distractors,
-    notes: o.values.map((v) => cands.find((c) => c.v === v)?.note) as Notes,
+    notes: o.values.map((v) => cands.find((c) => c.v === v)?.note ?? GENERIC_NUM) as Notes,
   };
 }
 
@@ -63,7 +64,7 @@ function txtOpts(
   cands: TxtCand[],
   fallbacks: string[],
   r: Rng,
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const ds = pickDistractors(
     answer,
     cands.map((c) => c.t),
@@ -73,7 +74,7 @@ function txtOpts(
   return {
     answer,
     distractors: ds,
-    notes: ds.map((d) => cands.find((c) => c.t === d)?.note) as Notes,
+    notes: ds.map((d) => cands.find((c) => c.t === d)?.note ?? GENERIC_TXT) as Notes,
   };
 }
 
@@ -86,14 +87,15 @@ function setText(xs: number[], name: (i: number) => string, none: string): strin
   return xs.length === 0 ? none : `{${xs.map(name).join(', ')}}`;
 }
 
-/** Sottoinsiemi non vuoti casuali di {0..n-1} come testo, usati come riempitivi. */
-function subsetFallbacks(n: number, name: (i: number) => string, r: Rng): string[] {
-  const out: string[] = [];
-  for (let k = 0; k < 12; k++) {
-    const s = Array.from({ length: n }, (_, i) => i).filter(() => r.chance(0.5));
-    if (s.length > 0) out.push(setText(s, name, ''));
-  }
-  return out;
+/** Tutti i sottoinsiemi non vuoti di {0..n-1} come testo, usati come riempitivi. */
+function subsetFallbacks(n: number, name: (i: number) => string): string[] {
+  return Array.from({ length: 2 ** n - 1 }, (_, k) =>
+    setText(
+      Array.from({ length: n }, (_, i) => i).filter((i) => (k + 1) & (1 << i)),
+      name,
+      '',
+    ),
+  );
 }
 
 // --- thr.interleaving (3.1) ------------------------------------------------------------------
@@ -204,7 +206,7 @@ function genThr(r: Rng, d: Difficulty): QuestionData {
         ? ['max', 'min', 'notposs', 'count', 'count']
         : ['min', 'notposs', 'count', 'notposs'];
   let type = r.pick(types);
-  if (type === 'notposs' && vals.length < 3) type = 'max';
+  if (type === 'notposs' && vals.length < 4) type = 'max';
   const intro = thrIntro(v0, n, k);
   const ms = minSchedule(n, k);
   const minOk = runSchedule(v0, ks, ms) === lo;
@@ -293,7 +295,7 @@ function genThr(r: Rng, d: Difficulty): QuestionData {
   // notposs: la risposta è un valore irraggiungibile, i distrattori sono valori raggiungibili
   const impossible = [v0, hi + 1, hi + 2, ...(k > 1 ? [v0 + 1] : [])];
   const ans = r.pick(impossible);
-  const reach = r.shuffle(vals).slice(0, 3);
+  const reach = r.shuffle(vals).slice(0, 4);
   const reasons = (v: number) =>
     v === v0
       ? 'almeno un incremento viene sempre applicato'
@@ -304,7 +306,7 @@ function genThr(r: Rng, d: Difficulty): QuestionData {
     ...base,
     stem: `${intro}\n\nQuale dei seguenti valori **non** può essere il valore finale di \`counter\`?`,
     answer: String(ans),
-    distractors: reach.map(String) as [string, string, string],
+    distractors: reach.map(String) as Distractors,
     notes: reach.map(
       () => 'Esiste un interleaving che produce questo valore: rientra tra i valori possibili.',
     ) as Notes,
@@ -388,6 +390,11 @@ function genTicket(r: Rng, d: Difficulty): QuestionData {
         note: "Il lock è libero solo se turn == ticket; qui c'è un thread con myturn == turn.",
       },
     ];
+    if (names.length < 4)
+      cands.push({
+        t: `${names[0]} e ${names[1]} insieme`,
+        note: 'Il ticket lock dà mutua esclusione: un solo thread alla volta ha myturn == turn.',
+      });
     const o = txtOpts(ans, cands, [...names, 'nessuno'], r);
     return {
       ...base,
@@ -511,6 +518,7 @@ function genTicket(r: Rng, d: Difficulty): QuestionData {
       repl.join(' → '),
       ...Array.from({ length: 6 }, () => r.shuffle(acq).map(tn).join(' → ')),
       `${acq.slice(0, -1).map(tn).join(' → ')}`,
+      `${acq.slice(1).map(tn).join(' → ')}`,
       ...Array.from({ length: 10 }, () =>
         acq.map((t) => (r.chance(0.4) ? r.pick(names) : tn(t))).join(' → '),
       ),
@@ -656,7 +664,7 @@ function genSem(r: Rng, d: Difficulty): QuestionData {
           note: 'Hai contato anche i thread già svegliati.',
         },
       ],
-      [...names.map((x) => `{${x}}`), 'nessuno', ...subsetFallbacks(nThreads, (i) => tn(i + 1), r)],
+      [...names.map((x) => `{${x}}`), 'nessuno', ...subsetFallbacks(nThreads, (i) => tn(i + 1))],
       r,
     );
     return {
@@ -689,7 +697,7 @@ function genSem(r: Rng, d: Difficulty): QuestionData {
             ]
           : []),
       ],
-      names,
+      [...names, 'Nessuno: nessuna post risveglia un thread'],
       r,
     );
     return {
@@ -717,6 +725,8 @@ function genSem(r: Rng, d: Difficulty): QuestionData {
       ...Array.from({ length: 10 }, () =>
         res.woken.map((t) => (r.chance(0.4) ? r.pick(names) : tn(t))).join(' → '),
       ),
+      ...names.map((x) => [...res.woken.slice(0, -1).map(tn), x].join(' → ')),
+      ...names.map((x) => [x, ...res.woken.slice(1).map(tn)].join(' → ')),
     ],
     r,
   );
@@ -761,7 +771,7 @@ function genBankState(
     if (needMatrix(max, alloc).every((row) => row.every((x) => x === 0))) continue;
     if (wantSafe) {
       const invalid = permutations(n).filter((p) => !isSafeSequence(alloc, max, avail, p)).length;
-      if (invalid < 3) continue;
+      if (invalid < 4) continue;
       if (nonTrivial && s.sequence.every((p, i) => p === i)) continue;
     } else if (s.stuck.length < 2) continue;
     return { alloc, max, avail };
@@ -825,8 +835,8 @@ function invalidSeqCandidates(st: BankState, seq: number[], r: Rng): TxtCand[] {
     [...seq].reverse(),
     "La sequenza inversa non è eseguibile: i processi si sbloccano in cascata nell'ordine giusto.",
   );
-  for (const p of r.shuffle(permutations(n)).slice(0, 12))
-    add(p, 'Con questo ordine un processo ha Need > Work al suo turno.');
+  for (const p of r.shuffle(permutations(n)))
+    if (out.length < 12) add(p, 'Con questo ordine un processo ha Need > Work al suo turno.');
   return out;
 }
 
@@ -951,6 +961,7 @@ function genBanker(r: Rng, d: Difficulty): QuestionData {
     'exceeds-avail': 'Il processo deve attendere: la richiesta supera Available',
     unsafe: 'Non viene accolta: lo stato risultante non sarebbe sicuro',
   };
+  const PARTIAL = 'Viene accolta in parte: subito le risorse libere, il resto più tardi';
   const NOTE = (w: RequestOutcome): string => {
     const act = outcome;
     switch (w) {
@@ -993,8 +1004,11 @@ function genBanker(r: Rng, d: Difficulty): QuestionData {
     ...base,
     stem: `${intro(st)}Il processo ${pn(p)} richiede ${vec(req)}. Che cosa decide l'algoritmo del Banchiere?`,
     answer: TEXT[outcome],
-    distractors: wrong.map((o) => TEXT[o]) as [string, string, string],
-    notes: wrong.map((o) => NOTE(o)) as Notes,
+    distractors: [...wrong.map((o) => TEXT[o]), PARTIAL] as Distractors,
+    notes: [
+      ...wrong.map((o) => NOTE(o)),
+      'Una richiesta si accoglie per intero o per niente: il Banchiere non concede risorse a rate.',
+    ] as unknown as Notes,
     explanation: expl,
   };
 }
@@ -1080,7 +1094,7 @@ function genRilevamento(r: Rng, d: Difficulty): QuestionData {
         ? [{ t: setText(cyc.slice(1), pn, none), note: 'Hai escluso un processo del ciclo.' }]
         : []),
     ];
-    const o = txtOpts(ans, cands, [...subsetFallbacks(n, pn, r), none], r);
+    const o = txtOpts(ans, cands, [...subsetFallbacks(n, pn), none], r);
     const wf = g.requests
       .map((rs, p) =>
         rs.length === 0
@@ -1159,7 +1173,7 @@ function genRilevamento(r: Rng, d: Difficulty): QuestionData {
         ]
       : []),
   ];
-  const o = txtOpts(ans, cands, [...subsetFallbacks(n, pn, r), none], r);
+  const o = txtOpts(ans, cands, [...subsetFallbacks(n, pn), none], r);
   let work = [...avail];
   const steps = res.order
     .map((p) => {

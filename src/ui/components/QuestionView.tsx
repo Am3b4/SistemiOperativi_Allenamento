@@ -1,10 +1,17 @@
 import type { Question } from '../../engine/question';
 import { Md } from './Md';
 
-export const LETTERS = ['A', 'B', 'C', 'D'] as const;
+export const LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
+
+/** Opzione scelta da tastiera: `1`–`5` o `A`–`E` (minuscole), -1 per gli altri tasti. */
+export function optionOfKey(key: string): number {
+  const k = key.toUpperCase();
+  const i = LETTERS.findIndex((l) => l === k);
+  return i >= 0 ? i : LETTERS.findIndex((_, n) => String(n + 1) === k);
+}
 
 /**
- * Quesito a scelta multipla con 4 opzioni (radio nativi: frecce per spostarsi).
+ * Quesito a scelta multipla con 5 opzioni (radio nativi: frecce per spostarsi).
  * Con `checked` mostra corretta/errata (testo + colore, non solo colore) e le note per opzione.
  */
 export function QuestionView(props: {

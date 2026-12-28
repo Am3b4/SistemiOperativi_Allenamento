@@ -1,7 +1,7 @@
 // Generatori della famiglia 'storage' (Lez. 4.1–4.3): costi di I/O, tempi del disco, scheduling del
 // disco, write amplification/endurance/IOPS degli SSD. Risposte e distrattori vengono da `engine/storage-dev`.
 
-import type { Difficulty, Generator, QuestionData } from '../engine/question';
+import type { Difficulty, Distractors, Generator, Notes, QuestionData } from '../engine/question';
 import type { Rng } from '../engine/rng';
 import {
   avgRotationMs,
@@ -26,7 +26,6 @@ import {
 } from '../engine/storage-dev';
 import { fmt, numericOptions, pickDistractors } from './util';
 
-type Notes = [string?, string?, string?];
 interface Cand {
   v: number;
   note: string;
@@ -38,7 +37,7 @@ function pack(
   cands: Cand[],
   r: Rng,
   opts: { decimals: number; unit?: string; step?: number },
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const o = numericOptions(
     ans,
     cands.map((c) => c.v),
@@ -59,7 +58,7 @@ function packText(
   cands: { v: string; note: string }[],
   fallbacks: string[],
   r: Rng,
-): { answer: string; distractors: [string, string, string]; notes: Notes } {
+): { answer: string; distractors: Distractors; notes: Notes } {
   const distractors = pickDistractors(
     ans,
     cands.map((c) => c.v),

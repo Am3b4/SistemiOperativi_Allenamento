@@ -20,7 +20,7 @@ describe('famiglia concurrency', () => {
           expect(b).toEqual(a);
           expect(validateItem({ ...a, kind }), `${kind} seed ${seed}`).toEqual([]);
           expect(a.difficulty).toBe(d);
-          expect(new Set([a.answer, ...a.distractors]).size).toBe(4);
+          expect(new Set([a.answer, ...a.distractors]).size).toBe(5);
         }
       });
     }

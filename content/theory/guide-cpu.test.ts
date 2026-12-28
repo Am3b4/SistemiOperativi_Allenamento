@@ -6,6 +6,7 @@ import type { Stmt } from '../../src/engine/fork';
 import { schedule } from '../../src/engine/scheduling';
 import type { Policy, Proc, SchedResult } from '../../src/engine/scheduling';
 import * as adv from '../../src/engine/sched-advanced';
+import { cpuTimeMs, pow2Bytes } from '../../src/generators/brevi';
 import fondamenti from './guida.fondamenti.md?raw';
 import fork from './guida.fork.md?raw';
 import scheduling from './guida.scheduling.md?raw';
@@ -289,5 +290,25 @@ describe('guida scheduling avanzato', () => {
     );
     const ign = adv.cfsRun(procs, 6, 3, 'ignore').map((s) => s.winner);
     has(schedAvanzato, `la sequenza sarebbe ${ign.join(', ')}`);
+  });
+});
+
+describe('guida fondamenti: arch-cpu e arch-indirizzi', () => {
+  it('CPI medio, tempo di CPU e confronto', () => {
+    const cpi = 0.5 * 1 + 0.3 * 5 + 0.2 * 2;
+    has(
+      fondamenti,
+      `| 0.5·1 + 0.3·5 + 0.2·2 | ${num(cpi)} |`,
+      `${num(900 * cpi)} · 10<sup>6</sup>`,
+    );
+    has(fondamenti, `**${num(cpuTimeMs(900, cpi, 3))} ms**`);
+    has(fondamenti, `4/4 = 1 ns contro ${num(cpi)}/3 = ${num(cpi / 3)} ns`);
+    has(fondamenti, `**${num(1 / (cpi / 3))}** volte`);
+  });
+  it('memoria indirizzabile', () => {
+    for (const bits of [27, 29]) has(fondamenti, `**${pow2Bytes(bits)}**`);
+    expect(pow2Bytes(33)).toBe('8 GiB');
+    has(fondamenti, '| Bit per indirizzare 8 GiB |', '**33 bit**');
+    has(fondamenti, `da ${pow2Bytes(27)} a **${pow2Bytes(30)}**`);
   });
 });

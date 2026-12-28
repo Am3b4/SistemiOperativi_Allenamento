@@ -8,17 +8,22 @@ const item: BankItem = {
   difficulty: 1,
   stem: 'Quale metrica misura il tempo dall’arrivo alla prima esecuzione?',
   answer: 'Tempo di risposta',
-  distractors: ['Turnaround', 'Tempo di attesa', 'Throughput'],
+  distractors: ['Turnaround', 'Tempo di attesa', 'Throughput', 'Quanto di tempo'],
   explanation: 'Risposta = primo avvio − arrivo.',
-  notes: ['Turnaround arriva fino al completamento.', undefined, 'È un tasso, non un tempo.'],
+  notes: [
+    'Turnaround arriva fino al completamento.',
+    undefined,
+    'È un tasso, non un tempo.',
+    'È un parametro del Round Robin.',
+  ],
 };
 
 describe('buildQuestion', () => {
-  it('4 opzioni distinte e correct punta alla risposta, su molti seed', () => {
+  it('5 opzioni distinte e correct punta alla risposta, su molti seed', () => {
     const positions = new Set<number>();
     for (let seed = 0; seed < 300; seed++) {
       const q = buildQuestion(item, seed);
-      expect(new Set(q.options).size).toBe(4);
+      expect(new Set(q.options).size).toBe(5);
       expect(q.options[q.correct]).toBe(item.answer);
       expect(q.notes[q.correct]).toBeUndefined();
       const iT = q.options.indexOf('Turnaround');
@@ -28,7 +33,7 @@ describe('buildQuestion', () => {
       expect(q.generated).toBe(false);
       positions.add(q.correct);
     }
-    expect(positions.size).toBe(4);
+    expect(positions.size).toBe(5);
   });
 
   it('stesso seed ⇒ stesso ordine', () => {
@@ -40,7 +45,7 @@ describe('buildQuestion', () => {
     for (let seed = 0; seed < 20; seed++) {
       const q = buildQuestion(fixed, seed);
       expect(q.options).toEqual([...item.distractors, 'Tutte le precedenti']);
-      expect(q.correct).toBe(3);
+      expect(q.correct).toBe(4);
     }
     const q = buildQuestion({ ...fixed, answerPos: 1 }, 5);
     expect(q.correct).toBe(1);
@@ -59,13 +64,18 @@ describe('validateItem', () => {
   });
 
   it('rileva opzioni duplicate, vuote, NaN, id e kind errati', () => {
-    expect(validateItem({ ...item, distractors: ['Turnaround', 'turnaround ', 'X'] })).toContain(
-      'opzioni non distinte',
-    );
+    expect(
+      validateItem({ ...item, distractors: ['Turnaround', 'turnaround ', 'X', 'Y'] }),
+    ).toContain('opzioni non distinte');
     expect(validateItem({ ...item, answer: ' ' })).toContain('opzione vuota');
     expect(validateItem({ ...item, explanation: 'vale NaN ms' })).toContain(
       'testo con NaN/Infinity/undefined',
     );
+    expect(validateItem({ ...item, explanation: 'vale undefined' })).toContain(
+      'testo con NaN/Infinity/undefined',
+    );
+    // Il messaggio del linker non è un valore mancante.
+    expect(validateItem({ ...item, stem: 'undefined reference to `f`' })).toEqual([]);
     expect(validateItem({ ...item, id: 'x1' })).toContain('id non valido: x1');
     expect(validateItem({ ...item, id: 'b:4.5b:012' })).toEqual([]);
     expect(validateItem({ ...item, kind: 'no.no' })).toContain('kind sconosciuto: no.no');

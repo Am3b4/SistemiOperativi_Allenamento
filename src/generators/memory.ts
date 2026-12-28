@@ -22,7 +22,14 @@ import {
   type Hole,
   type SegConfig,
 } from '../engine/memory';
-import type { Difficulty, Generator, QuestionData } from '../engine/question';
+import {
+  DISTRACTORS,
+  type Difficulty,
+  type Distractors,
+  type Generator,
+  type Notes,
+  type QuestionData,
+} from '../engine/question';
 import type { Rng } from '../engine/rng';
 import { mdTable } from './util';
 
@@ -37,18 +44,18 @@ const hexs = (n: number): string => `0x${n.toString(16).toUpperCase()}`;
 const addrFmt = (hex: boolean) => (n: number) => (hex ? hexs(n) : String(n));
 const OOB = 'Eccezione: indirizzo fuori dai limiti';
 
-/** Primi 3 candidati distinti dalla risposta e tra loro; poi fallback mescolati. */
+/** Primi 4 candidati distinti dalla risposta e tra loro; poi fallback mescolati. */
 function choose(
   answer: string,
   cands: Cand[],
   fallbacks: string[],
   r: Rng,
-): { distractors: [string, string, string]; notes: [string?, string?, string?] } {
+): { distractors: Distractors; notes: Notes } {
   const seen = new Set([answer.trim().toLowerCase()]);
   const out: Cand[] = [];
   const push = (c: Cand) => {
     const k = c.t.trim().toLowerCase();
-    if (!k || seen.has(k) || out.length >= 3) return;
+    if (!k || seen.has(k) || out.length >= DISTRACTORS) return;
     seen.add(k);
     out.push(c);
   };
@@ -56,10 +63,10 @@ function choose(
   r.shuffle(fallbacks).forEach((t) =>
     push({ t, n: 'Valore plausibile ma non ottenuto con il procedimento corretto.' }),
   );
-  if (out.length < 3) throw new Error('Distrattori insufficienti');
+  if (out.length < DISTRACTORS) throw new Error('Distrattori insufficienti');
   return {
-    distractors: out.map((c) => c.t) as [string, string, string],
-    notes: out.map((c) => c.n) as [string?, string?, string?],
+    distractors: out.map((c) => c.t) as Distractors,
+    notes: out.map((c) => c.n) as Notes,
   };
 }
 
@@ -300,7 +307,7 @@ export function buildAlloc(s: AllocSpec, r: Rng, d: Difficulty): QuestionData {
         t: holeLabel(holes, picks(p).index),
         n: `Questo è il buco scelto da ${POLICY_NAME[p]}, non da ${POLICY_NAME[policy]}.`,
       }));
-    fallbacks = holes.map((_, i) => holeLabel(holes, i));
+    fallbacks = [...holes.map((_, i) => holeLabel(holes, i)), holeLabel(holes, -1)];
     const res = picks(policy);
     expl = `${POLICY_NAME[policy]} sceglie ${POLICY_RULE[policy]}. Buchi con almeno ${q} KiB: ${
       holes
@@ -606,6 +613,9 @@ export function buildPag(s: PagSpec, r: Rng, d: Difficulty): QuestionData {
       pretty(t.vpn, t.offset + 1),
       pretty(Math.max(0, t.vpn - 1), t.offset),
       pretty(t.vpn * 2, t.offset),
+      pretty(t.vpn, t.offset + 2),
+      pretty(t.vpn + 1, t.offset + 1),
+      pretty(t.vpn + 2, t.offset),
     ];
   } else {
     const tbl = mdTable(

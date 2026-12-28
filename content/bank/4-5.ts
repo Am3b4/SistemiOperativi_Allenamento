@@ -33,6 +33,8 @@ const REFS: Record<number, string> = {
   26: '4-5#mount-memoria',
   27: '4-5#extent',
   28: '4-5#limite-inode',
+  29: '4-5#limiti-bit',
+  30: '4-5#limiti-bit',
 };
 
 function q(
@@ -70,12 +72,14 @@ export const BANK: BankItem[] = [
       'Regione dati, tabella degli inode, superblock, due bitmap, journal finale',
       'Bitmap dei dati, regione dati, superblock, tabella degli inode e directory radice',
       'Tabella degli inode, superblock, regione dati, e infine le due bitmap di allocazione',
+      'Superblock, journal, area di swap e regione dati, senza inode',
     ],
     'Il layout è fissato da mkfs: il superblock descrive il volume, le bitmap tengono traccia dello spazio libero, gli inode precedono i blocchi dati.',
     [
       'Il journal non fa parte di vsfs.',
       'Il superblock apre il volume, non le bitmap dati.',
       'Il superblock viene letto per primo.',
+      'Lo swap non fa parte di vsfs, e senza inode i file non sarebbero descritti.',
     ],
   ),
   q(
@@ -87,12 +91,14 @@ export const BANK: BankItem[] = [
       'L’elenco completo dei nomi dei file con i rispettivi contenuti, aggiornato a ogni scrittura',
       'Una copia di ogni inode, usata come backup in caso di corruzione dei dati',
       'Il contenuto della directory radice insieme ai permessi di tutti i file del volume',
+      'L’elenco dei file aperti e degli offset di ogni processo',
     ],
     'Il superblock è letto al mount: dice come interpretare il resto del volume (numero di inode e blocchi, dove inizia la inode table, un identificatore del tipo di file system).',
     [
       'I nomi stanno nelle directory.',
       'Gli inode sono nella inode table.',
       'I permessi sono nei singoli inode.',
+      'Sono informazioni temporanee, tenute in memoria dal kernel.',
     ],
   ),
   q(
@@ -104,12 +110,14 @@ export const BANK: BankItem[] = [
       'A registrare quali blocchi dati appartengono a ciascun file del volume e in che ordine',
       'A memorizzare i permessi di accesso di ogni file in forma compatta, un bit per ciascun utente',
       'A indicare quali file sono attualmente aperti da qualche processo in esecuzione',
+      'A contare quanti hard link ha ciascun inode del volume',
     ],
     'Un bit per inode: 0 libero, 1 allocato. Analogamente la bitmap dei dati per i blocchi della regione dati.',
     [
       'Quella informazione è nei puntatori dell’inode.',
       'I permessi sono nell’inode.',
       'I file aperti sono nella open file table, in memoria.',
+      'Il link count è un campo dell’inode.',
     ],
   ),
   q(
@@ -121,12 +129,14 @@ export const BANK: BankItem[] = [
       'La dimensione del file e il numero di blocchi occupati',
       'Il proprietario, il gruppo e i bit dei permessi del file',
       'I puntatori ai blocchi dati che contengono il file',
+      'Gli istanti di ultimo accesso e di ultima modifica',
     ],
     'L’inode contiene i metadati e i puntatori ai blocchi; il nome vive nelle directory che referenziano l’inode.',
     [
       'Dimensione e conteggio blocchi sono metadati dell’inode.',
       'Proprietario e permessi sono nell’inode.',
       'I puntatori ai blocchi sono la parte principale dell’inode.',
+      'I tempi sono metadati e si trovano nell’inode.',
     ],
   ),
   q(
@@ -138,12 +148,14 @@ export const BANK: BankItem[] = [
       'Scorrendo la bitmap degli inode fino al bit corrispondente e leggendo il puntatore che vi è memorizzato',
       'Cercando il numero nella directory radice, che contiene un indice di tutti gli inode del volume',
       'Con una ricerca sequenziale nella regione dati, finché si trova un blocco con quel numero',
+      'Chiedendo al disco, che tiene una tabella degli inode nella sua cache',
     ],
     'La inode table è un array contiguo di inode di dimensione fissa: l’indirizzo è calcolabile e va letto l’intero blocco che lo contiene.',
     [
       'La bitmap contiene solo bit di stato.',
       'Nessuna directory indicizza tutti gli inode.',
       'Non c’è ricerca: la posizione è calcolata.',
+      'Il disco conosce solo settori: il calcolo lo fa il file system.',
     ],
   ),
   q(
@@ -155,12 +167,14 @@ export const BANK: BankItem[] = [
       'Perché contiene una copia dei primi byte di ogni blocco, che permette di saltare direttamente a quello cercato',
       'Perché memorizza la posizione dell’offset di ogni processo che ha aperto il file in quel momento',
       'Perché impone che i blocchi di ogni file siano contigui sul disco, quindi basta una somma',
+      'Perché ordina i byte del file in base alla frequenza di lettura',
     ],
     'Dato l’offset si calcola il blocco logico; l’inode (con puntatori diretti, indiretti o extent) dice quale blocco fisico leggere.',
     [
       'L’inode non contiene dati del file (salvo casi particolari).',
       'L’offset sta nella open file table.',
       'I blocchi possono essere sparsi sul disco.',
+      'I byte restano nell’ordine del file: l’inode dice dove sono i blocchi.',
     ],
   ),
   q(
@@ -172,12 +186,14 @@ export const BANK: BankItem[] = [
       'Indirizzi di blocchi che a loro volta contengono altri puntatori, usati per i file grandi',
       'Riferimenti agli inode delle directory che contengono un nome del file',
       'Puntatori a zone della memoria principale in cui è tenuto il file aperto',
+      'Coppie (primo blocco, lunghezza) che descrivono sequenze contigue',
     ],
     'Con N puntatori diretti si raggiungono N blocchi senza accessi aggiuntivi; per i file più grandi si usano gli indiretti.',
     [
       'Quelli sono i puntatori indiretti.',
       'Gli inode non puntano alle directory padre.',
       'Sono indirizzi su disco, non in RAM.',
+      'Quelli sono gli extent.',
     ],
   ),
   q(
@@ -189,12 +205,14 @@ export const BANK: BankItem[] = [
       'Un puntatore a un file temporaneo creato dal sistema per i file molto grandi del volume',
       'Un puntatore a un blocco contenente solo metadati del file, come tempi e permessi',
       'Un puntatore a un blocco che contiene il nome del file in forma estesa',
+      'Un puntatore all’inode di un altro file con lo stesso contenuto',
     ],
     'Un blocco di puntatori moltiplica il numero di blocchi indirizzabili per il numero di puntatori per blocco, al prezzo di una lettura in più.',
     [
       'Non si creano file temporanei.',
       'I metadati sono nell’inode.',
       'I nomi sono nelle directory.',
+      'Un inode non punta ad altri inode: i nomi stanno nelle directory.',
     ],
   ),
   q(
@@ -206,12 +224,14 @@ export const BANK: BankItem[] = [
       'Perché il disco può leggere solo un numero limitato di blocchi diretti alla volta, a prescindere dalla dimensione',
       'Perché i puntatori diretti sono più lenti degli indiretti e vanno quindi usati il meno possibile',
       'Perché l’inode deve avere dimensione variabile, in base alla lunghezza del file memorizzato',
+      'Perché i puntatori indiretti servono soltanto per le directory',
     ],
     'Un inode piccolo e di dimensione fissa con una struttura ad albero sbilanciato rende veloci i file piccoli e consente quelli enormi.',
     [
       'Il limite è nella dimensione dell’inode, non nel disco.',
       'Al contrario, i diretti sono i più veloci.',
       'Gli inode hanno dimensione fissa.',
+      'Li usa qualunque file che superi i blocchi diretti.',
     ],
   ),
   q(
@@ -223,12 +243,14 @@ export const BANK: BankItem[] = [
       'Una sola lettura aggiuntiva, perché il secondo livello è già nella cache dell’inode',
       'Nessuna lettura aggiuntiva: i puntatori doppi sono contenuti nell’inode come i diretti',
       'Tre letture aggiuntive, una per ciascun livello più la bitmap dei dati',
+      'Quattro letture aggiuntive, due per ogni livello',
     ],
     'Inode, blocco indiretto di primo livello, blocco indiretto di secondo livello, poi il blocco dati: due accessi in più rispetto ai diretti.',
     [
       'Non c’è alcuna cache speciale nell’inode.',
       'I puntatori doppi puntano a blocchi, non sono dati dell’inode.',
       'La bitmap non si legge per accedere a un blocco esistente.',
+      'Ogni livello è un solo blocco di puntatori: ne bastano due.',
     ],
   ),
   q(
@@ -240,12 +262,14 @@ export const BANK: BankItem[] = [
       'Un singolo blocco dati con il suo numero logico e il contatore degli accessi in lettura',
       'L’elenco di tutti gli inode che condividono lo stesso nome di file nel volume',
       'La dimensione massima raggiungibile da un file con puntatori indiretti multipli',
+      'L’elenco dei blocchi liberi tra un file e il successivo',
     ],
     'Un extent descrive una sequenza contigua con una sola coppia (inizio, lunghezza): molto più compatta di un puntatore per blocco.',
     [
       'Un blocco singolo è il caso dei puntatori.',
       'Non ha a che vedere con i nomi.',
       'Non descrive limiti di dimensione.',
+      'Lo spazio libero è descritto dalla bitmap dei dati.',
     ],
   ),
   q(
@@ -257,12 +281,14 @@ export const BANK: BankItem[] = [
       'Quando il file è molto frammentato in tanti blocchi sparsi sul disco',
       'Quando il file è molto piccolo e occupa un solo blocco dati',
       'Quando il file system non dispone di una bitmap dei blocchi liberi',
+      'Quando il file ha molti hard link in directory diverse',
     ],
     'Se i blocchi sono contigui, pochi extent sostituiscono migliaia di puntatori. Con frammentazione forte il numero di extent cresce e il vantaggio si perde.',
     [
       'Con file frammentati servono molti extent.',
       'Con un blocco solo non cambia nulla.',
       'La bitmap resta necessaria per lo spazio libero.',
+      'I nomi non cambiano la disposizione dei blocchi.',
     ],
   ),
   q(
@@ -274,12 +300,14 @@ export const BANK: BankItem[] = [
       'Come un inode senza blocchi dati che memorizza i nomi dei file all’interno dei suoi metadati',
       'Come una regione fissa del disco riservata a tutte le directory dell’intero volume',
       'Come una bitmap in cui ogni bit corrisponde a un nome di file valido',
+      'Come un elenco di percorsi completi salvato nel superblock',
     ],
     'La directory ha il suo inode e i suoi blocchi dati; nei blocchi ci sono le voci con nome e inode number (e di solito la lunghezza della voce).',
     [
       'Ha blocchi dati propri.',
       'Non esiste una regione dedicata alle directory.',
       'Le bitmap non contengono nomi.',
+      'Il superblock descrive il volume e non contiene nomi di file.',
     ],
   ),
   q(
@@ -291,12 +319,14 @@ export const BANK: BankItem[] = [
       'La directory radice e la directory personale dell’utente corrente del processo',
       'Il primo e l’ultimo file contenuti nella directory secondo l’ordine alfabetico',
       'Due file nascosti che il SO crea per memorizzare i permessi e i tempi di accesso',
+      'La versione attuale e quella precedente della directory',
     ],
     'Sono normali voci (nome, inode) create con la directory: “.” ha l’inode della directory stessa, “..” quello del padre.',
     [
       'La radice è raggiunta con “/”, non con “..”.',
       'Non sono file ordinari.',
       'I permessi e i tempi stanno nell’inode.',
+      'Non c’è uno storico: sono due riferimenti a inode.',
     ],
   ),
   q(
@@ -308,12 +338,14 @@ export const BANK: BankItem[] = [
       'Copiare nella directory l’intero inode del nuovo file con i suoi puntatori ai blocchi',
       'Riallocare tutti i blocchi della directory per mantenere i nomi in ordine alfabetico',
       'Nessuna: la directory si aggiorna da sola solo quando il file viene chiuso',
+      'Aumentare di uno il link count di tutti i file già presenti',
     ],
     'La creazione richiede inoltre di allocare un inode (bitmap e inode table) e di aggiornare i tempi della directory.',
     [
       'L’inode sta nella inode table.',
       'Non c’è riordino obbligatorio.',
       'La directory va modificata alla creazione.',
+      'Il link count cambia solo per l’inode che riceve un nuovo nome.',
     ],
   ),
   q(
@@ -325,12 +357,14 @@ export const BANK: BankItem[] = [
       'Con una lista di nomi di file cancellati conservata nella directory radice del volume',
       'Con un contatore nel superblock che indica quanti blocchi sono liberi, senza dire quali',
       'Con un campo “libero” scritto nell’intestazione di ciascun blocco della regione dati',
+      'Leggendo ogni volta tutti gli inode per vedere quali blocchi non compaiono',
     ],
     'Per allocare, si cerca un bit a 0 nella bitmap e lo si pone a 1; alla liberazione si fa l’operazione inversa.',
     [
       'La radice non ha questo ruolo.',
       'Un contatore non basta a trovare un blocco libero.',
       'Il blocco dati contiene solo dati utente.',
+      'Funzionerebbe ma sarebbe lentissimo: è ciò che fa `fsck`.',
     ],
   ),
   q(
@@ -342,12 +376,14 @@ export const BANK: BankItem[] = [
       'I blocchi del file sono riempiti di zeri e i bit restano a 1 per ragioni di sicurezza',
       'Non cambia nulla: i blocchi liberati sono riutilizzati solo dopo il successivo riavvio',
       'Solo il bit dell’inode viene azzerato, perché i blocchi rimangono assegnati al nome',
+      'La bitmap viene riscritta da capo contando i file rimasti',
     ],
     'Alla cancellazione si liberano inode e blocchi: i dati restano fisicamente sul disco finché non vengono sovrascritti.',
     [
       'Non si riempie di zeri e i bit tornano a 0.',
       'I blocchi sono subito riutilizzabili.',
       'Anche i blocchi vanno liberati.',
+      'Si modificano solo i bit interessati.',
     ],
   ),
   q(
@@ -359,12 +395,14 @@ export const BANK: BankItem[] = [
       'Soltanto l’inode di f, perché il percorso completo è scritto nel nome del file',
       'Soltanto la directory radice, che contiene la mappa di tutti i percorsi del volume',
       'Tutti i blocchi dati di f, per verificarne l’esistenza prima di restituire il descrittore',
+      'La bitmap dei dati, per sapere quali blocchi del percorso sono in uso',
     ],
     'La risoluzione parte dall’inode noto della radice, poi per ogni componente legge la directory per trovare l’inode successivo.',
     [
       'Serve attraversare le directory.',
       'La radice non ha la mappa dell’intero albero.',
       'I dati non servono per aprire.',
+      'In lettura le bitmap non servono: si seguono i puntatori degli inode.',
     ],
   ),
   q(
@@ -376,12 +414,14 @@ export const BANK: BankItem[] = [
       'Perché la lunghezza del nome della path impone letture proporzionali ai suoi caratteri',
       'Perché ogni componente del percorso è un file di cui va letto anche il contenuto dati completo',
       'Perché il kernel verifica ogni volta tutta la bitmap dei dati dopo la risoluzione',
+      'Perché ogni livello del percorso si trova su un disco diverso',
     ],
     'Per ogni directory attraversata serve almeno una lettura dell’inode e una del blocco con le voci: il costo cresce con la profondità.',
     [
       'Conta il numero di componenti, non i caratteri.',
       'Le directory sono il contenuto letto, non i file finali.',
       'Le bitmap non servono a risolvere un nome.',
+      'Le directory stanno nello stesso volume: aumentano le letture, non i dischi.',
     ],
   ),
   q(
@@ -393,12 +433,14 @@ export const BANK: BankItem[] = [
       'open() legge tutti i dati del file in memoria, mentre read() copia solo i metadati richiesti',
       'open() non accede al disco, mentre read() risolve il percorso a ogni chiamata',
       'open() aggiorna le bitmap, mentre read() legge sempre la directory del file',
+      'open() crea una copia del file, read() legge dalla copia',
     ],
     'Il descrittore memorizza il riferimento all’inode: le read successive non percorrono di nuovo il path.',
     [
       'Non carica i dati.',
       'È proprio open() a risolvere il percorso.',
       'La read non rilegge la directory.',
+      'Non si crea nessuna copia: `open` prepara solo l’accesso.',
     ],
   ),
   q(
@@ -410,12 +452,14 @@ export const BANK: BankItem[] = [
       'Solo la bitmap dei dati e il nuovo blocco dati allocato al file vuoto',
       'Soltanto il superblock, che registra il nuovo file nella sua tabella dei nomi',
       'Solo il blocco della directory: l’inode viene allocato alla prima scrittura',
+      'Soltanto il nuovo inode, che contiene anche il nome',
     ],
     'L’inode va allocato e inizializzato; la directory riceve una nuova voce; si aggiornano i metadati (tempi, dimensione) dell’inode della directory.',
     [
       'Un file vuoto non ha blocchi dati.',
       'Il superblock non ha tabella dei nomi.',
       'L’inode è allocato subito, alla creazione.',
+      'Il nome sta nella directory, e l’inode va segnato come usato nella bitmap.',
     ],
   ),
   q(
@@ -427,12 +471,14 @@ export const BANK: BankItem[] = [
       'La bitmap dei dati si riempie prima della inode table e blocca la creazione di file',
       'Lo stesso blocco può essere assegnato a due file diversi',
       'Non si possono più liberare i blocchi dei file cancellati',
+      'Il superblock deve essere riscritto a ogni lettura',
     ],
     'Scegliere sempre il primo blocco libero ignora dove stanno l’inode e gli altri blocchi del file; i file system reali preferiscono blocchi vicini (stesso gruppo, blocco successivo) e talvolta ne riservano più di uno in anticipo.',
     [
       'Le due bitmap sono indipendenti e il loro riempimento non dipende dalla politica di scelta.',
       'Il bit viene messo a 1 all’allocazione: un blocco occupato non viene riassegnato.',
       'La liberazione azzera il bit qualunque sia la politica di allocazione.',
+      'Le letture non toccano il superblock.',
     ],
   ),
   q(
@@ -444,12 +490,14 @@ export const BANK: BankItem[] = [
       'Vengono azzerati subito, per evitare che altri file li leggano',
       'Vengono copiati nel journal, così il file si può recuperare',
       'Vengono spostati in coda alla regione dati per compattare lo spazio',
+      'Vengono compressi per occupare meno spazio',
     ],
     'Liberare un blocco significa solo azzerare il suo bit nella bitmap dei dati (dopo quello dell’inode): il contenuto resta finché il blocco non viene riassegnato e riscritto.',
     [
       'Azzerare ogni blocco costerebbe una scrittura per blocco: un FS semplice non lo fa.',
       'Il journal registra aggiornamenti in corso, non è un cestino dei file cancellati.',
       'Il file system non sposta i blocchi degli altri file per compattare.',
+      'Il contenuto non viene toccato.',
     ],
   ),
   q(
@@ -461,12 +509,14 @@ export const BANK: BankItem[] = [
       'La zona che contiene la tabella degli inode e le bitmap di allocazione',
       'La zona riservata al superblock e alle sue copie di sicurezza',
       'La zona della memoria RAM in cui sono mantenuti i buffer di I/O',
+      'La parte del disco non ancora formattata',
     ],
     'La regione dati occupa la maggior parte del volume; tutto il resto sono metadati di gestione.',
     [
       'Quelle sono regioni di metadati.',
       'Il superblock è metadato.',
       'È una zona del disco, non della RAM.',
+      'La regione dati nasce proprio con la formattazione.',
     ],
   ),
   q(
@@ -478,12 +528,14 @@ export const BANK: BankItem[] = [
       'Perché i blocchi più grandi non possono essere indicizzati dalle bitmap del file system',
       'Perché ogni blocco più grande richiede un inode più grande per ogni file',
       'Perché i blocchi grandi impediscono di creare file con dimensione dispari',
+      'Perché ogni blocco contiene una copia del nome del file',
     ],
     'È la frammentazione interna: la porzione non usata dell’ultimo blocco è persa. In compenso i blocchi grandi riducono il numero di accessi per i file grandi.',
     [
       'Le bitmap funzionano con qualsiasi dimensione.',
       'L’inode non dipende dalla dimensione del blocco.',
       'Le dimensioni dispari sono ammesse.',
+      'I blocchi dati contengono solo il contenuto del file.',
     ],
   ),
   q(
@@ -495,12 +547,14 @@ export const BANK: BankItem[] = [
       'L’intera regione dati viene copiata in memoria centrale prima di ogni accesso',
       'Tutti gli inode vengono ricreati e le bitmap azzerate per iniziare da una base pulita',
       'Il file system viene riformattato per essere compatibile con il kernel in uso',
+      'Tutte le directory vengono lette per costruire un elenco dei percorsi',
     ],
     'Il kernel legge il superblock per riconoscere il tipo e la geometria; il resto è letto a richiesta e in parte tenuto nella cache.',
     [
       'Sarebbe impraticabile.',
       'Azzerare le bitmap cancellerebbe il volume.',
       'La formattazione è mkfs, a parte.',
+      'Le directory si leggono solo quando servono, durante la risoluzione.',
     ],
   ),
   q(
@@ -512,12 +566,14 @@ export const BANK: BankItem[] = [
       'Memorizzare i puntatori nella directory padre invece che nell’inode del file',
       'Ridurre la dimensione del blocco in modo da avere più puntatori diretti',
       'Eliminare la bitmap dei dati per risparmiare spazio sul volume',
+      'Duplicare l’inode, in modo da avere più puntatori diretti',
     ],
     'Con extent si memorizza (inizio, lunghezza) per ogni sequenza: ext4 lo usa per ridurre metadati e accessi, soprattutto se l’allocatore mantiene i blocchi contigui.',
     [
       'La directory non ha spazio per i puntatori.',
       'Blocchi più piccoli aumentano il numero di puntatori.',
       'Senza bitmap non si sa cosa è libero.',
+      'I puntatori resterebbero uno per blocco: l’overhead non cala.',
     ],
   ),
   q(
@@ -529,12 +585,52 @@ export const BANK: BankItem[] = [
       'Gli inode vengono creati dinamicamente finché c’è spazio nella regione dati',
       'La dimensione massima di un file non può superare il numero di inode',
       'Gli inode possono essere spostati nella regione dati in caso di bisogno',
+      'Ogni file occupa nella regione dati lo stesso spazio del suo inode',
     ],
     'In vsfs e nei file system ext il numero degli inode è deciso alla formattazione: si può esaurire gli inode con ancora blocchi liberi.',
     [
       'Non sono dinamici in questo schema.',
       'Il numero di inode è il numero di file, non la loro lunghezza.',
       'La tabella ha posizione fissa.',
+      'La dimensione dell’inode è fissa, quella del file no.',
+    ],
+  ),
+  q(
+    29,
+    2,
+    'Un file system usa numeri di blocco da b bit e blocchi da B byte. Che cosa ne limita la dimensione massima?',
+    'Il numero di blocchi indirizzabili: al massimo 2<sup>b</sup> · B byte',
+    [
+      'Il numero di inode: al massimo 2<sup>b</sup> byte',
+      'La dimensione del blocco: al massimo b · B byte',
+      'La lunghezza dei nomi: al massimo 2<sup>B</sup> file',
+      'La memoria RAM del calcolatore, che deve contenere la bitmap',
+    ],
+    'Con b bit si distinguono 2<sup>b</sup> blocchi; ognuno contiene B byte.',
+    [
+      'Gli inode limitano il numero di file, non la dimensione del volume.',
+      'I bit danno potenze di due, non un prodotto diretto.',
+      'I nomi non entrano nel calcolo.',
+      'La bitmap si legge a pezzi: non limita il volume.',
+    ],
+  ),
+  q(
+    30,
+    3,
+    'ext4 usa numeri di blocco a 48 bit, mentre ext2 ne usa 32. Con blocchi da 4 KiB di quante volte cresce il limite del volume?',
+    '2<sup>16</sup> volte: da 16 TiB a 1 EiB',
+    [
+      '1.5 volte: da 16 TiB a 24 TiB',
+      '16 volte: da 16 TiB a 256 TiB',
+      '2<sup>10</sup> volte: da 16 TiB a 16 PiB',
+      '2<sup>4</sup> volte: da 16 TiB a 1 PiB',
+    ],
+    '2<sup>32</sup> · 2<sup>12</sup> = 2<sup>44</sup> byte = 16 TiB; 2<sup>48</sup> · 2<sup>12</sup> = 2<sup>60</sup> byte = 1 EiB. I 16 bit in più moltiplicano per 2<sup>16</sup>.',
+    [
+      'Il rapporto tra i bit (48/32) non è il rapporto tra le dimensioni.',
+      'I bit in più sono 16, ma ciascuno raddoppia.',
+      'I bit in più sono 16, non 10.',
+      'Anche il valore finale non torna: 16 TiB · 2<sup>4</sup> = 256 TiB.',
     ],
   ),
 ];

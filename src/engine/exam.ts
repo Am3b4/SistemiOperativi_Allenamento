@@ -1,10 +1,10 @@
-// Simulazione d'esame (docs/PRD.md §2, §6): composizione deterministica da seed, stato della sessione
+// Simulazione d'esame: composizione deterministica da seed, stato della sessione
 // serializzabile (ripresa dopo chiusura pagina), consegna e punteggio per area. Modulo puro.
 
 import { EXAM, EXAM_QUOTAS, type AreaQuota } from '../../content/exam';
 import { KINDS, kindById } from '../../content/kinds';
 import { LESSONS, type AreaId } from '../../content/topics';
-import type { BankItem, Difficulty, Question } from './question';
+import type { BankItem, Question } from './question';
 import { rng, type Rng } from './rng';
 import { maxScore, score, summarize, type Outcome, type ScoreSummary } from './scoring';
 
@@ -47,7 +47,6 @@ interface AreaContent {
 }
 
 const MAX_SEED = 0xffffffff;
-const GEN_DIFFICULTIES: readonly Difficulty[] = [1, 2, 2, 3];
 const LESSON_INDEX = new Map(LESSONS.map((l, i) => [l.id, i]));
 
 function areaContents(av: ExamAvailability, quotas: readonly AreaQuota[]): AreaContent[] {
@@ -62,7 +61,7 @@ function areaContents(av: ExamAvailability, quotas: readonly AreaQuota[]): AreaC
       theory.set(item.kind, list);
     }
     const genKinds = KINDS.filter(
-      (k) => k.examArea === quota.area && k.mode === 'generatore' && av.hasGenerator(k.id),
+      (k) => k.examArea === quota.area && !!quota.generators[k.id] && av.hasGenerator(k.id),
     ).map((k) => k.id);
     const theoryCount = [...theory.values()].reduce((a, l) => a + l.length, 0);
     return { quota, theory, theoryCount, genKinds };
@@ -165,7 +164,7 @@ export function examPlan(
 /**
  * Compone la prova dal seed: stesso seed e stessi contenuti ⇒ stessa prova (id e ordine opzioni).
  * Nessun duplicato; al massimo `EXAM.maxPerGeneratorKind` esercizi per tipologia generatore.
- * Le domande sono ordinate per lezione, come il programma del corso.
+ * Le domande sono ordinate per sezione d'esame (ordine delle quote) e, dentro, per lezione.
  */
 export function composeExam(
   seed: number,
@@ -177,12 +176,14 @@ export function composeExam(
   const contents = areaContents(av, quotas);
   const plans = planAreas(r, contents, size);
   const used = new Set<string>();
-  const picked: { entry: ExamEntry; lesson: number; key: number }[] = [];
-  const add = (id: string, entrySeed: number, lesson: string) => {
+  const picked: { entry: ExamEntry; area: number; lesson: number; key: number }[] = [];
+  const add = (id: string, entrySeed: number, kind: string) => {
+    const k = kindById(kind)!;
     used.add(id);
     picked.push({
       entry: { id, seed: entrySeed },
-      lesson: LESSON_INDEX.get(lesson) ?? 99,
+      area: quotas.findIndex((q) => q.area === k.examArea),
+      lesson: LESSON_INDEX.get(k.lesson) ?? 99,
       key: r.next(),
     });
   };
@@ -190,7 +191,7 @@ export function composeExam(
   for (const plan of plans) {
     const c = contents.find((x) => x.quota.area === plan.area)!;
     for (const item of roundRobin(r, [...c.theory.values()], plan.theory)) {
-      add(item.id, r.int(0, MAX_SEED), kindById(item.kind)!.lesson);
+      add(item.id, r.int(0, MAX_SEED), item.kind);
     }
     const kinds = roundRobin(
       r,
@@ -200,15 +201,15 @@ export function composeExam(
     for (const kind of kinds) {
       let s: number;
       let id: string;
-      const d = r.pick(GEN_DIFFICULTIES);
+      const d = r.pick(c.quota.generators[kind]!);
       do {
         s = r.int(0, MAX_SEED);
         id = `gen:${kind}:${s}:${d}`;
       } while (used.has(id));
-      add(id, s, kindById(kind)!.lesson);
+      add(id, s, kind);
     }
   }
-  picked.sort((a, b) => a.lesson - b.lesson || a.key - b.key);
+  picked.sort((a, b) => a.area - b.area || a.lesson - b.lesson || a.key - b.key);
   return { seed: seed >>> 0, entries: picked.map((p) => p.entry) };
 }
 
@@ -222,7 +223,8 @@ export function entryKind(id: string, bankById: ReadonlyMap<string, BankItem>): 
 // Sessione
 // ---------------------------------------------------------------------------------------------
 
-export const SESSION_VERSION = 1;
+/** 2 = prova da 50 minuti con 5 opzioni (le sessioni della versione 1 non sono riprendibili). */
+export const SESSION_VERSION = 2;
 
 export interface ExamSettings {
   threshold: number;
