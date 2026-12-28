@@ -60,6 +60,7 @@ function normalizeWithMap(s: string): { norm: string; map: number[] } {
 export function stripMarkdown(md: string): string {
   return md
     .replace(/^\s*(```|~~~).*$/gm, '')
+    .replace(/<summary>[^<]*<\/summary>|<\/?details>/gi, '')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/<sup>/gi, '^')

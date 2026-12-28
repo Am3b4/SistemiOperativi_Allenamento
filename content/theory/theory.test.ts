@@ -117,6 +117,8 @@ describe('link interni', () => {
       for (const m of text.matchAll(re)) {
         const doc = m[1] === 'guide' ? guideDocId(m[2]!) : m[2]!;
         expect(hasDoc(doc), `${path}: link a ${m[0]}`).toBe(true);
+        // Il formulario si apre dal menu e non ha una pagina #/teoria.
+        expect(doc, `${path}: link a ${m[0]}`).not.toBe(FORMULARIO_DOC);
         if (m[3]) expect(anchorsOf(md(doc)), `${path}: link a ${m[0]}`).toContain(m[3]);
       }
     }

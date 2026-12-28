@@ -66,6 +66,10 @@ describe('ancore e sezioni', () => {
   it('stripMarkdown rimuove la sintassi', () => {
     expect(stripMarkdown('**a** `b` [c](#/x) 2<sup>3</sup> t<sub>c</sub>')).toBe('a b c 2^3 t_c');
   });
+  it('tiene il testo delle risposte nascoste ma non i comandi per aprirle', () => {
+    const md = '<details>\n<summary>Mostra risposta</summary>\n\nUna miss.\n\n</details>';
+    expect(stripMarkdown(md)).toBe('Una miss.');
+  });
 });
 
 describe('searchSections', () => {

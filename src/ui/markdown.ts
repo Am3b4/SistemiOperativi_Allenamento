@@ -10,6 +10,8 @@ const esc = (s: string) =>
 
 const ANCHOR = /\s*\{#([a-z0-9-]+)\}\s*$/;
 const SAFE_HTML_TAG = /^<\/?(?:sup|sub|kbd|br)\s*\/?>$/i;
+/** Risposta nascosta: `<details>`, `<summary>testo</summary>` e `</details>`, senza attributi. */
+const SAFE_DETAILS = /^(?:\s|<\/?details>|<summary>[^<>]*<\/summary>)+$/;
 const SAFE_HREF = /^(?:#\/|\/|https:\/\/)/i;
 const SAFE_IMG_SRC = /^(?:\.\/|\/|assets\/|[^:]+$)/i;
 
@@ -21,7 +23,8 @@ const marked = new Marked({ gfm: true });
 marked.use({
   renderer: {
     html(token: Tokens.HTML | Tokens.Tag) {
-      return SAFE_HTML_TAG.test(token.raw.trim()) ? token.raw : esc(token.raw);
+      const safe = SAFE_HTML_TAG.test(token.raw.trim()) || SAFE_DETAILS.test(token.raw);
+      return safe ? token.raw : esc(token.raw);
     },
     codespan(token: Tokens.Codespan) {
       const safe = esc(token.text).replace(/&lt;(\/?)(sup|sub)&gt;/gi, '<$1$2>');

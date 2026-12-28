@@ -256,6 +256,32 @@ table.data-table tbody tr:hover {
 .md blockquote > :last-child {
   margin-bottom: 0;
 }
+.md details {
+  max-width: 70ch;
+  margin: 8px 0 20px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.md summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.md summary::before {
+  content: '▸';
+  width: 1.2em;
+}
+.md details[open] > summary::before {
+  content: '▾';
+}
+.md details > :last-child:not(summary) {
+  margin-bottom: 12px;
+}
 .md h1 {
   margin-top: 0;
 }
@@ -997,6 +1023,13 @@ table.data-table tbody tr:hover {
 .doc .md h2,
 .doc .md h3 {
   scroll-margin-top: 72px;
+}
+@media (max-width: 640px) {
+  /* La barra in alto va a capo ed è più alta. */
+  .doc .md h2,
+  .doc .md h3 {
+    scroll-margin-top: 104px;
+  }
 }
 
 /* ---- Fase 5: ripasso, statistiche, preferiti ---- */
