@@ -21,8 +21,15 @@ export function usePwaStatus(): PwaStatus {
 
     let cancelled = false;
     let refreshing = false;
+    let pageHadController = Boolean(navigator.serviceWorker.controller);
 
     const onControllerChange = () => {
+      // Prima installazione: clients.claim() prende il controllo di una pagina che non
+      // aveva ancora un service worker. Non è un aggiornamento, quindi niente reload.
+      if (!pageHadController) {
+        pageHadController = true;
+        return;
+      }
       if (refreshing) return;
       refreshing = true;
       window.location.reload();
